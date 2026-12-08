@@ -1,0 +1,55 @@
+import Typography from "@/lib/Typography";
+
+export interface SectionIntroProps {
+  heading: string;
+  /** Optional words shown after the heading in the accent colour. */
+  highlight?: string;
+  description?: string;
+  /** Show a thin vertical line between heading and paragraph (desktop). */
+  divider?: boolean;
+  headingAs?: "h1" | "h2";
+}
+
+/**
+ * Large two-part heading on the left with a short paragraph on the right.
+ * Stacks on smaller screens. Reusable on any page.
+ */
+export default function SectionIntro({
+  heading,
+  highlight,
+  description,
+  divider = false,
+  headingAs = "h2",
+}: SectionIntroProps) {
+  return (
+    <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-x-8">
+      <Typography
+        variant="stat"
+        as={headingAs}
+        className={`text-left font-medium text-[#000000] ${divider ? "lg:col-span-6 xl:col-span-5" : "lg:col-span-6"}`}
+      >
+        {heading}
+        {highlight && (
+          <>
+            {" "}
+            <span className="text-[#AC2A4E]">{highlight}</span>
+          </>
+        )}
+      </Typography>
+
+      {description && (
+        <Typography
+          variant="h3"
+          as="p"
+          className={`text-left font-medium text-[#313131] ${
+            divider
+              ? "lg:col-span-6 lg:col-start-7 lg:border-l lg:border-[#AC2A4E] lg:pl-10"
+              : "lg:col-span-5 lg:col-start-8"
+          }`}
+        >
+          {description}
+        </Typography>
+      )}
+    </div>
+  );
+}
