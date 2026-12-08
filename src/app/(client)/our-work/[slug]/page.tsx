@@ -65,7 +65,7 @@ async function ProjectDetails({ params }: { params: Params }) {
           <span className="text-[#AC2A4E]">{detail.headingAccent}</span>
         </Typography>
         <Typography
-          variant="body-lg"
+          variant="h3"
           as="p"
           className="font-manrope font-medium text-[#313131] md:max-w-[32ch]"
         >
@@ -92,7 +92,7 @@ async function ProjectDetails({ params }: { params: Params }) {
 
         <div className="flex flex-col gap-[clamp(16px,2vw,36px)]">
           {detail.paragraphs.map((text) => (
-            <Typography key={text} variant="body-lg" as="p" className="font-manrope font-medium text-[#313131]">
+            <Typography key={text} variant="h3" as="p" className="font-manrope font-medium text-[#313131]">
               {text}
             </Typography>
           ))}
