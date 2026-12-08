@@ -445,13 +445,11 @@
 }
 .showroom p {
   color: #d1cbc2;
+  margin: 1.5em 0;
+  max-width: 29rem;
 }
 .showroom span:global(.uppercase) {
   color: #b5a99a;
-}
-.showroom p {
-  margin: 1.5em 0;
-  max-width: 29rem;
 }
 .showroom svg {
   display: inline;
@@ -481,8 +479,6 @@
 }
 .visit p {
   color: #e3e0d9;
-}
-.visit p {
   margin: 1.6em 0;
 }
 .visit a {
@@ -581,13 +577,6 @@
   .hero aside {
     width: min(36%, 22rem);
   }
-  .two {
-    gap: 1.25rem;
-  }
-  .three {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
-  }
   .packages {
     grid-template-columns: 1fr;
     max-width: 32rem;
@@ -665,7 +654,7 @@
   .showroom .wrap,
   .estimate .wrap {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 2rem;
   }
   .solutionDetails {
     padding: 1.25rem;
@@ -717,10 +706,6 @@
   }
   .pricing > .wrap > p {
     margin: 1rem auto 2rem;
-  }
-  .showroom .wrap,
-  .estimate .wrap {
-    gap: 2rem;
   }
   .estimate form {
     padding: 1.5rem;

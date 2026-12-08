@@ -49,21 +49,11 @@ export default function PricingCard({ plan }: { plan: Package }) {
         {heading}
       </Typography>
       <div className={s.featureLists}>
-        <ul>
-          {features.map((f) => (
-            <li key={f}>
-              <Typography
-                as="span"
-                variant="tattva-editorial-draft-pricing-disclaimer-13"
-                className="text-inherit"
-              >
-                {f}
-              </Typography>
-            </li>
-          ))}
-        </ul>
-        {featured && (
-          <ul aria-hidden="true">
+        {(featured ? [false, true] : [false]).map((isDuplicate) => (
+          <ul
+            key={isDuplicate ? "duplicate" : "primary"}
+            aria-hidden={isDuplicate || undefined}
+          >
             {features.map((f) => (
               <li key={f}>
                 <Typography
@@ -76,7 +66,7 @@ export default function PricingCard({ plan }: { plan: Package }) {
               </li>
             ))}
           </ul>
-        )}
+        ))}
       </div>
       <Link
         className={s.button}
