@@ -13,9 +13,7 @@ export default function AboutPage() {
         <AboutTattva />
         <StatSection />
         <AboutTeam />
-         <div className="lg:pt-[clamp(32px,3vw,64px)]">
         <FAQsection />
-        </div>
         <MeaningfulCtaSection />
     </main>
   );

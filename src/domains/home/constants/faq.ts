@@ -42,10 +42,11 @@ export const FAQ_ITEMS: FaqItem[] = [
       "Yes. Every interior is tailored to how you live and work — from material selection and spatial planning to modular solutions shaped around your requirements.",
   },
 ];
-
 export const FAQ_FLUID = {
-  sectionPadX: "px-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-24",
-  sectionPadY: "pt-10 sm:pt-12 lg:pt-16 xl:pt-20 pb-0",
+  sectionPadX:
+    "px-4 sm:px-6 lg:px-[clamp(20px,6.04vw,116px)]",
+  sectionPadY:
+    "pt-10 sm:pt-12 lg:pt-[clamp(128px,10vw,200px)] pb-0",
   sectionMaxW: "max-w-[105rem]",
   eyebrowGap: "gap-5 sm:gap-6 lg:gap-8",
   columnGap: "gap-10 sm:gap-12 lg:gap-16 xl:gap-20",
