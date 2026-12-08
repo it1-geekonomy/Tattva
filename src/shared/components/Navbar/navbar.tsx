@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { fontMontblanc, fontMontserrat } from "@/lib/fonts";
 import Typography from "@/lib/Typography";
 import { cn } from "@/lib/utils";
-import { MOBILE_LINK_DELAYS, NAV_LINKS, CATEGORIES } from "@/lib/constants/navbar";
+import { MOBILE_LINK_DELAYS, NAV_LINKS, CATEGORIES } from "@/shared/constants/navbar";
 import { CategoryToggle } from "./categorytoggle";
 
 export default function Navbar() {

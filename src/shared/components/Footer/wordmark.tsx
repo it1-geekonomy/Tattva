@@ -1,4 +1,4 @@
-import { WORDMARK_LETTERS } from "@/lib/constants/footer";
+import { WORDMARK_LETTERS } from "@/shared/constants/footer";
 
 export function FooterWordmark({
   src,
