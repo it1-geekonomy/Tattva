@@ -112,7 +112,7 @@ export interface ServiceDetail {
   cta: { label: string; href: string };
 }
 
-const WORK_WITH_US_CTA = { label: "Work With Us", href: "/contact" };
+const WORK_WITH_US_CTA = { label: "Work With Us", href: "/contact-us" };
 
 // Slugs match the "Explore Service" links on the service cards above.
 export const SERVICE_DETAILS: ServiceDetail[] = [

@@ -8,7 +8,14 @@ export interface SectionIntroProps {
   /** Show a thin vertical line between heading and paragraph (desktop). */
   divider?: boolean;
   headingAs?: "h1" | "h2";
+  /** Heading colour from Figma: "black" (#000000) or "ink" (#0B0B0B). */
+  headingTone?: "black" | "ink";
 }
+
+const HEADING_TONE = {
+  black: "text-[#000000]",
+  ink: "text-[#0B0B0B]",
+} as const;
 
 /**
  * Large two-part heading on the left with a short paragraph on the right.
@@ -20,13 +27,14 @@ export default function SectionIntro({
   description,
   divider = false,
   headingAs = "h2",
+  headingTone = "black",
 }: SectionIntroProps) {
   return (
     <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-x-8">
       <Typography
         variant="stat"
         as={headingAs}
-        className={`text-left font-medium text-[#000000] ${divider ? "lg:col-span-6 xl:col-span-5" : "lg:col-span-6"}`}
+        className={`text-left font-medium ${HEADING_TONE[headingTone]} ${divider ? "lg:col-span-6 xl:col-span-5" : "lg:col-span-6"}`}
       >
         {heading}
         {highlight && (
