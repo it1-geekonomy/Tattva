@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import {
   CheckCheck,
   Factory,
@@ -6,16 +7,16 @@ import {
   PencilRuler,
 } from "lucide-react";
 import Typography from "@/lib/Typography";
-import { steps } from "../constants/home";
+import { steps, type ProcessStep } from "../constants/home";
 import s from "../modular.module.css";
 
-const PROCESS_ICONS = [
-  MessageSquare,
-  PencilRuler,
-  Palette,
-  Factory,
-  CheckCheck,
-] as const;
+const PROCESS_ICONS: Record<ProcessStep["id"], LucideIcon> = {
+  consultation: MessageSquare,
+  design: PencilRuler,
+  materials: Palette,
+  manufacturing: Factory,
+  installation: CheckCheck,
+};
 
 export default function ModularProcess() {
   return (
@@ -37,10 +38,10 @@ export default function ModularProcess() {
         </Typography>
       </div>
       <ol>
-        {steps.map(([name, copy], i) => {
-          const Icon = PROCESS_ICONS[i];
+        {steps.map(({ id, title, description }, i) => {
+          const Icon = PROCESS_ICONS[id];
           return (
-            <li key={name}>
+            <li key={id}>
               <span className={s.stepIcon}>
                 <Icon aria-hidden="true" strokeWidth={1.5} />
               </span>
@@ -56,14 +57,14 @@ export default function ModularProcess() {
                 variant="tattva-body-small"
                 className="font-semibold text-white"
               >
-                {name}
+                {title}
               </Typography>
               <Typography
                 as="p"
                 variant="tattva-editorial-draft-pricing-disclaimer-13"
                 className="text-[#dfc6ce]"
               >
-                {copy}
+                {description}
               </Typography>
             </li>
           );

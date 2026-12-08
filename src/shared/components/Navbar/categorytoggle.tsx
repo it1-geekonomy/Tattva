@@ -1,5 +1,5 @@
 import { selectHomeCategory } from "@/lib/home-category";
-import { CATEGORIES, type Category } from "@/shared/constants/navbar";
+import { CATEGORIES, type Category } from "@/shared/constants/category";
 import Typography from "@/lib/Typography";
 
 export function CategoryToggle({

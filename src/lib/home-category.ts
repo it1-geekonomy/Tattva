@@ -6,7 +6,7 @@ import {
   CATEGORIES,
   HOME_CATEGORY_COOKIE,
   type Category,
-} from "@/shared/constants/navbar";
+} from "@/shared/constants/category";
 
 export async function selectHomeCategory(category: Category) {
   if (!CATEGORIES.includes(category)) return;

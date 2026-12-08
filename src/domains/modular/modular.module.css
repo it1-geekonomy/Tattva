@@ -429,9 +429,9 @@
 .three .floatLink {
   margin-top: 1.4em;
 }
-.note {
-  margin-top: 2.5em !important;
-  color: #898882 !important;
+.page .note {
+  margin-top: 2.5em;
+  color: #898882;
 }
 .showroom {
   background: var(--ink);

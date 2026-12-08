@@ -1,4 +1,10 @@
-export const solutions = [
+export type Solution = {
+  name: string;
+  photo: "solution-kitchen" | "solution-wardrobe" | "solution-storage" | "solution-custom";
+  copy: string;
+};
+
+export const solutions: Solution[] = [
   {
     name: "Modular Kitchens",
     photo: "solution-kitchen",
@@ -21,63 +27,126 @@ export const solutions = [
   },
 ];
 
-export const steps = [
-  [
-    "Consultation",
-    "Understand your requirements, preferences and available space.",
-  ],
-  [
-    "Design & Planning",
-    "Develop a functional design tailored to your lifestyle.",
-  ],
-  [
-    "Material Selection",
-    "Explore suitable materials, finishes and configurations.",
-  ],
-  ["Manufacturing", "Move forward with precise production and coordination."],
-  [
-    "Installation",
-    "Complete the project with careful execution and quality checks.",
-  ],
+export type ProcessStep = {
+  id: "consultation" | "design" | "materials" | "manufacturing" | "installation";
+  title: string;
+  description: string;
+};
+
+export const steps: ProcessStep[] = [
+  {
+    id: "consultation",
+    title: "Consultation",
+    description: "Understand your requirements, preferences and available space.",
+  },
+  {
+    id: "design",
+    title: "Design & Planning",
+    description: "Develop a functional design tailored to your lifestyle.",
+  },
+  {
+    id: "materials",
+    title: "Material Selection",
+    description: "Explore suitable materials, finishes and configurations.",
+  },
+  {
+    id: "manufacturing",
+    title: "Manufacturing",
+    description: "Move forward with precise production and coordination.",
+  },
+  {
+    id: "installation",
+    title: "Installation",
+    description: "Complete the project with careful execution and quality checks.",
+  },
 ];
 
 export const services = [
-  ["Residential Interiors", "Homes designed around you", "service-residential"],
-  [
-    "Commercial Interiors",
-    "Spaces that work beautifully",
-    "service-commercial",
-  ],
-  ["Modular Kitchens", "Made for everyday moments", "service-kitchens"],
-  ["Home Renovation", "A fresh perspective on your home", "service-renovation"],
-  ["Living & Dining", "Room to gather, space to unwind", "service-living"],
-  ["Bedroom Interiors", "Your own quiet retreat", "service-bedroom"],
-];
+  {
+    name: "Residential Interiors",
+    copy: "Homes designed around you",
+    asset: "service-residential",
+  },
+  {
+    name: "Commercial Interiors",
+    copy: "Spaces that work beautifully",
+    asset: "service-commercial",
+  },
+  {
+    name: "Modular Kitchens",
+    copy: "Made for everyday moments",
+    asset: "service-kitchens",
+  },
+  {
+    name: "Home Renovation",
+    copy: "A fresh perspective on your home",
+    asset: "service-renovation",
+  },
+  {
+    name: "Living & Dining",
+    copy: "Room to gather, space to unwind",
+    asset: "service-living",
+  },
+  {
+    name: "Bedroom Interiors",
+    copy: "Your own quiet retreat",
+    asset: "service-bedroom",
+  },
+] as const;
 
 export const projects = [
-  ["Olive Grove Residence", "Modular Kitchen", "work-olive"],
-  ["Linen House", "Wardrobe", "work-linen"],
-  ["Atelier Apartment", "Storage Solutions", "work-atelier"],
-  ["Serene Living", "Custom Interiors", "work-serene"],
-  ["Marble & Oak", "Modular Kitchen", "work-marble"],
-  ["The Glass Closet", "Wardrobe", "work-glass"],
-];
+  {
+    name: "Olive Grove Residence",
+    category: "Modular Kitchen",
+    asset: "work-olive",
+  },
+  {
+    name: "Linen House",
+    category: "Wardrobe",
+    asset: "work-linen",
+  },
+  {
+    name: "Atelier Apartment",
+    category: "Storage Solutions",
+    asset: "work-atelier",
+  },
+  {
+    name: "Serene Living",
+    category: "Custom Interiors",
+    asset: "work-serene",
+  },
+  {
+    name: "Marble & Oak",
+    category: "Modular Kitchen",
+    asset: "work-marble",
+  },
+  {
+    name: "The Glass Closet",
+    category: "Wardrobe",
+    asset: "work-glass",
+  },
+] as const;
 
 export const guides = [
-  [
-    "Modular Kitchen Planning: A Complete Guide",
-    "Kitchen Design",
-    "6",
-    "guide-kitchen",
-  ],
-  ["Smart Storage Ideas for Modern Homes", "Storage", "5", "guide-storage"],
-  [
-    "Choosing the Right Materials for Your Modular Interiors",
-    "Materials",
-    "7",
-    "guide-materials",
-  ],
-];
+  {
+    title: "Modular Kitchen Planning: A Complete Guide",
+    category: "Kitchen Design",
+    readMinutes: "6",
+    asset: "guide-kitchen",
+  },
+  {
+    title: "Smart Storage Ideas for Modern Homes",
+    category: "Storage",
+    readMinutes: "5",
+    asset: "guide-storage",
+  },
+  {
+    title: "Choosing the Right Materials for Your Modular Interiors",
+    category: "Materials",
+    readMinutes: "7",
+    asset: "guide-materials",
+  },
+] as const;
 
 export type Package = {
   name: string;

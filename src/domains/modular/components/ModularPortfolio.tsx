@@ -37,7 +37,7 @@ export default function ModularPortfolio() {
         </div>
 
         <div className={s.three}>
-          {projects.map(([name, category, asset]) => {
+          {projects.map(({ name, category, asset }) => {
             const imageSrc = `/images/modular/${asset}.webp`;
             return (
               <article key={name}>

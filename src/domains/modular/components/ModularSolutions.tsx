@@ -1,10 +1,16 @@
 import Image from "next/image";
+import type { LucideIcon } from "lucide-react";
 import { Boxes, ChefHat, Shirt, Sofa } from "lucide-react";
 import Typography from "@/lib/Typography";
-import { solutions } from "../constants/home";
+import { solutions, type Solution } from "../constants/home";
 import s from "../modular.module.css";
 
-const SOLUTION_ICONS = [ChefHat, Shirt, Boxes, Sofa] as const;
+const SOLUTION_ICONS: Record<Solution["photo"], LucideIcon> = {
+  "solution-kitchen": ChefHat,
+  "solution-wardrobe": Shirt,
+  "solution-storage": Boxes,
+  "solution-custom": Sofa,
+};
 
 export default function ModularSolutions() {
   return (
@@ -36,8 +42,8 @@ export default function ModularSolutions() {
         </div>
 
         <div className={s.two}>
-          {solutions.map(({ name, photo: asset, copy }, i) => {
-            const Icon = SOLUTION_ICONS[i];
+          {solutions.map(({ name, photo: asset, copy }) => {
+            const Icon = SOLUTION_ICONS[asset];
             return (
               <article key={name} id={asset}>
                 <Image

@@ -13,7 +13,7 @@ export const OTHER_LINKS = [
 
 export const MODULAR_FOOTER_NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "About Us", href: "/about-us" },
+  { label: "About Us", href: "/about" },
   { label: "Our Solutions", href: "#solutions" },
   { label: "Pricing", href: "/pricing" },
   { label: "Process", href: "#process" },

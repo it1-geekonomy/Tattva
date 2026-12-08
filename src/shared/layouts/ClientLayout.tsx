@@ -5,7 +5,7 @@ import { Navbar } from "@/shared/components/Navbar";
 import {
   HOME_CATEGORY_COOKIE,
   parseHomeCategory,
-} from "@/shared/constants/navbar";
+} from "@/shared/constants/category";
 
 async function CategoryChrome({ slot }: { slot: "navbar" | "footer" }) {
   const cookieStore = await cookies();

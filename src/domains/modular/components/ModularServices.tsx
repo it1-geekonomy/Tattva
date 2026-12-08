@@ -43,7 +43,7 @@ export default function ModularServices() {
       </div>
 
       <div className={s.serviceGrid}>
-        {services.map(([name, copy, asset]) => (
+        {services.map(({ name, copy, asset }) => (
           <article key={name}>
             <Image
               fill

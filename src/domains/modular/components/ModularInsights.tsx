@@ -34,13 +34,13 @@ export default function ModularInsights() {
         </div>
 
         <div className={s.three}>
-          {guides.map(([name, type, minutes, asset]) => (
-            <article key={name}>
+          {guides.map(({ title, category, readMinutes, asset }) => (
+            <article key={title}>
               <Image
                 src={`/images/modular/${asset}.webp`}
                 width={450}
                 height={336}
-                alt={name}
+                alt={title}
                 sizes="(max-width: 48rem) 92vw, 25vw"
               />
               <Typography
@@ -48,14 +48,14 @@ export default function ModularInsights() {
                 variant="tattva-label"
                 className="block uppercase text-inherit"
               >
-                {type} <span>◷ {minutes} min read</span>
+                {category} <span>◷ {readMinutes} min read</span>
               </Typography>
               <Typography
                 as="h3"
                 variant="tattva-body"
                 className="font-bold leading-[1.375] tracking-[-0.36px] text-inherit"
               >
-                {name}
+                {title}
               </Typography>
               <Link href="/blogs">
                 <Typography as="span" variant="tattva-control" className="text-inherit">

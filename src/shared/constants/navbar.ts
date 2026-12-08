@@ -17,15 +17,6 @@ export const MODULAR_NAV_LINKS = [
   { label: "Contact Us", href: "/contact-us" },
 ] as const;
 
-export const CATEGORIES = ["Premium", "Modular"] as const;
-export type Category = (typeof CATEGORIES)[number];
-
-export const HOME_CATEGORY_COOKIE = "tattva-home";
-
-export function parseHomeCategory(value: string | undefined): Category {
-  return value === "Modular" ? "Modular" : "Premium";
-}
-
 export const MOBILE_LINK_DELAYS = [
   ["delay-80", "delay-120"],
   ["delay-125", "delay-100"],

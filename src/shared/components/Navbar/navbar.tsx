@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Typography from "@/lib/Typography";
 import { BrandLogo } from "@/shared/components/Brand";
+import { type Category } from "@/shared/constants/category";
 import {
   MOBILE_LINK_DELAYS,
   MODULAR_NAV_LINKS,
   NAV_LINKS,
-  type Category,
 } from "@/shared/constants/navbar";
 import { CategoryToggle } from "./categorytoggle";
 

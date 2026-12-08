@@ -5,7 +5,7 @@ import { ModularHome } from "@/domains/modular";
 import {
   HOME_CATEGORY_COOKIE,
   parseHomeCategory,
-} from "@/shared/constants/navbar";
+} from "@/shared/constants/category";
 
 export default function HomePage() {
   return (

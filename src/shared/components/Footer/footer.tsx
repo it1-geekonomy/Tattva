@@ -1,4 +1,4 @@
-import type { Category } from "@/shared/constants/navbar";
+import type { Category } from "@/shared/constants/category";
 import ModularFooter from "./ModularFooter";
 import PremiumFooter from "./PremiumFooter";
 
