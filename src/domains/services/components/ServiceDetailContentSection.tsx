@@ -1,0 +1,17 @@
+import ContentBlock from "@/shared/components/ContentBlock/ContentBlock";
+import ArrowCtaButton from "@/shared/components/ArrowCtaButton/ArrowCtaButton";
+import type { ServiceDetail } from "@/domains/services/constants/services";
+
+export default function ServiceDetailContentSection({ service }: { service: ServiceDetail }) {
+  return (
+    <section className="w-full bg-[#FFFFFF] pt-12 lg:pt-24">
+      <div className="flex w-full flex-col gap-12 px-3 lg:gap-24 lg:px-[6.25vw]">
+        <ContentBlock {...service.approach} />
+        <div className="flex w-full flex-col gap-8 lg:gap-12">
+          <ContentBlock {...service.included} />
+          <ArrowCtaButton label={service.cta.label} href={service.cta.href} />
+        </div>
+      </div>
+    </section>
+  );
+}
