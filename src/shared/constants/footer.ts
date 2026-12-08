@@ -4,12 +4,27 @@ export const QUICK_LINKS = [
   { label: "Services", href: "/services" },
   { label: "Featured Projects", href: "/featured-projects" },
   { label: "Contact Us", href: "/contact-us" },
-];
+] as const;
 
 export const OTHER_LINKS = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms & Conditions", href: "/terms-and-conditions" },
-];
+] as const;
+
+export const MODULAR_FOOTER_NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about-us" },
+  { label: "Our Solutions", href: "#solutions" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Process", href: "#process" },
+] as const;
+
+export const MODULAR_SOLUTION_LINKS = [
+  { label: "Modular Kitchens", href: "#solution-kitchen" },
+  { label: "Wardrobes", href: "#solution-wardrobe" },
+  { label: "Storage Solutions", href: "#solution-storage" },
+  { label: "Custom Interiors", href: "#solution-custom" },
+] as const;
 
 export const SOCIAL_ICONS = [
   {
@@ -27,7 +42,7 @@ export const SOCIAL_ICONS = [
     src: "/images/footer/facebook1.svg",
     href: "https://www.facebook.com/",
   },
-];
+] as const;
 
 export const WORDMARK_LETTERS = [
   { char: "T", className: "" },
@@ -36,4 +51,4 @@ export const WORDMARK_LETTERS = [
   { char: "t", className: "" },
   { char: "v", className: "" },
   { char: "a", className: "" },
-];
+] as const;

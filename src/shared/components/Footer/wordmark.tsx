@@ -10,15 +10,15 @@ export function FooterWordmark({
   return (
     <div
       aria-hidden="true"
-      className={`relative flex flex-col w-full bg-[length:100%_auto] bg-[position:center_bottom] bg-no-repeat ${className}`}
+      className={`relative flex w-full flex-col bg-[length:100%_auto] bg-[position:center_bottom] bg-no-repeat ${className}`}
       style={{ backgroundImage: `url('${src}')` }}
     >
-      <div className="pointer-events-none absolute -top-0.5 inset-x-0 z-20 h-0.5 bg-black" />
+      <div className="pointer-events-none absolute inset-x-0 -top-0.5 z-20 h-0.5 bg-black" />
       {/* Top Section: Blurred overlay with transparent text cutout */}
-      <div className="relative w-full h-[14vw] sm:h-[9.42vw] overflow-hidden">
+      <div className="relative h-[14vw] w-full overflow-hidden sm:h-[9.42vw]">
         <div className="absolute inset-0 -bottom-1 backdrop-blur-[0.3rem]" />
-        <div className="absolute inset-0 bg-black mix-blend-multiply flex items-end justify-center sm:justify-start sm:pl-[6.25%]">
-          <div className="text-[21vw] sm:text-[14vw] font-bold text-white tracking-[-0.030em] leading-none translate-y-[20%] scale-x-[1.20] sm:scale-x-100">
+        <div className="absolute inset-0 flex items-end justify-center bg-black mix-blend-multiply sm:justify-start sm:pl-[6.25%]">
+          <div className="translate-y-[20%] scale-x-[1.20] text-[21vw] font-bold leading-none tracking-[-0.030em] text-white sm:scale-x-100 sm:text-[14vw]">
             {WORDMARK_LETTERS.map(({ char, className }, i) => (
               <span key={i} className={className}>
                 {char}
@@ -28,7 +28,7 @@ export function FooterWordmark({
         </div>
       </div>
       {/* Bottom Section: Empty div that lets the unblurred clear background image show through */}
-      <div className="w-full h-[42vw] sm:h-[max(5rem,10.4vw)]" />
+      <div className="h-[42vw] w-full sm:h-[max(5rem,10.4vw)]" />
     </div>
   );
 }
