@@ -62,3 +62,15 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Hide vertical and horizontal scrollbars globally */
+html,
+body {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
