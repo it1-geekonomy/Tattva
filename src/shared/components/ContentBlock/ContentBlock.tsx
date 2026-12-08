@@ -3,7 +3,8 @@ import Typography from "@/lib/Typography";
 export interface ContentBlockData {
   eyebrow: string;
   heading: string;
-  body: string;
+  /** One paragraph, or several paragraphs shown with space between them. */
+  body: string | string[];
 }
 
 /** Eyebrow, section heading and a full-width paragraph. */
@@ -18,9 +19,13 @@ export default function ContentBlock({ eyebrow, heading, body }: ContentBlockDat
           {heading}
         </Typography>
       </div>
-      <Typography variant="h3" as="p" className="text-left font-medium text-[#313131]">
-        {body}
-      </Typography>
+      <div className="flex flex-col gap-6">
+        {(Array.isArray(body) ? body : [body]).map((paragraph) => (
+          <Typography key={paragraph} variant="h3" as="p" className="text-left font-medium text-[#313131]">
+            {paragraph}
+          </Typography>
+        ))}
+      </div>
     </div>
   );
 }
