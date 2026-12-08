@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Typography from "@/lib/Typography";
-import { OTHER_LINKS, QUICK_LINKS, SOCIAL_ICONS } from "@/lib/constants/footer";
+import { OTHER_LINKS, QUICK_LINKS, SOCIAL_ICONS } from "@/shared/constants/footer";
 import { FooterWordmark } from "./wordmark";
 
 export default function Footer() {
