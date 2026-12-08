@@ -23,7 +23,7 @@ export default function ModularInsights() {
               className="font-bold leading-[1.12] tracking-[-0.88px] text-inherit"
             >
               Ideas &amp; Guides for a Better
-              <br /> Home
+              <br className="hidden md:inline" /> Home
             </Typography>
           </div>
           <Link href="/blogs">

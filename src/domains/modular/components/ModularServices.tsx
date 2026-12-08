@@ -21,7 +21,7 @@ export default function ModularServices() {
             className="text-inherit"
           >
             Interiors Made for
-            <br /> The Way You Live
+            <br className="hidden md:inline" /> The Way You Live
           </Typography>
         </div>
         <div>
