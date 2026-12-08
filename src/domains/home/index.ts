@@ -1,3 +1,4 @@
+export { default as PremiumHome } from "./PremiumHome";
 export { default as HomeBanner } from "./components/banner";
 export { default as DiscoverCta } from "./components/DiscoverCta";
 export { default as AboutSection } from "./components/AboutSection";

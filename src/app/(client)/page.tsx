@@ -1,29 +1,24 @@
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { PremiumHome } from "@/domains/home";
+import { ModularHome } from "@/domains/modular";
 import {
-  AboutSection,
-  FaqSection,
-  HomeBanner,
-  MeaningfulCtaSection,
-  WayWeWorkSection,
-} from "@/domains/home";
-import ProjectsSection from "@/domains/home/components/ProjectsSection";
-import ServicesSection from "@/domains/home/components/ServicesSection";
-import WayWeWorkVideoSection from "@/domains/home/components/WayWeWorkVideoSection";
-import TestimonialsSection from "@/domains/home/components/TestimonialsSection";
+  HOME_CATEGORY_COOKIE,
+  parseHomeCategory,
+} from "@/shared/constants/category";
 
-export default function ClientPage() {
+export default function HomePage() {
   return (
-    // Page chrome below the hero uses white so leftover viewport space
-    // is clearly “rest of page”, not hero padding.
-    <main className="min-h-screen bg-white">
-      <HomeBanner />
-      <AboutSection />
-      <ServicesSection />
-      <ProjectsSection />
-      <WayWeWorkSection />
-      <WayWeWorkVideoSection />
-      <TestimonialsSection />
-      <FaqSection />
-      <MeaningfulCtaSection />
-    </main>
+    <Suspense fallback={<PremiumHome />}>
+      <SelectedHome />
+    </Suspense>
   );
+}
+
+async function SelectedHome() {
+  const cookieStore = await cookies();
+  const category = parseHomeCategory(
+    cookieStore.get(HOME_CATEGORY_COOKIE)?.value
+  );
+  return category === "Modular" ? <ModularHome /> : <PremiumHome />;
 }
