@@ -1,6 +1,6 @@
 export const QUICK_LINKS = [
   { label: "Home", href: "/" },
-  { label: "About Us", href: "/about-us" },
+  { label: "About Us", href: "/about" },
   { label: "Services", href: "/services" },
   { label: "Featured Projects", href: "/featured-projects" },
   { label: "Contact Us", href: "/contact-us" },

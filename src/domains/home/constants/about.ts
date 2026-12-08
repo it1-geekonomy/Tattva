@@ -31,7 +31,7 @@ export const ABOUT_STATS: AboutStat[] = [
 
 export const ABOUT_CTA = {
   label: "Know More",
-  href: "/about-us",
+  href: "/about",
 } as const;
 
 /**
