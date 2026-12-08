@@ -1,4 +1,4 @@
-import { CATEGORIES, Category } from "@/lib/constants/navbar";
+import { CATEGORIES, Category } from "@/shared/constants/navbar";
 import Typography from "@/lib/Typography";
 
 export function CategoryToggle({
