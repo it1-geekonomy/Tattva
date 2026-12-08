@@ -15,9 +15,11 @@ export default function ServicesList({ activeId, onActiveChange }: ServicesListP
   const [restHeight, setRestHeight] = useState<number>();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const activeIdRef = useRef<number | null>(null);
+  const activeIdRef = useRef<number | null>(activeId);
 
-  activeIdRef.current = activeId;
+  useEffect(() => {
+    activeIdRef.current = activeId;
+  }, [activeId]);
 
   // The enlarge-on-hover effect is desktop only; on smaller screens the
   // bigger text would wrap in the narrow column.

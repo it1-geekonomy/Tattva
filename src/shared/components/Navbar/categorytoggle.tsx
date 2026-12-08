@@ -1,20 +1,25 @@
-import { CATEGORIES, Category } from "@/shared/constants/navbar";
+import { selectHomeCategory } from "@/lib/home-category";
+import { CATEGORIES, type Category } from "@/shared/constants/category";
 import Typography from "@/lib/Typography";
 
 export function CategoryToggle({
   category,
-  onChange,
   className,
   menuOpen,
+  variant = "light",
 }: {
   category: Category;
-  onChange: (category: Category) => void;
   className: string;
   menuOpen?: boolean;
+  variant?: "light" | "dark";
 }) {
+  const isDark = variant === "dark";
+
   return (
     <div
-      className={`flex items-center border border-[#3A2E31] p-1 ${className} ${
+      className={`flex items-center border p-1 ${
+        isDark ? "border-white/75" : "border-[#3A2E31]"
+      } ${className} ${
         menuOpen === undefined
           ? ""
           : `transition-[translate,opacity] motion-reduce:transition-none ${
@@ -24,33 +29,39 @@ export function CategoryToggle({
             }`
       }`}
     >
-      <div className="relative grid h-full w-full grid-cols-2 items-center">
+      <form className="relative grid h-full w-full grid-cols-2 items-center">
         <span
           aria-hidden="true"
-          className={`absolute inset-y-0 left-0 w-1/2 bg-[#3A2E31] transition-transform duration-300 ease-in-out ${
-            category === "Modular" ? "translate-x-full" : ""
-          }`}
+          className={`absolute inset-y-0 left-0 w-1/2 transition-transform duration-300 ${
+            isDark ? "bg-white" : "bg-[#3A2E31]"
+          } ${category === "Modular" ? "translate-x-full" : ""}`}
         />
         {CATEGORIES.map((item) => (
           <button
             key={item}
-            type="button"
-            onClick={() => onChange(item)}
-            aria-pressed={category === item}
-            className="relative z-10 h-full cursor-pointer whitespace-nowrap px-2 text-[#323232] transition-colors"
+            type="submit"
+            formAction={selectHomeCategory.bind(null, item)}
+            aria-pressed={item === category}
+            className="relative z-10 flex h-full cursor-pointer items-center justify-center whitespace-nowrap px-2 transition-colors"
           >
             <Typography
               variant="body-lg"
               as="span"
               className={`font-medium transition-colors duration-300 ${
-                category === item ? "text-white" : "text-[#323232]"
+                item === category
+                  ? isDark
+                    ? "text-[#1E1B18]"
+                    : "text-white"
+                  : isDark
+                    ? "text-white"
+                    : "text-[#323232]"
               }`}
             >
               {item}
             </Typography>
           </button>
         ))}
-      </div>
+      </form>
     </div>
   );
 }
