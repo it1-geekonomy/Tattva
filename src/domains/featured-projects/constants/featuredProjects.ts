@@ -149,7 +149,8 @@ export const PROJECT_CTA_BANNER = {
   heading: "Have a Space in Mind?",
   description:
     "Every great space begins with an idea. Let’s discuss your vision and explore how we can bring it to life.",
-  cta: { label: "Start Your Project", href: "/contact-us" },
+  // TODO: add an href once the destination is decided.
+  cta: { label: "Start Your Project" },
 };
 
 export const getFeaturedProject = (slug: string) =>
