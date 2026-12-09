@@ -1,6 +1,9 @@
-import { selectHomeCategory } from "@/lib/home-category";
-import { CATEGORIES, type Category } from "@/shared/constants/category";
+"use client";
+
+import { useEffect, useState } from "react";
 import Typography from "@/lib/Typography";
+import { CATEGORIES, type Category } from "@/shared/constants/category";
+import { useCategoryTransition } from "@/shared/components/CategoryExperience";
 
 export function CategoryToggle({
   category,
@@ -13,7 +16,13 @@ export function CategoryToggle({
   menuOpen?: boolean;
   variant?: "light" | "dark";
 }) {
+  const { switchCategory, isTransitioning } = useCategoryTransition();
+  const [visualCategory, setVisualCategory] = useState(category);
   const isDark = variant === "dark";
+
+  useEffect(() => {
+    if (!isTransitioning) setVisualCategory(category);
+  }, [category, isTransitioning]);
 
   return (
     <div
@@ -29,26 +38,30 @@ export function CategoryToggle({
             }`
       }`}
     >
-      <form className="relative grid h-full w-full grid-cols-2 items-center">
+      <div className="relative grid h-full w-full grid-cols-2 items-center">
         <span
           aria-hidden="true"
-          className={`absolute inset-y-0 left-0 w-1/2 transition-transform duration-300 ${
+          className={`category-toggle-pill absolute inset-y-0 left-0 w-1/2 ${
             isDark ? "bg-white" : "bg-[#3A2E31]"
-          } ${category === "Modular" ? "translate-x-full" : ""}`}
+          } ${visualCategory === "Modular" ? "translate-x-full" : ""}`}
         />
         {CATEGORIES.map((item) => (
           <button
             key={item}
-            type="submit"
-            formAction={selectHomeCategory.bind(null, item)}
-            aria-pressed={item === category}
-            className="relative z-10 flex h-full cursor-pointer items-center justify-center whitespace-nowrap px-2 transition-colors"
+            type="button"
+            aria-pressed={item === visualCategory}
+            onClick={() => {
+              if (item === visualCategory || isTransitioning) return;
+              setVisualCategory(item);
+              switchCategory(item);
+            }}
+            className="relative z-10 flex h-full cursor-pointer items-center justify-center whitespace-nowrap px-2 transition-colors duration-300"
           >
             <Typography
               variant="body-lg"
               as="span"
               className={`font-medium transition-colors duration-300 ${
-                item === category
+                item === visualCategory
                   ? isDark
                     ? "text-[#1E1B18]"
                     : "text-white"
@@ -61,7 +74,7 @@ export function CategoryToggle({
             </Typography>
           </button>
         ))}
-      </form>
+      </div>
     </div>
   );
 }

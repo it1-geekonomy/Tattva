@@ -13,7 +13,9 @@ export function generateStaticParams() {
   }));
 }
 
-export default function FeaturedProjectDetailPage({ params }: PageProps<"/featured-projects/[slug]">) {
+export default function PremiumFeaturedProjectDetailPage({
+  params,
+}: PageProps<"/premium/featured-projects/[slug]">) {
   return (
     <main className="w-full">
       <Banner image={FEATURED_PROJECTS_BANNER.image} content={FEATURED_PROJECTS_BANNER.content} />

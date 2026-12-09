@@ -3,13 +3,13 @@ import Ourservice from "@/domains/ourwork/components/ourworkgridsection";
 import FAQsection from "@/domains/home/components/FaqSection";
 import MeaningfulCtaSection from "@/domains/home/components/MeaningfulCtaSection";
 
-export default function AboutPage() {
+export default function PremiumOurWorkPage() {
   return (
     <main>
       <Bannersection />
-        <Ourservice />
-        <FAQsection />
-        <MeaningfulCtaSection />
+      <Ourservice />
+      <FAQsection />
+      <MeaningfulCtaSection />
     </main>
   );
 }

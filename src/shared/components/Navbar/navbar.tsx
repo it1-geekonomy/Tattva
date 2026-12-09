@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import Typography from "@/lib/Typography";
 import { BrandLogo } from "@/shared/components/Brand";
 import { type Category } from "@/shared/constants/category";
@@ -81,11 +81,21 @@ export default function Navbar({
 
         <ul className="hidden items-center lg:flex lg:justify-self-center lg:gap-4 lg:pr-15 min-[85rem]:gap-5 2xl:gap-10">
           {theme.links.map(({ label, href }) => (
-            <li key={href} className="whitespace-nowrap">
-              <Link
-                href={href}
-                className={`whitespace-nowrap ${theme.linkHoverClass}`}
-              >
+            <li key={label} className="whitespace-nowrap">
+              {href ? (
+                <Link
+                  href={href}
+                  className={`whitespace-nowrap ${theme.linkHoverClass}`}
+                >
+                  <Typography
+                    variant="body-lg"
+                    as="span"
+                    className={`whitespace-nowrap font-medium ${theme.linkTextClass}`}
+                  >
+                    {label}
+                  </Typography>
+                </Link>
+              ) : (
                 <Typography
                   variant="body-lg"
                   as="span"
@@ -93,7 +103,7 @@ export default function Navbar({
                 >
                   {label}
                 </Typography>
-              </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -158,10 +168,10 @@ export default function Navbar({
               />
             </li>
             {theme.links.map(({ label, href }, index) => (
-              <li key={href}>
-                <Link
+              <li key={label}>
+                <MobileNavItem
                   href={href}
-                  onClick={() => setOpen(false)}
+                  onNavigate={() => setOpen(false)}
                   className={`block overflow-hidden ${theme.mobileLinkClass}`}
                 >
                   <Typography
@@ -175,12 +185,32 @@ export default function Navbar({
                   >
                     {label}
                   </Typography>
-                </Link>
+                </MobileNavItem>
               </li>
             ))}
           </ul>
         </nav>
       </div>
     </header>
+  );
+}
+
+// Renders a Link when href is set, otherwise plain text (page not built yet).
+function MobileNavItem({
+  href,
+  onNavigate,
+  className,
+  children,
+}: {
+  href: string | null;
+  onNavigate: () => void;
+  className: string;
+  children: ReactNode;
+}) {
+  if (!href) return <span className={className}>{children}</span>;
+  return (
+    <Link href={href} onClick={onNavigate} className={className}>
+      {children}
+    </Link>
   );
 }

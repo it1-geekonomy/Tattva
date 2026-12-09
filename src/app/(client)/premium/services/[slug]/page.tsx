@@ -8,7 +8,9 @@ export function generateStaticParams() {
   return SERVICE_DETAILS.map((service) => ({ slug: service.slug }));
 }
 
-export default function ServiceDetailPage({ params }: PageProps<"/services/[slug]">) {
+export default function PremiumServiceDetailPage({
+  params,
+}: PageProps<"/premium/services/[slug]">) {
   return (
     <main className="w-full">
       <Banner image={SERVICES_BANNER.image} content={SERVICES_BANNER.content} />

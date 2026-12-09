@@ -15,14 +15,13 @@ export function generateStaticParams() {
   return [...new Set(PROJECTS.map((p) => p.slug))].map((slug) => ({ slug }));
 }
 
-export default function ProjectPage({ params }: { params: Params }) {
+export default function PremiumProjectPage({ params }: { params: Params }) {
   return (
     <main>
-         <Bannersection />
+      <Bannersection />
       <Suspense fallback={<div className="min-h-screen" />}>
         <ProjectDetails params={params} />
       </Suspense>
-
       <FAQsection />
       <MeaningfulCtaSection />
     </main>

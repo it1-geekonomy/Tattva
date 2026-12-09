@@ -4,33 +4,48 @@ import Typography from "@/lib/Typography";
 export interface CtaBannerProps {
   heading: string;
   description: string;
-  cta: { label: string; href: string };
+  /** Leave href out to render a plain button with no link. */
+  cta: { label: string; href?: string };
 }
 
-/** Maroon gradient strip: heading | description | white button. Stacks on phones. */
+/**
+ * Maroon gradient strip. Phones/tablets: everything stacked. 1024–1279px:
+ * heading above description, button on the right. From 1280px: heading |
+ * description | button in one row, as in Figma.
+ */
+const CTA_BUTTON_CLASS =
+  "inline-flex h-10 w-full shrink-0 items-center justify-center bg-[#FFFFFF] px-5 py-2.5 transition-opacity hover:opacity-90 sm:w-auto lg:h-12";
+
 export default function CtaBanner({ heading, description, cta }: CtaBannerProps) {
+  const ctaLabel = (
+    <Typography variant="body-sm" as="span" className="text-center font-bold text-[#782534] uppercase">
+      {cta.label}
+    </Typography>
+  );
+
   return (
     <div className="flex w-full flex-col gap-6 bg-[linear-gradient(89deg,#79212F_0%,#D7929E_29%,#922D3F_76%,#6F1D2C_100%)] px-6 py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-16 lg:py-8">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-20">
-        <Typography variant="section" as="h2" className="shrink-0 text-left font-medium text-[#FFFFFF]">
+      <div className="flex min-w-0 flex-col gap-4 lg:flex-1 xl:flex-row xl:items-center xl:gap-12 2xl:gap-20">
+        <Typography variant="section" as="h2" className="text-left font-medium text-[#FFFFFF] xl:shrink-0">
           {heading}
         </Typography>
         <Typography
           variant="h3"
           as="p"
-          className="text-left font-medium text-[#FFFFFF] lg:border-l lg:border-[#FFFFFF] lg:pl-20"
+          className="text-left font-medium text-[#FFFFFF] xl:min-w-0 xl:flex-1 xl:border-l xl:border-[#FFFFFF] xl:pl-12 2xl:pl-20"
         >
           {description}
         </Typography>
       </div>
-      <Link
-        href={cta.href}
-        className="inline-flex h-10 w-full shrink-0 items-center justify-center bg-[#FFFFFF] px-5 py-2.5 transition-opacity hover:opacity-90 sm:w-auto lg:h-12"
-      >
-        <Typography variant="body-sm" as="span" className="text-center font-bold text-[#782534] uppercase">
-          {cta.label}
-        </Typography>
-      </Link>
+      {cta.href ? (
+        <Link href={cta.href} className={CTA_BUTTON_CLASS}>
+          {ctaLabel}
+        </Link>
+      ) : (
+        <button type="button" className={`${CTA_BUTTON_CLASS} cursor-pointer`}>
+          {ctaLabel}
+        </button>
+      )}
     </div>
   );
 }

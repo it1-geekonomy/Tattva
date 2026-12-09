@@ -5,7 +5,7 @@ import ServicesIntroSection from "@/domains/services/components/ServicesIntroSec
 import ServiceCardsSection from "@/domains/services/components/ServiceCardsSection";
 import ProcessSection from "@/domains/services/components/ProcessSection";
 
-export default function ServicesPage() {
+export default function PremiumServicesPage() {
   return (
     <main className="w-full">
       <Banner image={SERVICES_BANNER.image} content={SERVICES_BANNER.content} />
