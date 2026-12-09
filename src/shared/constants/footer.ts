@@ -30,7 +30,7 @@ export const SOCIAL_ICONS = [
   {
     label: "Instagram",
     src: "/images/footer/instagram1.svg",
-    href: "https://www.instagram.com/",
+    href: "https://www.instagram.com/tattva_lifespaces/?hl=en",
   },
   {
     label: "LinkedIn",

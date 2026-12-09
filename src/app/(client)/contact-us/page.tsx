@@ -1,7 +1,11 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
 import { ModularContact } from "@/domains/modular";
+import Bannersection from "@/domains/contact/components/banner";
+import Contactsection from "@/domains/contact/components/ContactSection";
+import CTAsection from "@/domains/contact/components/CTAsection";
+import FAQsection from "@/domains/home/components/FaqSection";
+import MeaningfulCtaSection from "@/domains/home/components/MeaningfulCtaSection";
 import {
   HOME_CATEGORY_COOKIE,
   parseHomeCategory,
@@ -13,12 +17,9 @@ import {
  * The navbar Premium/Modular toggle (cookie) decides which page renders,
  * the same way app/(client)/page.tsx switches PremiumHome / ModularHome:
  *
- *   Modular → <ModularContact />  src/domains/modular/ModularContact.tsx (done)
- *   Premium → <PremiumContact />  not built yet (see TODO below)
+ *   Modular → <ModularContact />  src/domains/modular/ModularContact.tsx
+ *   Premium → <PremiumContact />  sections from src/domains/contact (below)
  *
- * Premium team: build your page in its own domain folder
- * (e.g. src/domains/contact/PremiumContact.tsx), then replace the
- * notFound() line below with `return <PremiumContact />;`.
  * Do not create a second contact-us/page.tsx.
  */
 export default function ContactUsPage() {
@@ -34,8 +35,17 @@ async function SelectedContact() {
   const category = parseHomeCategory(
     cookieStore.get(HOME_CATEGORY_COOKIE)?.value
   );
-  if (category === "Modular") return <ModularContact />;
+  return category === "Modular" ? <ModularContact /> : <PremiumContact />;
+}
 
-  // TODO (Premium team): replace with `return <PremiumContact />;`
-  notFound();
+function PremiumContact() {
+  return (
+    <main>
+      <Bannersection />
+      <Contactsection />
+      <CTAsection />
+      <FAQsection />
+      <MeaningfulCtaSection />
+    </main>
+  );
 }
