@@ -1,4 +1,3 @@
-// app/about/page.tsx
 import Bannersection from "@/domains/about/components/banner";
 import AboutTattva from "@/domains/about/components/aboutTattva";
 import StatSection from "@/domains/about/components/statsection";
@@ -6,15 +5,15 @@ import AboutTeam from "@/domains/about/components/AboutTeam";
 import FAQsection from "@/domains/home/components/FaqSection";
 import MeaningfulCtaSection from "@/domains/home/components/MeaningfulCtaSection";
 
-export default function AboutPage() {
+export default function PremiumAboutPage() {
   return (
     <main>
       <Bannersection />
-        <AboutTattva />
-        <StatSection />
-        <AboutTeam />
-        <FAQsection />
-        <MeaningfulCtaSection />
+      <AboutTattva />
+      <StatSection />
+      <AboutTeam />
+      <FAQsection />
+      <MeaningfulCtaSection />
     </main>
   );
 }

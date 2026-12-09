@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { selectHomeCategory } from "@/lib/home-category";
+import { CategorySwitchButton } from "@/shared/components/CategoryExperience";
 import Typography from "@/lib/Typography";
 import { BrandLogo } from "@/shared/components/Brand";
 import {
@@ -91,11 +91,12 @@ export default function ModularFooter() {
             <Typography as="p" variant="body-lg" className="text-inherit">
               <MapPin aria-hidden="true" /> Address to be added
             </Typography>
-            <form action={selectHomeCategory.bind(null, "Premium")}>
-              <button type="submit" className="cursor-pointer whitespace-nowrap">
-                Tattva Premium →
-              </button>
-            </form>
+            <CategorySwitchButton
+              category="Premium"
+              className="cursor-pointer whitespace-nowrap transition-opacity hover:opacity-80 disabled:opacity-60"
+            >
+              Tattva Premium →
+            </CategorySwitchButton>
           </div>
         </div>
 

@@ -1,5 +1,14 @@
+/**
+ * Shared chrome for the marketing site. Route bodies live in
+ * `app/(client)/premium/*` and `app/(client)/modular/*`; middleware rewrites
+ * public URLs (e.g. `/about`) to the correct tree from the Premium/Modular cookie.
+ */
 import { Suspense } from "react";
 import { cookies } from "next/headers";
+import {
+  CategoryPageShell,
+  CategoryTransitionProvider,
+} from "@/shared/components/CategoryExperience";
 import { Footer } from "@/shared/components/Footer";
 import { Navbar } from "@/shared/components/Navbar";
 import {
@@ -26,14 +35,16 @@ export default function ClientLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="min-h-screen">
-      <Suspense fallback={<Navbar category="Premium" />}>
-        <CategoryChrome slot="navbar" />
-      </Suspense>
-      {children}
-      <Suspense fallback={<Footer category="Premium" />}>
-        <CategoryChrome slot="footer" />
-      </Suspense>
-    </div>
+    <CategoryTransitionProvider>
+      <div className="flex min-h-screen flex-col">
+        <Suspense fallback={<Navbar category="Premium" />}>
+          <CategoryChrome slot="navbar" />
+        </Suspense>
+        <CategoryPageShell>{children}</CategoryPageShell>
+        <Suspense fallback={<Footer category="Premium" />}>
+          <CategoryChrome slot="footer" />
+        </Suspense>
+      </div>
+    </CategoryTransitionProvider>
   );
 }
