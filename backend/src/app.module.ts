@@ -8,6 +8,7 @@ import { StorageModule } from './common/storage/storage.module';
 import configuration from './config/configuration';
 import { AuthModule } from './modules/auth/auth.module';
 import { HomeBannersModule } from './modules/home-banners/home-banners.module';
+import { LeadsContactModule } from './modules/leads-contact/leads-contact.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -23,6 +24,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     UsersModule,
     HomeBannersModule,
+    LeadsContactModule,
   ],
   controllers: [AppController],
   providers: [

@@ -57,3 +57,24 @@ model HomeBanner {
   @@index([deletedAt], map: "idx_home_banners_deleted_at")
   @@map("home_banners")
 }
+
+model LeadsContact {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  siteType    SiteType      @map("site_type")
+  fullName    String        @map("full_name") @db.VarChar(255)
+  email       String        @db.VarChar(255)
+  phone       String?       @db.VarChar(20)
+  subject     String?       @db.VarChar(255)
+  projectType String?       @map("project_type") @db.VarChar(100)
+  message     String
+  status      ContentStatus @default(draft)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt   DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([createdAt], map: "idx_leads_contact_created_at")
+  @@index([siteType], map: "idx_leads_contact_site_type")
+  @@index([status], map: "idx_leads_contact_status")
+  @@index([deletedAt], map: "idx_leads_contact_deleted_at")
+  @@map("leads_contact")
+}
