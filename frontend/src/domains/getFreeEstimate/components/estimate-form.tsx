@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent, ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Typography from "@/lib/Typography";
 import {
   AREAS,
@@ -15,12 +15,12 @@ import {
 } from "@/domains/getFreeEstimate/constants/estimateform";
 import { isNumericField, stripNonDigits, useEstimateForm, type Status } from "@/domains/getFreeEstimate/constants/form-logic";
 
+const OTHER_OPTION = "Other";
 
 const CONTROL_CLASS =
   "w-full rounded-[2px] border border-[#DBD6D3] bg-white px-[clamp(10px,0.95vw,14px)] font-manrope text-[clamp(12px,0.9vw,14px)] font-normal text-[#494949] outline-none transition-colors placeholder:text-[#706C6B] focus:border-[#AC2A4E] focus-visible:ring-1 focus-visible:ring-[#AC2A4E] aria-invalid:border-[#C62828] aria-invalid:focus-visible:ring-[#C62828]";
 
 const CONTROL_HEIGHT = "h-[clamp(38px,2.9vw,44px)]";
-
 
 function ErrorMessage({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
@@ -119,6 +119,7 @@ function SelectField({
   options,
   error,
   className,
+  allowOther = false,
 }: {
   name: FieldName;
   label: string;
@@ -126,29 +127,76 @@ function SelectField({
   options: readonly string[];
   error?: string;
   className?: string;
+  allowOther?: boolean;
 }) {
   const id = `estimate-${name}`;
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [isOther, setIsOther] = useState(false);
+
+  const allOptions = allowOther
+    ? [...options.filter((option) => option !== OTHER_OPTION), OTHER_OPTION]
+    : options;
+
+  // Show the dropdown again when the form is reset
+  useEffect(() => {
+    const form = wrapperRef.current?.closest("form");
+    if (!form) return;
+
+    const handleReset = () => setIsOther(false);
+    form.addEventListener("reset", handleReset);
+    return () => form.removeEventListener("reset", handleReset);
+  }, []);
+
+  const controlProps = {
+    id,
+    name,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? `${id}-error` : undefined,
+  };
+
   return (
     <Field id={id} label={label} error={error} className={className}>
-      <div className="relative">
-        <select
-          id={id}
-          name={name}
-          defaultValue=""
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
-          className={`${CONTROL_CLASS} ${CONTROL_HEIGHT} cursor-pointer appearance-none pr-[clamp(30px,2.6vw,40px)] invalid:text-[#706C6B]`}
-        >
-          <option value="" disabled hidden>
-            {placeholder}
-          </option>
-          {options.map((option) => (
-            <option key={option} value={option} className="text-[#494949]">
-              {option}
-            </option>
-          ))}
-        </select>
-        <Chevron />
+      <div ref={wrapperRef} className="relative">
+        {isOther ? (
+          <>
+            {/* Takes the dropdown's place, so the typed value shows in the same box */}
+            <input
+              {...controlProps}
+              type="text"
+              autoFocus
+              maxLength={60}
+              placeholder={`Type your ${label.toLowerCase()}`}
+              className={`${CONTROL_CLASS} ${CONTROL_HEIGHT} pr-[clamp(36px,3vw,44px)]`}
+            />
+            <button
+              type="button"
+              onClick={() => setIsOther(false)}
+              aria-label={`Show ${label.toLowerCase()} options`}
+              className="absolute inset-y-0 right-0 w-[clamp(36px,3vw,44px)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#AC2A4E]"
+            >
+              <Chevron />
+            </button>
+          </>
+        ) : (
+          <>
+            <select
+              {...controlProps}
+              defaultValue=""
+              onChange={(event) => setIsOther(allowOther && event.target.value === OTHER_OPTION)}
+              className={`${CONTROL_CLASS} ${CONTROL_HEIGHT} cursor-pointer appearance-none pr-[clamp(30px,2.6vw,40px)] invalid:text-[#706C6B]`}
+            >
+              <option value="" disabled hidden>
+                {placeholder}
+              </option>
+              {allOptions.map((option) => (
+                <option key={option} value={option} className="text-[#494949]">
+                  {option}
+                </option>
+              ))}
+            </select>
+            <Chevron />
+          </>
+        )}
       </div>
     </Field>
   );
@@ -292,6 +340,7 @@ export default function EstimateForm({ onSubmit }: EstimateFormProps) {
           placeholder="Select property type"
           options={PROPERTY_TYPES}
           error={errors.propertyType}
+          allowOther
         />
         <TextField field={BUDGET_FIELD} error={errors.budget} />
 
