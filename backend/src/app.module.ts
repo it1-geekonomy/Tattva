@@ -9,6 +9,7 @@ import configuration from './config/configuration';
 import { AuthModule } from './modules/auth/auth.module';
 import { FaqsModule } from './modules/faqs/faqs.module';
 import { HomeBannersModule } from './modules/home-banners/home-banners.module';
+import { HomeStatsModule } from './modules/home-stats/home-stats.module';
 import { LeadsContactModule } from './modules/leads-contact/leads-contact.module';
 import { LegalDocumentsModule } from './modules/legal-documents/legal-documents.module';
 import { UsersModule } from './modules/users/users.module';
@@ -26,6 +27,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     UsersModule,
     HomeBannersModule,
+    HomeStatsModule,
     LeadsContactModule,
     LegalDocumentsModule,
     FaqsModule,
