@@ -10,7 +10,7 @@ export const NAV_LINKS = [
 export const MODULAR_NAV_LINKS = [
   { label: "Home", href: "/" },
   // TODO: no Modular Services page yet — shown as text only, add href when built.
-  { label: "Services", href: null },
+  { label: "Services", href: "/services" },
   { label: "Pricing", href: "/pricing" },
   { label: "Portfolio", href: "/portfolio" },
   { label: "Get free estimate", href: "/get-free-estimate" },

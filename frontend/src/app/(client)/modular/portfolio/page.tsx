@@ -1,12 +1,14 @@
-import ModularPortfolio from "@/domains/modular/components/ModularPortfolio";
-import { MODULAR_PAGE } from "@/domains/modular/constants/styles";
+import Banner from "@/shared/components/modularbanner";
+import ModularEstimateForm from "@/domains/modular/components/ModularEstimateForm";
+import { SERVICE_BANNER } from "@/lib/constants/modularportfoliobanner";
+import PortfolioProjects from "./components/PortfolioProjects";
 
 export default function ModularPortfolioPage() {
   return (
-    <div className={MODULAR_PAGE}>
-      <main>
-        <ModularPortfolio />
-      </main>
-    </div>
+    <main>
+      <Banner {...SERVICE_BANNER} />
+      <PortfolioProjects />
+      <ModularEstimateForm />
+    </main>
   );
 }

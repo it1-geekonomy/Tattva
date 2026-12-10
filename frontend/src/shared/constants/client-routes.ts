@@ -11,6 +11,7 @@ const PREMIUM_STATIC_PATHS = new Set([
 
 /** Public URL segments owned by Modular (cookie: Modular). */
 const MODULAR_STATIC_PATHS = new Set([
+  "/services",
   "/contact-us",
   "/pricing",
   "/portfolio",
@@ -24,6 +25,8 @@ const PREMIUM_DYNAMIC = [
   /^\/featured-projects\/[^/]+$/,
 ] as const;
 
+const MODULAR_DYNAMIC = [/^\/portfolio\/[^/]+$/] as const;
+
 export function isPremiumPath(pathname: string): boolean {
   if (pathname === "/") return true;
   if (PREMIUM_STATIC_PATHS.has(pathname)) return true;
@@ -33,7 +36,7 @@ export function isPremiumPath(pathname: string): boolean {
 export function isModularPath(pathname: string): boolean {
   if (pathname === "/") return true;
   if (MODULAR_STATIC_PATHS.has(pathname)) return true;
-  return false;
+  return MODULAR_DYNAMIC.some((pattern) => pattern.test(pathname));
 }
 
 /** After toggling Premium/Modular, land on the same public path when both support it. */

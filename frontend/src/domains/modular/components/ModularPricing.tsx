@@ -1,14 +1,27 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Typography from "@/lib/Typography";
+import { cn } from "@/lib/utils";
 import { packages } from "../constants/home";
 import { MODULAR_WRAP } from "../constants/styles";
 import PricingCard from "./PricingCard";
 
 export type ModularPricingProps = {
-  disclaimer?: ReactNode;
+  eyebrow?: string;
+  heading?: string;
+  description?: string;
+  eyebrowClassName?: string;
+  headingClassName?: string;
+  disclaimer?: ReactNode | readonly string[];
 };
 
-export default function ModularPricing({ disclaimer }: ModularPricingProps) {
+export default function ModularPricing({
+  eyebrow = "Pricing",
+  heading = "Transparent Pricing, Built Around You",
+  description = "Explore modular solutions designed around your space, material preferences and requirements. Get a clearer understanding of your project before you begin.",
+  eyebrowClassName,
+  headingClassName,
+  disclaimer,
+}: ModularPricingProps) {
   return (
     <section
       id="pricing"
@@ -18,25 +31,29 @@ export default function ModularPricing({ disclaimer }: ModularPricingProps) {
         <Typography
           as="span"
           variant="label-12"
-          className="mb-[1.2em] block text-[#595e49] uppercase"
+          className={cn(
+            "mb-[1.2em] block text-[#595e49] uppercase",
+            eyebrowClassName
+          )}
         >
-          Pricing
+          {eyebrow}
         </Typography>
         <Typography
           as="h2"
           variant="heading-44"
-          className="font-bold leading-[1.12] tracking-[-0.88px] text-inherit"
+          className={cn(
+            "font-bold leading-[1.12] tracking-[-0.88px] text-inherit",
+            headingClassName
+          )}
         >
-          Transparent Pricing, Built Around You
+          {heading}
         </Typography>
         <Typography
           as="p"
           variant="body-16"
           className="mx-auto mt-4 mb-8 w-full max-w-2xl text-[#706f69] md:mt-[1.2em] md:mb-[4.4em]"
         >
-          Explore modular solutions designed around your space, material
-          preferences and requirements. Get a clearer understanding of your
-          project before you begin.
+          {description}
         </Typography>
         <div className="mx-auto grid w-full max-w-lg grid-cols-1 items-center gap-6 text-left lg:max-w-none lg:grid-cols-[1fr_1.44fr_1fr] lg:gap-5 xl:gap-[2vw]">
           {packages.map((plan) => (
@@ -50,7 +67,14 @@ export default function ModularPricing({ disclaimer }: ModularPricingProps) {
               variant="caption-12"
               className="text-[#706f69]"
             >
-              {disclaimer}
+              {Array.isArray(disclaimer)
+                ? disclaimer.map((line, index) => (
+                    <Fragment key={line}>
+                      {index > 0 && <br />}
+                      {line}
+                    </Fragment>
+                  ))
+                : disclaimer}
             </Typography>
           </div>
         ) : null}
