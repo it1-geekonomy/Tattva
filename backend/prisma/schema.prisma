@@ -100,3 +100,21 @@ model LegalDocument {
   @@index([deletedAt], map: "idx_legal_documents_deleted_at")
   @@map("legal_documents")
 }
+
+model Faq {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  siteType     SiteType      @map("site_type")
+  question     String
+  answer       String
+  displayOrder Int           @default(1) @map("display_order")
+  status       ContentStatus @default(draft)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([siteType], map: "idx_faqs_site_type")
+  @@index([status], map: "idx_faqs_status")
+  @@index([siteType, status, displayOrder], map: "idx_faqs_site_status_order")
+  @@index([deletedAt], map: "idx_faqs_deleted_at")
+  @@map("faqs")
+}
