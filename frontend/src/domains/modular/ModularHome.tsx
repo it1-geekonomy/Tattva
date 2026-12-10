@@ -6,18 +6,16 @@ import ModularPricing from "./components/ModularPricing";
 import ModularProcess from "./components/ModularProcess";
 import ModularServices from "./components/ModularServices";
 import ModularShowroom from "./components/ModularShowroom";
-import ModularSolutions from "./components/ModularSolutions";
 import ModularVisitBanner from "./components/ModularVisitBanner";
-import s from "./modular.module.css";
+import { MODULAR_PAGE } from "./constants/styles";
 
 export default function ModularHome() {
   return (
-    <div className={s.page}>
+    <div className={MODULAR_PAGE}>
       <main>
         <ModularHero />
-        <ModularSolutions />
-        <ModularProcess />
         <ModularServices />
+        <ModularProcess />
         <ModularPricing />
         <ModularPortfolio />
         <ModularShowroom />

@@ -63,34 +63,34 @@ export const steps: ProcessStep[] = [
 
 export const services = [
   {
-    name: "Residential Interiors",
-    copy: "Homes designed around you",
-    asset: "service-residential",
-  },
-  {
-    name: "Commercial Interiors",
-    copy: "Spaces that work beautifully",
-    asset: "service-commercial",
-  },
-  {
     name: "Modular Kitchens",
-    copy: "Made for everyday moments",
-    asset: "service-kitchens",
+    copy: "Designed around the way you cook, gather and live.",
+    asset: "service-modular-kitchens.jpg",
   },
   {
-    name: "Home Renovation",
-    copy: "A fresh perspective on your home",
-    asset: "service-renovation",
+    name: "Wardrobes",
+    copy: "Smart internal layouts. A refined, seamless finish.",
+    asset: "service-wardrobes.jpg",
   },
   {
-    name: "Living & Dining",
-    copy: "Room to gather, space to unwind",
-    asset: "service-living",
+    name: "Living & Entertainment",
+    copy: "Media walls and display units made for everyday living.",
+    asset: "service-living-tv.jpg",
   },
   {
-    name: "Bedroom Interiors",
-    copy: "Your own quiet retreat",
-    asset: "service-bedroom",
+    name: "Dining & Display",
+    copy: "Thoughtful crockery storage and beautifully lit displays.",
+    asset: "service-crockery-dining.jpg",
+  },
+  {
+    name: "Storage Solutions",
+    copy: "Make the most of every corner, without the clutter.",
+    asset: "service-storage-solutions.jpg",
+  },
+  {
+    name: "Custom Interiors",
+    copy: "One considered vision, from one room to the next.",
+    asset: "service-full-home.jpg",
   },
 ] as const;
 
@@ -132,19 +132,19 @@ export const guides = [
     title: "Modular Kitchen Planning: A Complete Guide",
     category: "Kitchen Design",
     readMinutes: "6",
-    asset: "guide-kitchen",
+    asset: "guide-kitchen.jpg",
   },
   {
     title: "Smart Storage Ideas for Modern Homes",
     category: "Storage",
     readMinutes: "5",
-    asset: "guide-storage",
+    asset: "guide-storage.jpg",
   },
   {
     title: "Choosing the Right Materials for Your Modular Interiors",
     category: "Materials",
     readMinutes: "7",
-    asset: "guide-materials",
+    asset: "guide-materials.webp",
   },
 ] as const;
 

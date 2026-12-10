@@ -2,63 +2,73 @@ import Image from "next/image";
 import Link from "next/link";
 import Typography from "@/lib/Typography";
 import { guides } from "../constants/home";
-import s from "../modular.module.css";
+import {
+  MODULAR_NOTE,
+  MODULAR_SPLIT,
+  MODULAR_THREE,
+  MODULAR_WRAP,
+} from "../constants/styles";
 
 export default function ModularInsights() {
   return (
-    <section id="insights" className={s.insights}>
-      <div className={s.wrap}>
-        <div className={s.split}>
+    <section id="insights" className="bg-[#f6f3ee] py-14 md:py-[6.65vw]">
+      <div className={MODULAR_WRAP}>
+        <div className={MODULAR_SPLIT}>
           <div>
             <Typography
               as="span"
-              variant="tattva-label"
-              className="block uppercase text-inherit"
+              variant="label-12"
+              className="mb-[1.2em] block text-[#595e49] uppercase"
             >
               Insights
             </Typography>
             <Typography
               as="h2"
-              variant="tattva-display-mobile"
+              variant="heading-44"
               className="font-bold leading-[1.12] tracking-[-0.88px] text-inherit"
             >
               Ideas &amp; Guides for a Better
               <br className="hidden md:inline" /> Home
             </Typography>
           </div>
-          <Link href="/blogs">
-            <Typography as="span" variant="tattva-control" className="text-inherit">
+          <Link href="/blogs" className="text-[#484d39]">
+            <Typography as="span" variant="label-14" className="text-inherit">
               View All Insights →
             </Typography>
           </Link>
         </div>
 
-        <div className={s.three}>
+        <div className={MODULAR_THREE}>
           {guides.map(({ title, category, readMinutes, asset }) => (
             <article key={title}>
-              <Image
-                src={`/images/modular/${asset}.webp`}
-                width={450}
-                height={336}
-                alt={title}
-                sizes="(max-width: 48rem) 92vw, 25vw"
-              />
+              <div className="relative aspect-[450/336] w-full overflow-hidden">
+                <Image
+                  src={`/images/modular/${asset}`}
+                  fill
+                  alt={title}
+                  sizes="(max-width: 48rem) 92vw, 25vw"
+                  className="object-cover"
+                />
+              </div>
               <Typography
                 as="span"
-                variant="tattva-label"
-                className="block uppercase text-inherit"
+                variant="label-12"
+                className="mt-[1.3em] mb-[0.65em] block text-[#595e49] uppercase"
               >
-                {category} <span>◷ {readMinutes} min read</span>
+                {category}{" "}
+                <span className="font-normal tracking-normal text-[#87837e] normal-case">
+                  ◷ {readMinutes} min read
+                </span>
               </Typography>
               <Typography
                 as="h3"
-                variant="tattva-body"
+                variant="body-18"
                 className="font-bold leading-[1.375] tracking-[-0.36px] text-inherit"
               >
                 {title}
               </Typography>
-              <Link href="/blogs">
-                <Typography as="span" variant="tattva-control" className="text-inherit">
+              <Link href="/blogs" className="mt-[1.4em] inline-block text-[#484d39]">
+                <Typography as="span" variant="label-14" className="text-inherit">
                   Read Article →
                 </Typography>
               </Link>
@@ -68,8 +78,8 @@ export default function ModularInsights() {
 
         <Typography
           as="p"
-          variant="tattva-editorial-draft-pricing-disclaimer-13"
-          className={s.note}
+          variant="caption-13"
+          className={MODULAR_NOTE}
         >
           Article content shown is placeholder. Replace with actual articles
           when supplied.

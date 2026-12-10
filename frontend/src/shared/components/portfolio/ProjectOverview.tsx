@@ -46,7 +46,7 @@ export default function ProjectOverview({
 
           <Typography
             as="p"
-            variant="tattva-title-compact"
+            variant="title-24"
             className="font-normal leading-[1.78] tracking-normal text-[#494949] lg:col-span-3"
           >
             {description}

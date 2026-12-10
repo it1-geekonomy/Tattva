@@ -1,66 +1,90 @@
 import Image from "next/image";
 import Typography from "@/lib/Typography";
+import { cn } from "@/lib/utils";
 import { services } from "../constants/home";
-import s from "../modular.module.css";
+import { MODULAR_SPLIT } from "../constants/styles";
 
 export default function ModularServices() {
   return (
-    <section id="services" className={s.services}>
-      <div className={s.split}>
-        <div>
-          <Typography
-            as="span"
-            variant="tattva-label"
-            className="block uppercase text-inherit"
-          >
-            Our Services
-          </Typography>
-          <Typography
-            as="h2"
-            variant="tattva-heading"
-            className="text-inherit"
-          >
-            Interiors Made for
-            <br className="hidden md:inline" /> The Way You Live
-          </Typography>
-        </div>
-        <div>
-          <Typography as="p" variant="tattva-body" className="text-inherit">
-            From a single room to a complete transformation, we create interiors
-            that balance beautiful design with everyday living. Explore tailored
-            solutions for your home, workspace and everything in between.
-          </Typography>
-          <a href="#estimate">
+    <section
+      id="services"
+      className="bg-[#f6f3ee] py-14 md:pt-[9.5vw] md:pb-[9vw]"
+    >
+      <div className="mx-auto w-[90%] md:w-[87.5%] max-w-screen-2xl">
+        <div className={cn(MODULAR_SPLIT, "md:mb-[5vw] md:items-center")}>
+          <div>
             <Typography
               as="span"
-              variant="tattva-control"
-              className="leading-none uppercase text-inherit"
+              variant="label-12"
+              className="mb-[1.75em] block text-[#960e36] uppercase"
             >
-              Book a design consultation →
+              Our Services
             </Typography>
-          </a>
+            <Typography
+              as="h2"
+              variant="heading-56"
+              className="leading-[1.12] text-[#292a27]"
+            >
+              Interiors Made for
+              <br className="hidden md:inline" /> The Way You Live
+            </Typography>
+          </div>
+          <div className="w-full md:w-[40%]">
+            <Typography as="p" variant="body-18" className="text-[#706f69]">
+              From a single room to a complete transformation, we create interiors
+              that balance beautiful design with everyday living. Explore tailored
+              solutions for your home, workspace and everything in between.
+            </Typography>
+            <a
+              href="#estimate"
+              className="mt-[2em] inline-block border-b border-transparent pb-[2px] leading-none text-[#292a27] transition-[border-color] duration-200 hover:border-current"
+            >
+              <Typography
+                as="span"
+                variant="label-14"
+                className="leading-none text-inherit uppercase"
+              >
+                Book a design consultation →
+              </Typography>
+            </a>
+          </div>
         </div>
-      </div>
 
-      <div className={s.serviceGrid}>
+      <div className="grid grid-cols-1 gap-[0.15rem] sm:grid-cols-2 sm:gap-[0.125rem]">
         {services.map(({ name, copy, asset }) => (
-          <article key={name}>
+          <article
+            key={name}
+            className="relative grid aspect-[1.92] items-end text-left text-white sm:text-right"
+          >
             <Image
               fill
-              src={`/images/modular/${asset}.webp`}
+              src={`/images/modular/${asset}`}
               alt=""
               sizes="(max-width: 48rem) 92vw, 44vw"
             />
-            <div>
-              <Typography as="h3" variant="tattva-title-compact" className="text-inherit">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_30%,rgba(0,0,0,0.78)_100%)]"
+            />
+            <div className="relative z-10 px-3 py-[0.65rem] sm:px-[2vw] sm:py-[1.3vw]">
+              <Typography
+                as="h3"
+                variant="title-24"
+                className="text-base leading-[1.2] text-inherit sm:text-inherit"
+              >
                 {name}
               </Typography>
-              <Typography as="p" variant="tattva-body-small" className="text-inherit">
+              <Typography
+                as="p"
+                variant="body-16"
+                className="mt-[0.1rem] text-xs leading-[1.25] text-white sm:mt-[0.8em] sm:text-inherit"
+              >
                 {copy}
               </Typography>
             </div>
           </article>
         ))}
+        </div>
       </div>
     </section>
   );

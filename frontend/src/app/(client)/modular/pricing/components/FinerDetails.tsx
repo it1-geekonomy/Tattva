@@ -91,7 +91,7 @@ export default function FinerDetails() {
                   </Typography>
                   <Typography
                     as="span"
-                    variant="tattva-editorial-home-size-12"
+                    variant="tag-12"
                     className="block text-center font-medium tracking-normal text-[#706C6B]"
                   >
                     {homeSize}
@@ -131,7 +131,7 @@ export default function FinerDetails() {
                       >
                         <Typography
                           as="span"
-                          variant="tattva-editorial-inclusion-15"
+                          variant="body-15"
                           className="text-[#494949]"
                         >
                           {feature}
@@ -161,7 +161,7 @@ export default function FinerDetails() {
                               )}
                               <Typography
                                 as="span"
-                                variant="tattva-editorial-inclusion-15"
+                                variant="body-15"
                                 className="text-[#706C6B]"
                               >
                                 {label}
@@ -181,7 +181,7 @@ export default function FinerDetails() {
 
       <Typography
         as="p"
-        variant="tattva-editorial-draft-pricing-disclaimer-12"
+        variant="caption-12"
         className="pt-6 leading-[1.85] text-[#706C6B]"
       >
         {FINER_DETAILS_HEADER.disclaimer}

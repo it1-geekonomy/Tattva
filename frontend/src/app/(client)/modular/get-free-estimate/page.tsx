@@ -1,5 +1,5 @@
 import ModularEstimateForm from "@/domains/modular/components/ModularEstimateForm";
-import s from "@/domains/modular/modular.module.css";
+import { MODULAR_PAGE } from "@/domains/modular/constants/styles";
 import BannerSection from "@/domains/getFreeEstimate/components/banner";
 import EstimateFormSection from "@/domains/getFreeEstimate/components/EstimateFormSection";
 import HowItWorks from "@/domains/getFreeEstimate/components/howitWorks";
@@ -10,7 +10,7 @@ export default function ModularEstimatePage() {
       <BannerSection />
       <EstimateFormSection />
       <HowItWorks />
-      <div className={s.page}>
+      <div className={MODULAR_PAGE}>
         <ModularEstimateForm />
       </div>
     </main>

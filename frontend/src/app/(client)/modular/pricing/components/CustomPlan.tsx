@@ -60,7 +60,7 @@ export default function CustomPlan() {
 
             <Typography
               as="p"
-              variant="tattva-editorial-draft-pricing-disclaimer-12"
+              variant="caption-12"
               className="pt-8 leading-[1.5] tracking-normal text-[#706C6B] uppercase"
             >
               {CUSTOM_PLAN.tagline}
