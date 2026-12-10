@@ -65,7 +65,7 @@ export const GRID_LINE_CLASSES = [
 
 /** Art cluster in design space (used for stage CSS vars only). */
 export const CONTENT_TOP = 228;
-export const CONTENT_HEIGHT = 583.89;
+export const CONTENT_HEIGHT = 600.08;
 
 /** Copy + CTA on the desktop stage. */
 export const HERO_COPY_CLASS =

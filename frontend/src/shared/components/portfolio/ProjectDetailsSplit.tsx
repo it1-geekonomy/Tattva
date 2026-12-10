@@ -55,7 +55,7 @@ export default function ProjectDetailsSplit({
                 {index > 0 && <hr className="border-t border-[#DEDAD1]" />}
                 <Typography
                   as="p"
-                  variant="tattva-title-compact"
+                  variant="title-24"
                   className="font-normal leading-[1.78] text-[#494949]"
                 >
                   {paragraph}
