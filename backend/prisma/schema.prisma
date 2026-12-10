@@ -26,6 +26,13 @@ enum SiteType {
   @@map("site_type")
 }
 
+enum LegalDocumentType {
+  terms_and_conditions
+  privacy_policy
+
+  @@map("legal_document_type")
+}
+
 model User {
   id           String    @id @default(uuid()) @db.Uuid
   fullName     String    @map("full_name") @db.VarChar(255)
@@ -56,4 +63,19 @@ model HomeBanner {
   @@index([siteType, status, displayOrder], map: "idx_home_banners_site_status_order")
   @@index([deletedAt], map: "idx_home_banners_deleted_at")
   @@map("home_banners")
+}
+
+model LegalDocument {
+  id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type      LegalDocumentType
+  title     String            @db.VarChar(255)
+  content   String
+  status    ContentStatus     @default(draft)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime?         @map("deleted_at") @db.Timestamptz
+
+  @@index([type, status], map: "idx_legal_documents_type_status")
+  @@index([deletedAt], map: "idx_legal_documents_deleted_at")
+  @@map("legal_documents")
 }
