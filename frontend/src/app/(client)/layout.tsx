@@ -1,1 +1,1 @@
-export { ClientLayout as default } from "@/shared/layouts";
+export { ClientLayout as default } from "@/shared/constants/layouts";

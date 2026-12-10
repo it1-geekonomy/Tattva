@@ -24,7 +24,6 @@ export default function PageHero({ eyebrow, heading, description, image }: PageH
         fetchPriority="high"
         className="object-cover"
       />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/3 to-black/80" />
 
       <div className="relative z-10 grid w-full grid-cols-1 px-3 pb-10 lg:grid-cols-12 lg:px-[6.25vw] lg:pb-21">
         <div className="flex flex-col gap-4 lg:col-span-6 2xl:col-span-5">
