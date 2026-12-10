@@ -11,6 +11,7 @@ import { FaqsModule } from './modules/faqs/faqs.module';
 import { HomeBannersModule } from './modules/home-banners/home-banners.module';
 import { LeadsContactModule } from './modules/leads-contact/leads-contact.module';
 import { LegalDocumentsModule } from './modules/legal-documents/legal-documents.module';
+import { TeamsModule } from './modules/teams/teams.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -29,6 +30,7 @@ import { PrismaModule } from './prisma/prisma.module';
     LeadsContactModule,
     LegalDocumentsModule,
     FaqsModule,
+    TeamsModule,
   ],
   controllers: [AppController],
   providers: [

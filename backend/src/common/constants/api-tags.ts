@@ -6,4 +6,5 @@ export const ApiTagsConst = {
   LEADS_CONTACT: 'leads-contact',
   LEGAL_DOCUMENTS: 'legal-documents',
   FAQS: 'faqs',
+  TEAMS: 'teams',
 } as const;
