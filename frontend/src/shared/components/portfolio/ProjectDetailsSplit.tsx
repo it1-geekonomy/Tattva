@@ -24,7 +24,7 @@ export default function ProjectDetailsSplit({
       aria-labelledby="project-details-heading"
       className="w-full bg-[#FAF7F2] px-3 py-12 sm:px-6 lg:px-[6.25vw] lg:py-24"
     >
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-16">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-11">
         <div className="relative aspect-16/10 w-full min-w-0 overflow-hidden bg-[#E8E2DA]">
           <Image
             src={image.src}
@@ -35,7 +35,7 @@ export default function ProjectDetailsSplit({
           />
         </div>
 
-        <div className="min-w-0 xl:pr-17">
+        <div className="min-w-0 xl:pr-1">
           <Typography as="p" variant="overline" className="pb-2 text-[#AC2A4E]">
             {eyebrow}
           </Typography>
@@ -44,7 +44,7 @@ export default function ProjectDetailsSplit({
             id="project-details-heading"
             as="h2"
             variant="display-2xl"
-            className="pb-4 font-medium text-[#494949] lg:pb-5"
+            className="pb-4 font-medium text-[#494949] lg:pb-4 xl:pr-5"
           >
             {heading}
           </Typography>

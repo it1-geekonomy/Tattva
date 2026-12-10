@@ -10,6 +10,7 @@ export type ModularPricingProps = {
   heading?: string;
   description?: string;
   eyebrowClassName?: string;
+  headingClassName?: string;
   disclaimer?: ReactNode | readonly string[];
 };
 
@@ -18,6 +19,7 @@ export default function ModularPricing({
   heading = "Transparent Pricing, Built Around You",
   description = "Explore modular solutions designed around your space, material preferences and requirements. Get a clearer understanding of your project before you begin.",
   eyebrowClassName,
+  headingClassName,
   disclaimer,
 }: ModularPricingProps) {
   return (
@@ -33,7 +35,10 @@ export default function ModularPricing({
         <Typography
           as="h2"
           variant="tattva-display-mobile"
-          className="font-bold leading-[1.12] tracking-[-0.88px] text-inherit"
+          className={cn(
+            "font-bold leading-[1.12] tracking-[-0.88px] text-inherit",
+            headingClassName,
+          )}
         >
           {heading}
         </Typography>
