@@ -58,8 +58,8 @@ export default function Banner({
         {description && (
           <Typography
             as="p"
-            variant="body-xl"
-            className=" max-w-2xl leading-[1.9] text-white lg:text-[22px]"
+            variant="h3"
+            className=" max-w-2xl leading-[1.6] text-white"
           >
             {description}
           </Typography>

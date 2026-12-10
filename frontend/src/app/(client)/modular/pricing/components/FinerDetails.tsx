@@ -92,7 +92,7 @@ export default function FinerDetails() {
                   <Typography
                     as="span"
                     variant="tattva-editorial-home-size-12"
-                    className="mt-1 block text-center font-medium tracking-normal text-[#706C6B]"
+                    className="block text-center font-medium tracking-normal text-[#706C6B]"
                   >
                     {homeSize}
                   </Typography>
@@ -108,7 +108,7 @@ export default function FinerDetails() {
                   <th
                     scope="colgroup"
                     colSpan={PACKAGE_COLUMNS.length + 1}
-                    className="border-b border-[#E6E2DE] bg-white pt-10 pb-4 text-left"
+                    className="border-b border-[#E6E2DE] bg-white pt-5 pb-4 text-left"
                   >
                     <Typography
                       as="span"

@@ -38,23 +38,25 @@ export default function CustomPlan() {
               {CUSTOM_PLAN.description}
             </Typography>
 
-            <Link
-              href={CUSTOM_PLAN.ctaHref}
-              className="inline-flex items-center justify-center gap-4 bg-[#AC2A4E] px-7 py-4 text-white transition-colors duration-200 hover:bg-[#8E203F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#AC2A4E]"
-            >
-              <Typography
-                as="span"
-                variant="body-sm"
-                className="text-center leading-[1.5] tracking-normal text-white uppercase"
+            <div className="flex justify-center md:justify-start">
+              <Link
+                href={CUSTOM_PLAN.ctaHref}
+                className="inline-flex items-center justify-center gap-4 bg-[#AC2A4E] px-5 py-3 sm:px-7 sm:py-4 text-white transition-colors duration-200 hover:bg-[#8E203F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#AC2A4E]"
               >
-                {CUSTOM_PLAN.ctaLabel}
-              </Typography>
-              <ArrowRight
-                aria-hidden="true"
-                className="size-4 shrink-0"
-                strokeWidth={1.75}
-              />
-            </Link>
+                <Typography
+                  as="span"
+                  variant="body-sm"
+                  className="text-center leading-[1.5] tracking-normal text-white uppercase"
+                >
+                  {CUSTOM_PLAN.ctaLabel}
+                </Typography>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-4 shrink-0"
+                  strokeWidth={1.75}
+                />
+              </Link>
+            </div>
 
             <Typography
               as="p"

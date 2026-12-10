@@ -13,7 +13,7 @@ export default function ServicesFaq() {
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className="grid bg-[#292B25] lg:grid-cols-[1.055fr_0.945fr]"
+      className="grid bg-[#292B25] lg:min-h-[50rem] lg:grid-cols-[1.055fr_0.945fr]"
     >
       <div className="px-3 py-12 sm:px-6 lg:px-[6.25vw] lg:py-20">
         <Typography as="p" variant="overline" className="pb-5 sm:pb-8 text-white">
