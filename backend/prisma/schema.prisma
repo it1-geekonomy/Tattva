@@ -169,3 +169,21 @@ model LeadsEstimate {
   @@index([deletedAt], map: "idx_leads_estimate_deleted_at")
   @@map("leads_estimate")
 }
+
+model Testimonial {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientName          String        @map("client_name") @db.VarChar(255)
+  projectName         String?       @map("project_name") @db.VarChar(255)
+  message             String
+  clientImageUrl      String?       @map("client_image_url")
+  testimonialImageUrl String?       @map("testimonial_image_url")
+  status              ContentStatus @default(draft)
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt           DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([status], map: "idx_testimonials_status")
+  @@index([createdAt], map: "idx_testimonials_created_at")
+  @@index([deletedAt], map: "idx_testimonials_deleted_at")
+  @@map("testimonials")
+}
