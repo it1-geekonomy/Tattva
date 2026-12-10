@@ -1,9 +1,9 @@
 import ModularPricing from "@/domains/modular/components/ModularPricing";
-import s from "@/domains/modular/modular.module.css";
+import { MODULAR_PAGE } from "@/domains/modular/constants/styles";
 
 export default function ModularPricingPage() {
   return (
-    <div className={s.page}>
+    <div className={MODULAR_PAGE}>
       <main>
         <ModularPricing />
       </main>

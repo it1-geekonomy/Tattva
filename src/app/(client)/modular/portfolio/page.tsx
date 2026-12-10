@@ -1,9 +1,9 @@
 import ModularPortfolio from "@/domains/modular/components/ModularPortfolio";
-import s from "@/domains/modular/modular.module.css";
+import { MODULAR_PAGE } from "@/domains/modular/constants/styles";
 
 export default function ModularPortfolioPage() {
   return (
-    <div className={s.page}>
+    <div className={MODULAR_PAGE}>
       <main>
         <ModularPortfolio />
       </main>
