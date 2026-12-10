@@ -84,6 +84,8 @@ model LeadsContact {
   @@index([status], map: "idx_leads_contact_status")
   @@index([deletedAt], map: "idx_leads_contact_deleted_at")
   @@map("leads_contact")
+}
+
 model LegalDocument {
   id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   type      LegalDocumentType
