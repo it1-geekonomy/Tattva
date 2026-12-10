@@ -3,4 +3,10 @@ export const ApiTagsConst = {
   AUTH: 'auth',
   USERS: 'users',
   HOME_BANNERS: 'home-banners',
+  HOME_STATS: 'home-stats',
+  LEADS_CONTACT: 'leads-contact',
+  LEGAL_DOCUMENTS: 'legal-documents',
+  FAQS: 'faqs',
+  TEAMS: 'teams',
+  TESTIMONIALS: 'testimonials',
 } as const;
