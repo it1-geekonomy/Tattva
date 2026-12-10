@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import Typography from "@/lib/Typography";
 import { cn } from "@/lib/utils";
@@ -5,8 +6,19 @@ import { MODULAR_BUTTON, MODULAR_WRAP } from "../constants/styles";
 
 export default function ModularVisitBanner() {
   return (
-    <section className="min-h-[28.6vw] bg-[#37352e] bg-[linear-gradient(90deg,rgba(0,0,0,0.75)_0%,rgba(0,0,0,0.45)_55%,rgba(0,0,0,0.2)_100%),url('/images/modular/visit.webp')] bg-cover bg-center bg-no-repeat py-14 text-white md:py-[5.1vw]">
-      <div className={MODULAR_WRAP}>
+    <section className="relative min-h-[28.6vw] overflow-hidden bg-[#37352e] py-14 text-white md:py-[5.1vw]">
+      <Image
+        src="/images/modular/visit.webp"
+        alt=""
+        fill
+        sizes="100vw"
+        className="object-cover object-center"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.75)_0%,rgba(0,0,0,0.45)_55%,rgba(0,0,0,0.2)_100%)]"
+      />
+      <div className={cn(MODULAR_WRAP, "relative z-10")}>
         <Typography
           as="span"
           variant="label-12"

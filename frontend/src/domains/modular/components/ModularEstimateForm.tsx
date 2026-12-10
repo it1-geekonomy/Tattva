@@ -48,12 +48,12 @@ export default function ModularEstimateForm() {
           <Typography
             as="p"
             variant="body-16"
-            className="my-[2em] w-[min(100%,28.5rem)] text-[#dfc6ce]"
+            className="my-[2em] w-full max-w-md text-[#dfc6ce]"
           >
             Tell us about your space and requirements. Our team will help you
             explore the right modular solution.
           </Typography>
-          <div className="relative my-[2em] aspect-[456/322] w-[min(100%,28.5rem)] overflow-hidden">
+          <div className="relative my-[2em] aspect-[456/322] w-full max-w-md overflow-hidden">
             <Image
               src="/images/modular/estimate.webp"
               fill
@@ -147,7 +147,7 @@ export default function ModularEstimateForm() {
               name="message"
               placeholder="Tell us about your space, timeline and what you’re looking for…"
               required
-              className={cn(INPUT_CLASS, "min-h-[6.6rem] resize-y")}
+              className={cn(INPUT_CLASS, "min-h-28 resize-y")}
             />
           </label>
           <button

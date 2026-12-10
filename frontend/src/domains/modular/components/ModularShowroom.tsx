@@ -34,7 +34,7 @@ export default function ModularShowroom() {
           <Typography
             as="p"
             variant="body-16"
-            className="my-[1.5em] max-w-[29rem] text-[#d1cbc2]"
+            className="my-[1.5em] max-w-md text-[#d1cbc2]"
           >
             Explore materials, finishes and modular setups in person. Discover
             the details, compare options and get guidance for your space.
@@ -42,7 +42,7 @@ export default function ModularShowroom() {
           <Typography
             as="p"
             variant="body-15"
-            className="my-[1.5em] max-w-[29rem] text-[#d1cbc2]"
+            className="my-[1.5em] max-w-md text-[#d1cbc2]"
           >
             <MapPin
               aria-hidden="true"

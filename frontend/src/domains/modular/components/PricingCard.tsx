@@ -13,8 +13,8 @@ export default function PricingCard({ plan }: { plan: Package }) {
       className={cn(
         "relative flex h-full flex-col overflow-hidden rounded-[0.25rem]",
         featured
-          ? "border-0 bg-[linear-gradient(138deg,#801235,#64172e_26%,#a4556e_58%,#560d24)] p-8 pt-[4.5rem] text-white min-[60rem]:px-[2.5vw] min-[60rem]:pt-[4.9vw] min-[60rem]:pb-[2.25vw]"
-          : "border border-[#e4dddf] border-t-[0.3rem] border-t-[#960e36] bg-[#fbf5f6] p-8 text-[#302e2b] min-[60rem]:p-[2vw]"
+          ? "border-0 bg-[linear-gradient(138deg,#801235,#64172e_26%,#a4556e_58%,#560d24)] p-8 pt-[4.5rem] text-white lg:px-[2.5vw] lg:pt-[4.9vw] lg:pb-[2.25vw]"
+          : "border border-[#e4dddf] border-t-[0.3rem] border-t-[#960e36] bg-[#fbf5f6] p-8 text-[#302e2b] lg:p-[2vw]"
       )}
     >
       {featured && (
@@ -81,7 +81,7 @@ export default function PricingCard({ plan }: { plan: Package }) {
       <ul
         className={cn(
           "mb-6 grid flex-1 grid-cols-1 gap-x-4 gap-y-[0.9em]",
-          featured && "min-[24rem]:grid-cols-2"
+          featured && "sm:grid-cols-2"
         )}
       >
         {features.map((feature) => (

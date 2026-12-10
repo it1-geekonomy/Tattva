@@ -16,7 +16,7 @@ export default function ModularFooter() {
       id="contact"
       className="bg-[#1e1f1c] py-14 text-[#ccc6bc] md:py-[3.6vw]"
     >
-      <div className="mx-auto w-[90%] md:w-[84%] min-[75rem]:w-[min(73.35%,88rem)]">
+      <div className="mx-auto w-[90%] md:w-[84%] xl:max-w-7xl">
         <div className="grid grid-cols-2 gap-x-5 gap-y-2 md:grid-cols-[1.5fr_0.65fr_1.05fr_1.12fr] md:gap-[3vw]">
           <div className="contents md:block">
             <div className="max-md:col-span-full max-md:mx-auto max-md:justify-self-center max-md:text-center">
@@ -32,7 +32,7 @@ export default function ModularFooter() {
             <Typography
               as="p"
               variant="body-lg"
-              className="mt-0 mb-4 block max-w-[20rem] text-[0.83em] text-[#b3afa8] max-md:col-span-full max-md:mx-auto max-md:justify-self-center max-md:text-center md:my-[1.15em]"
+              className="mt-0 mb-4 block max-w-xs text-[0.83em] text-[#b3afa8] max-md:col-span-full max-md:mx-auto max-md:justify-self-center max-md:text-center md:my-[1.15em]"
             >
               Thoughtfully crafted modular interiors that bring together
               functionality, refined aesthetics and everyday comfort.

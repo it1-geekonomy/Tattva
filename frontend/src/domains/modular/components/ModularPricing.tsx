@@ -32,19 +32,19 @@ export default function ModularPricing({ disclaimer }: ModularPricingProps) {
         <Typography
           as="p"
           variant="body-16"
-          className="mx-auto mt-4 mb-8 w-full max-w-full text-[#706f69] md:mt-[1.2em] md:mb-[4.4em] md:w-1/2 md:max-w-[40rem]"
+          className="mx-auto mt-4 mb-8 w-full max-w-2xl text-[#706f69] md:mt-[1.2em] md:mb-[4.4em]"
         >
           Explore modular solutions designed around your space, material
           preferences and requirements. Get a clearer understanding of your
           project before you begin.
         </Typography>
-        <div className="mx-auto grid max-w-[32rem] grid-cols-1 items-center gap-6 text-left min-[60rem]:max-w-none min-[60rem]:grid-cols-[1fr_1.44fr_1fr] min-[60rem]:gap-[1.3rem] min-[75rem]:gap-[2vw]">
+        <div className="mx-auto grid w-full max-w-lg grid-cols-1 items-center gap-6 text-left lg:max-w-none lg:grid-cols-[1fr_1.44fr_1fr] lg:gap-5 xl:gap-[2vw]">
           {packages.map((plan) => (
             <PricingCard key={plan.name} plan={plan} />
           ))}
         </div>
         {disclaimer ? (
-          <div className="mx-auto mt-10 max-w-[40rem]">
+          <div className="mx-auto mt-10 max-w-2xl">
             <Typography
               as="p"
               variant="caption-12"

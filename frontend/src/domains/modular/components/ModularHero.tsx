@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   CircleCheck,
   Layers,
@@ -18,8 +19,20 @@ const BENEFITS = [
 export default function ModularHero() {
   return (
     <>
-      <section className="flex min-h-[34rem] flex-col items-start justify-between gap-8 bg-[#30281e] bg-[linear-gradient(90deg,rgba(0,0,0,0.75)_0%,rgba(0,0,0,0.45)_55%,rgba(0,0,0,0.2)_100%),url('/images/modular/hero.jpg')] bg-cover bg-[position:60%_center] bg-no-repeat px-[5%] pt-24 pb-10 text-white md:flex-row md:items-center md:gap-[clamp(2rem,4vw,5rem)] md:bg-center md:px-[4%] md:pt-[6.5rem] md:pb-14 min-[60rem]:min-h-[min(51.1vw,66rem)] min-[60rem]:px-[6.25vw] min-[60rem]:pt-[clamp(8.5rem,16.5vw,19rem)] min-[60rem]:pb-[clamp(3.5rem,6vw,7rem)]">
-        <div>
+      <section className="relative flex min-h-136 flex-col items-start justify-between gap-8 overflow-hidden bg-[#30281e] px-[5%] pt-24 pb-10 text-white md:flex-row md:items-center md:gap-[clamp(2rem,4vw,5rem)] md:px-[4%] md:pt-[6.5rem] md:pb-14 lg:min-h-[51vw] lg:px-[6.25vw] lg:pt-[clamp(8.5rem,16.5vw,19rem)] lg:pb-[clamp(3.5rem,6vw,7rem)]">
+        <Image
+          src="/images/modular/hero.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[60%_center] md:object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.75)_0%,rgba(0,0,0,0.45)_55%,rgba(0,0,0,0.2)_100%)]"
+        />
+        <div className="relative z-10">
           <Typography
             as="span"
             variant="meta-12"
@@ -39,7 +52,7 @@ export default function ModularHero() {
           <Typography
             as="p"
             variant="h3"
-            className="my-4 mb-6 max-w-[42.125rem] leading-[1.6] text-white md:my-[clamp(1.5rem,2vw,2rem)] md:mb-[clamp(3rem,4vw,4rem)]"
+            className="my-4 mb-6 max-w-2xl leading-[1.6] text-white md:my-[clamp(1.5rem,2vw,2rem)] md:mb-[clamp(3rem,4vw,4rem)]"
           >
             Thoughtfully crafted modular interiors that bring together
             functionality, refined aesthetics and everyday comfort.
@@ -48,7 +61,7 @@ export default function ModularHero() {
             <a
               className={cn(
                 MODULAR_BUTTON,
-                "min-h-[2.35rem] px-[1.05em] py-[0.65em]"
+                "min-h-9 px-[1.05em] py-[0.65em]"
               )}
               href="#estimate"
             >
@@ -59,7 +72,7 @@ export default function ModularHero() {
             <a
               className={cn(
                 MODULAR_OUTLINE,
-                "min-h-[2.35rem] px-[1.05em] py-[0.65em]"
+                "min-h-9 px-[1.05em] py-[0.65em]"
               )}
               href="#services"
             >
@@ -69,7 +82,7 @@ export default function ModularHero() {
             </a>
           </div>
         </div>
-        <aside className="w-[min(100%,24.5rem)] shrink-0 bg-[#faf9f7] px-[clamp(1.375rem,1.9vw,2.125rem)] py-[clamp(1.375rem,1.8vw,2.125rem)] text-[#292a27] md:w-[min(37%,23.25rem)] min-[60rem]:w-[27%] min-[75rem]:w-[clamp(21.25rem,24.25vw,26.5rem)]">
+        <aside className="relative z-10 w-full max-w-sm shrink-0 bg-[#faf9f7] px-6 py-6 text-[#292a27] md:w-[37%] md:max-w-md lg:w-[27%] xl:px-8 xl:py-8">
           <Typography
             as="span"
             variant="label-12"

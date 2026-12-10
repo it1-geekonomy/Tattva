@@ -35,7 +35,7 @@ export default function ModularPortfolio() {
             <Typography
               as="p"
               variant="body-16"
-              className="mt-[1.4em] max-w-[36rem] text-[#706f69]"
+              className="mt-[1.4em] max-w-xl text-[#706f69]"
             >
               Explore modular spaces shaped by thoughtful planning, functional
               design and attention to detail.

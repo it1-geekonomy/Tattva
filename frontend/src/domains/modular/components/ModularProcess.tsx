@@ -40,13 +40,13 @@ export default function ModularProcess() {
           A Simple, Seamless Journey
         </Typography>
       </div>
-      <ol className="relative mx-auto mt-8 flex w-[90%] flex-col gap-6 text-left md:mt-[4.5vw] md:w-[92%] md:flex-row md:justify-between md:gap-0 md:text-center md:before:absolute md:before:top-[clamp(1.75rem,2.16vw,2.6rem)] md:before:right-[8%] md:before:left-[8%] md:before:h-px md:before:bg-[#c4a3aa] md:before:content-[''] min-[60rem]:w-[min(82%,98rem)]">
+      <ol className="relative mx-auto mt-8 flex w-[90%] flex-col gap-6 text-left md:mt-[4.5vw] md:w-[92%] md:flex-row md:justify-between md:gap-0 md:text-center md:before:absolute md:before:top-[clamp(1.75rem,2.16vw,2.6rem)] md:before:right-[8%] md:before:left-[8%] md:before:h-px md:before:bg-[#c4a3aa] md:before:content-[''] lg:w-[82%] lg:max-w-7xl">
         {steps.map(({ id, title, description }, i) => {
           const Icon = PROCESS_ICONS[id];
           return (
             <li
               key={id}
-              className="relative min-h-[3.5rem] w-full pl-[4.75rem] not-last:before:absolute not-last:before:top-[1.75rem] not-last:before:-bottom-[3.25rem] not-last:before:left-[1.75rem] not-last:before:w-px not-last:before:-translate-x-1/2 not-last:before:bg-[#c4a3aa] not-last:before:content-[''] md:min-h-0 md:w-[17%] md:pl-0 md:not-last:before:hidden min-[60rem]:w-[16%]"
+              className="relative min-h-14 w-full pl-[4.75rem] not-last:before:absolute not-last:before:top-[1.75rem] not-last:before:-bottom-[3.25rem] not-last:before:left-[1.75rem] not-last:before:w-px not-last:before:-translate-x-1/2 not-last:before:bg-[#c4a3aa] not-last:before:content-[''] md:min-h-0 md:w-[17%] md:pl-0 md:not-last:before:hidden lg:w-[16%]"
             >
               <span className="absolute top-0 left-0 z-[1] m-0 grid aspect-square w-[clamp(3.5rem,4.32vw,5.2rem)] place-items-center rounded-full bg-[#fcfaf7] md:relative md:mx-auto md:mb-[1.25em]">
                 <Icon
