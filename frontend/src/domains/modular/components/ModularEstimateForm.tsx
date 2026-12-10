@@ -14,7 +14,7 @@ export default function ModularEstimateForm() {
   const enquiryUrl = process.env.MODULAR_ENQUIRY_URL;
 
   return (
-    <section className={s.estimate} id="estimate">
+    <section className={`${s.page} ${s.estimate}`} id="estimate">
       <div className={s.wrap}>
         <div>
           <Typography
