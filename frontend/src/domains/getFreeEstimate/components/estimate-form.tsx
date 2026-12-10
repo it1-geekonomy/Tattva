@@ -84,7 +84,8 @@ function TextField({
   error?: string;
 }) {
   const id = `estimate-${name}`;
-  const numeric = isNumericField(name);
+  // Phone fields (type "tel" or named "phone") accept digits only
+  const numeric = isNumericField(name) || type === "tel" || name === "phone";
 
   const handleInput = numeric
     ? (event: FormEvent<HTMLInputElement>) => {
