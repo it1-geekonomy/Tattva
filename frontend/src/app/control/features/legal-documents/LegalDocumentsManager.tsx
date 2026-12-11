@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { FileText, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
-import { ControlWorkspace } from "./ControlWorkspace";
+import { ControlWorkspace } from "../../components/ControlWorkspace";
 import { RichTextEditor } from "./RichTextEditor";
-import { adminApi, isRecord } from "../lib/admin-api";
+import { adminApi, isRecord } from "../../lib/admin-api";
 
 type LegalDocumentType = "terms_and_conditions" | "privacy_policy";
 type LegalDocumentStatus = "draft" | "published" | "archived";

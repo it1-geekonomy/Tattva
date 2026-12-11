@@ -3,18 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  ShieldCheck,
-  X,
-} from "lucide-react";
-import {
-  adminApi,
-  isRecord,
-  type AdminUser,
-} from "../lib/admin-api";
+import { LayoutDashboard, LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import { adminApi, isRecord, type AdminUser } from "../lib/admin-api";
 import { collectionGroups } from "../lib/collections";
 
 type CurrentUserResponse = {
@@ -96,7 +86,9 @@ function ControlSidebar({
                 {group.items.length}
               </span>
             </div>
-            <p className="px-3 pb-1 text-[10px] text-[#a1989a]">{group.scope}</p>
+            <p className="px-3 pb-1 text-[10px] text-[#a1989a]">
+              {group.scope}
+            </p>
             {group.items.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -274,7 +266,11 @@ export function ControlWorkspace({ children }: ControlWorkspaceProps) {
           onClick={() => setIsMobileMenuOpen((open) => !open)}
           type="button"
         >
-          {isMobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          {isMobileMenuOpen ? (
+            <X className="size-5" />
+          ) : (
+            <Menu className="size-5" />
+          )}
         </button>
       </header>
       {isMobileMenuOpen ? (
@@ -292,7 +288,7 @@ export function ControlWorkspace({ children }: ControlWorkspaceProps) {
         user={user}
       />
       <main className="min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
-        <div className="mx-auto max-w-6xl">{children(user)}</div>
+        <div className="w-full">{children(user)}</div>
       </main>
     </div>
   );
