@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { HttpStatus } from '@nestjs/common';
 import { ContentStatus } from '../../common/enums/content-status.enum';
+import { HomeStatType } from '../../common/enums/home-stat-type.enum';
 import { HomeStatsController } from './home-stats.controller';
 import { HomeStatsService } from './home-stats.service';
 
@@ -9,6 +10,7 @@ describe('HomeStatsController', () => {
   it('delegates CRUD, public, trash, and restore endpoints to HomeStatsService', async () => {
     const sampleStat = {
       id: '11111111-1111-4111-8111-111111111111',
+      type: HomeStatType.HOME,
       statValue: '250+',
       label: 'Projects Delivered',
       description: 'Completed across residential and commercial spaces.',
@@ -31,8 +33,8 @@ describe('HomeStatsController', () => {
         calls.push('findAll');
         return paginated;
       },
-      findPublic: async () => {
-        calls.push('findPublic');
+      findPublic: async (type?: HomeStatType) => {
+        calls.push(`findPublic:${type ?? 'all'}`);
         return [sampleStat];
       },
       findDeleted: async () => {
@@ -68,10 +70,13 @@ describe('HomeStatsController', () => {
 
     assert.deepEqual(await controller.findAll({}), paginated);
 
-    assert.deepEqual(await controller.findPublic(), {
-      statusCode: HttpStatus.OK,
-      data: [sampleStat],
-    });
+    assert.deepEqual(
+      await controller.findPublic({ type: HomeStatType.ABOUT }),
+      {
+        statusCode: HttpStatus.OK,
+        data: [sampleStat],
+      },
+    );
 
     assert.deepEqual(await controller.findDeleted({}), paginated);
 
@@ -97,7 +102,7 @@ describe('HomeStatsController', () => {
     assert.deepEqual(calls, [
       'create',
       'findAll',
-      'findPublic',
+      'findPublic:about',
       'findDeleted',
       `findOne:${sampleStat.id}`,
       `update:${sampleStat.id}`,

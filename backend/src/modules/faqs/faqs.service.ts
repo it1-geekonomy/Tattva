@@ -22,17 +22,24 @@ export class FaqsService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateFaqDto): Promise<PrismaFaq> {
-    const saved = await this.prisma.faq.create({
-      data: {
-        siteType: dto.siteType as PrismaSiteType,
-        question: dto.question,
-        answer: dto.answer,
-        displayOrder: dto.displayOrder ?? 1,
-        status: (dto.status ?? 'draft') as PrismaContentStatus,
-      },
-    });
-    this.logger.log(`Created FAQ with ID ${saved.id}`);
+  async create(dto: CreateFaqDto): Promise<PrismaFaq[]> {
+    const status = (dto.status ?? 'draft') as PrismaContentStatus;
+    const siteType = dto.siteType as PrismaSiteType;
+
+    const saved = await this.prisma.$transaction(
+      dto.items.map((item, idx) =>
+        this.prisma.faq.create({
+          data: {
+            siteType,
+            question: item.question,
+            answer: item.answer,
+            displayOrder: item.displayOrder ?? idx + 1,
+            status,
+          },
+        }),
+      ),
+    );
+    this.logger.log(`Created ${saved.length} FAQ(s) for siteType=${siteType}`);
     return saved;
   }
 

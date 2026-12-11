@@ -10,8 +10,18 @@ import {
   Min,
 } from 'class-validator';
 import { ContentStatus } from '../../../common/enums/content-status.enum';
+import { HomeStatType } from '../../../common/enums/home-stat-type.enum';
 
 export class CreateHomeStatDto {
+  @ApiPropertyOptional({
+    enum: HomeStatType,
+    default: HomeStatType.HOME,
+    example: HomeStatType.HOME,
+    description: 'Target section type (home or about)',
+  })
+  @IsOptional()
+  @IsEnum(HomeStatType)
+  type?: HomeStatType;
   @ApiProperty({
     example: '250+',
     maxLength: 20,
