@@ -58,9 +58,9 @@ export class FaqsController {
   @Post()
   @ApiBearerAuth()
   @Roles(UserRole.ADMIN)
-  @ApiOperation({ summary: 'Create FAQ (admin)' })
+  @ApiOperation({ summary: 'Create one or more FAQs (admin)' })
   @ApiCreatedResponse({
-    description: 'FAQ created successfully',
+    description: 'FAQs created successfully',
   })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
   async create(@Body() dto: CreateFaqDto) {

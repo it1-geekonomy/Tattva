@@ -3,8 +3,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ContentStatus as PrismaContentStatus, Prisma } from '@prisma/client';
+import {
+  ContentStatus as PrismaContentStatus,
+  HomeStatType as PrismaHomeStatType,
+  Prisma,
+} from '@prisma/client';
 import { ContentStatus } from '../../common/enums/content-status.enum';
+import { HomeStatType } from '../../common/enums/home-stat-type.enum';
 import { buildPaginatedResult } from '../../common/interfaces/paginated.interface';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateHomeStatDto } from './dto/create-home-stat.dto';
@@ -17,22 +22,24 @@ const MAX_HOME_STATS = 5;
 export class HomeStatsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private async ensureUnderLimit() {
+  private async ensureUnderLimit(type: PrismaHomeStatType) {
     const activeCount = await this.prisma.homeStat.count({
-      where: { deletedAt: null },
+      where: { type, deletedAt: null },
     });
     if (activeCount >= MAX_HOME_STATS) {
       throw new BadRequestException(
-        `Maximum of ${MAX_HOME_STATS} home stats allowed. Delete an existing stat before adding or restoring another.`,
+        `Maximum of ${MAX_HOME_STATS} ${type} stats allowed. Delete an existing stat before adding or restoring another.`,
       );
     }
   }
 
   async create(dto: CreateHomeStatDto) {
-    await this.ensureUnderLimit();
+    const type = (dto.type ?? HomeStatType.HOME) as PrismaHomeStatType;
+    await this.ensureUnderLimit(type);
 
     return this.prisma.homeStat.create({
       data: {
+        type,
         statValue: dto.statValue.trim(),
         label: dto.label.trim(),
         description: dto.description?.trim(),
@@ -46,27 +53,22 @@ export class HomeStatsService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
-
-    const where: Prisma.HomeStatWhereInput = {};
-
-    if (query.onlyDeleted) {
-      where.deletedAt = { not: null };
-    } else if (!query.includeDeleted) {
-      where.deletedAt = null;
-    }
-
-    if (query.status) {
-      where.status = query.status as PrismaContentStatus;
-    }
-
     const search = query.search?.trim();
-    if (search) {
-      where.OR = [
-        { label: { contains: search, mode: 'insensitive' } },
-        { statValue: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
-      ];
-    }
+
+    const where: Prisma.HomeStatWhereInput = {
+      ...(query.type && { type: query.type as PrismaHomeStatType }),
+      ...(query.status && { status: query.status as PrismaContentStatus }),
+      ...(query.onlyDeleted
+        ? { deletedAt: { not: null } }
+        : !query.includeDeleted && { deletedAt: null }),
+      ...(search && {
+        OR: [
+          { label: { contains: search, mode: 'insensitive' } },
+          { statValue: { contains: search, mode: 'insensitive' } },
+          { description: { contains: search, mode: 'insensitive' } },
+        ],
+      }),
+    };
 
     const orderBy: Prisma.HomeStatOrderByWithRelationInput[] = query.onlyDeleted
       ? [{ deletedAt: 'desc' }]
@@ -89,14 +91,17 @@ export class HomeStatsService {
     return this.findAll({ ...query, onlyDeleted: true });
   }
 
-  findPublic() {
+  findPublic(type?: HomeStatType) {
+    const where: Prisma.HomeStatWhereInput = {
+      deletedAt: null,
+      status: PrismaContentStatus.published,
+      ...(type && { type: type as PrismaHomeStatType }),
+    };
+
     return this.prisma.homeStat.findMany({
-      where: {
-        deletedAt: null,
-        status: PrismaContentStatus.published,
-      },
+      where,
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
-      take: MAX_HOME_STATS,
+      ...(type && { take: MAX_HOME_STATS }),
     });
   }
 
@@ -111,18 +116,26 @@ export class HomeStatsService {
   }
 
   async update(id: string, dto: UpdateHomeStatDto) {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
+    if (
+      dto.type !== undefined &&
+      dto.type !== (existing.type as HomeStatType)
+    ) {
+      await this.ensureUnderLimit(dto.type as PrismaHomeStatType);
+    }
 
-    const data: Prisma.HomeStatUpdateInput = {};
-    if (dto.statValue !== undefined) data.statValue = dto.statValue.trim();
-    if (dto.label !== undefined) data.label = dto.label.trim();
-    if (dto.description !== undefined) {
-      data.description = dto.description.trim();
-    }
-    if (dto.displayOrder !== undefined) data.displayOrder = dto.displayOrder;
-    if (dto.status !== undefined) {
-      data.status = dto.status as PrismaContentStatus;
-    }
+    const data: Prisma.HomeStatUpdateInput = {
+      ...(dto.type !== undefined && { type: dto.type as PrismaHomeStatType }),
+      ...(dto.statValue !== undefined && { statValue: dto.statValue.trim() }),
+      ...(dto.label !== undefined && { label: dto.label.trim() }),
+      ...(dto.description !== undefined && {
+        description: dto.description.trim(),
+      }),
+      ...(dto.displayOrder !== undefined && { displayOrder: dto.displayOrder }),
+      ...(dto.status !== undefined && {
+        status: dto.status as PrismaContentStatus,
+      }),
+    };
 
     return this.prisma.homeStat.update({
       where: { id },
@@ -149,7 +162,7 @@ export class HomeStatsService {
       throw new BadRequestException('Home stat is not deleted');
     }
 
-    await this.ensureUnderLimit();
+    await this.ensureUnderLimit(existing.type);
 
     return this.prisma.homeStat.update({
       where: { id },

@@ -33,6 +33,13 @@ enum LegalDocumentType {
   @@map("legal_document_type")
 }
 
+enum HomeStatType {
+  home
+  about
+
+  @@map("home_stat_type")
+}
+
 model User {
   id           String    @id @default(uuid()) @db.Uuid
   fullName     String    @map("full_name") @db.VarChar(255)
@@ -119,15 +126,15 @@ model Faq {
 }
 
 model Team {
-  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  fullName     String        @map("full_name") @db.VarChar(255)
-  designation  String        @db.VarChar(255)
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fullName      String        @map("full_name") @db.VarChar(255)
+  designation   String        @db.VarChar(255)
   teamImageUrl String        @map("team_image_url")
   displayOrder Int           @default(1) @map("display_order")
-  status       ContentStatus @default(draft)
-  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-  deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz
+  status        ContentStatus @default(draft)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt     DateTime?     @map("deleted_at") @db.Timestamptz
 
   @@index([status], map: "idx_teams_status")
   @@index([status, displayOrder], map: "idx_teams_status_order")
@@ -135,8 +142,24 @@ model Team {
   @@map("teams")
 }
 
+model TeamOverview {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  heading       String?       @db.VarChar(255)
+  description   String?
+  groupImageUrl String?       @map("group_image_url")
+  status        ContentStatus @default(draft)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt     DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([status], map: "idx_team_overview_status")
+  @@index([deletedAt], map: "idx_team_overview_deleted_at")
+  @@map("team_overview")
+}
+
 model HomeStat {
   id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type         HomeStatType  @default(home)
   statValue    String        @map("stat_value") @db.VarChar(20)
   label        String        @db.VarChar(150)
   description  String?
@@ -146,8 +169,10 @@ model HomeStat {
   updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz
 
+  @@index([type], map: "idx_home_stats_type")
   @@index([status], map: "idx_home_stats_status")
   @@index([status, displayOrder], map: "idx_home_stats_status_order")
+  @@index([type, status, displayOrder], map: "idx_home_stats_type_status_order")
   @@index([deletedAt], map: "idx_home_stats_deleted_at")
   @@map("home_stats")
 }
@@ -186,4 +211,59 @@ model Testimonial {
   @@index([createdAt], map: "idx_testimonials_created_at")
   @@index([deletedAt], map: "idx_testimonials_deleted_at")
   @@map("testimonials")
+}
+
+model BlogCategory {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String        @unique @db.VarChar(100)
+  status    ContentStatus @default(published)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime?     @map("deleted_at") @db.Timestamptz
+  blogs     Blog[]
+
+  @@index([status], map: "idx_blog_categories_status")
+  @@index([deletedAt], map: "idx_blog_categories_deleted_at")
+  @@map("blog_categories")
+}
+
+model Blog {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title            String             @db.VarChar(255)
+  slug             String             @unique @db.VarChar(255)
+  categoryId       String             @map("category_id") @db.Uuid
+  blogDate         DateTime           @map("blog_date") @db.Date
+  readTimeMinutes  Int?               @map("read_time_minutes") @db.SmallInt
+  shortDescription String?            @map("short_description")
+  introContent     String             @map("intro_content")
+  cardImageUrl     String             @map("card_image_url")
+  heroImageUrl     String?            @map("hero_image_url")
+  status           ContentStatus      @default(draft)
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt        DateTime?          @map("deleted_at") @db.Timestamptz
+  category         BlogCategory       @relation(fields: [categoryId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  contentBlocks    BlogContentBlock[]
+
+  @@index([status, blogDate(sort: Desc)], map: "idx_blogs_status_date")
+  @@index([categoryId, blogDate(sort: Desc)], map: "idx_blogs_category_date")
+  @@index([deletedAt], map: "idx_blogs_deleted_at")
+  @@map("blogs")
+}
+
+model BlogContentBlock {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  blogId           String   @map("blog_id") @db.Uuid
+  heading          String   @db.VarChar(255)
+  shortDescription String?  @map("short_description")
+  imageUrl         String?  @map("image_url")
+  imageCaption     String?  @map("image_caption")
+  content          String
+  displayOrder     Int      @default(1) @map("display_order")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  blog             Blog     @relation(fields: [blogId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([blogId, displayOrder], map: "blog_content_blocks_blog_id_display_order_key")
+  @@map("blog_content_blocks")
 }

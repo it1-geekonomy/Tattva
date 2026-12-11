@@ -88,20 +88,26 @@ describe('FaqsController', () => {
     });
   });
 
-  it('creates an FAQ and returns 201', async () => {
+  it('creates FAQs and returns 201', async () => {
     const dto = {
       siteType: SiteType.PREMIUM,
-      question: sampleFaq.question,
-      answer: sampleFaq.answer,
+      status: ContentStatus.PUBLISHED,
+      items: [
+        {
+          question: sampleFaq.question,
+          answer: sampleFaq.answer,
+          displayOrder: 1,
+        },
+      ],
     };
-    service.create.mock.mockImplementationOnce(async () => sampleFaq);
+    service.create.mock.mockImplementationOnce(async () => [sampleFaq]);
 
     const response = await controller.create(dto);
 
     assert.deepEqual(service.create.mock.calls[0].arguments[0], dto);
     assert.deepEqual(response, {
       statusCode: HttpStatus.CREATED,
-      data: sampleFaq,
+      data: [sampleFaq],
     });
   });
 

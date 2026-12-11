@@ -53,23 +53,53 @@ describe('FaqsService', () => {
     service = moduleRef.get(FaqsService);
   });
 
-  it('creates an FAQ with defaults for displayOrder and status', async () => {
-    prisma.faq.create.mock.mockImplementation(async () => faq);
+  it('creates multiple FAQ rows atomically with sequential displayOrder and shared status', async () => {
+    const secondFaq = {
+      ...faq,
+      id: '33333333-3333-4333-8333-333333333333',
+      question: 'What services do you offer?',
+      answer: 'End-to-end luxury and modular interiors.',
+      displayOrder: 2,
+      status: PrismaContentStatus.published,
+    };
+    const firstFaq = {
+      ...faq,
+      status: PrismaContentStatus.published,
+    };
+    prisma.faq.create.mock.mockImplementation(
+      async (args: { data: { displayOrder: number } }) =>
+        args.data.displayOrder === 1 ? firstFaq : secondFaq,
+    );
 
     const result = await service.create({
       siteType: SiteType.PREMIUM,
-      question: faq.question,
-      answer: faq.answer,
+      status: ContentStatus.PUBLISHED,
+      items: [
+        { question: faq.question, answer: faq.answer },
+        {
+          question: secondFaq.question,
+          answer: secondFaq.answer,
+        },
+      ],
     });
 
-    assert.deepEqual(result, faq);
+    assert.deepEqual(result, [firstFaq, secondFaq]);
     assert.deepEqual(prisma.faq.create.mock.calls[0].arguments[0], {
       data: {
         siteType: 'premium',
         question: faq.question,
         answer: faq.answer,
         displayOrder: 1,
-        status: 'draft',
+        status: 'published',
+      },
+    });
+    assert.deepEqual(prisma.faq.create.mock.calls[1].arguments[0], {
+      data: {
+        siteType: 'premium',
+        question: secondFaq.question,
+        answer: secondFaq.answer,
+        displayOrder: 2,
+        status: 'published',
       },
     });
   });

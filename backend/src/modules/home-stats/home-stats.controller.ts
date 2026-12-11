@@ -24,6 +24,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateHomeStatDto } from './dto/create-home-stat.dto';
+import { PublicHomeStatQueryDto } from './dto/public-home-stat-query.dto';
 import { QueryHomeStatsDto } from './dto/query-home-stats.dto';
 import { UpdateHomeStatDto } from './dto/update-home-stat.dto';
 import { HomeStatsService } from './home-stats.service';
@@ -68,8 +69,8 @@ export class HomeStatsController {
     summary: 'List published home stats ordered for display (public)',
   })
   @ApiOkResponse({ description: 'List of published home stats' })
-  async findPublic() {
-    const data = await this.homeStatsService.findPublic();
+  async findPublic(@Query() query: PublicHomeStatQueryDto) {
+    const data = await this.homeStatsService.findPublic(query.type);
     return {
       statusCode: HttpStatus.OK,
       data,
