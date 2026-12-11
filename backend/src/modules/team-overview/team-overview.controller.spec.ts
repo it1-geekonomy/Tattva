@@ -16,7 +16,6 @@ describe('TeamOverviewController', () => {
       heading: 'Meet Our Team',
       description: 'Studio narrative',
       groupImageUrl: 'https://cdn.example.com/team-overview/group.webp',
-      highlights: ['15+ Years'],
       status: ContentStatus.PUBLISHED,
       deletedAt: null,
     };
@@ -51,10 +50,6 @@ describe('TeamOverviewController', () => {
         calls.push(`update:${id}`);
         return sample;
       },
-      updateHighlight: async (id: string, index: number) => {
-        calls.push(`updateHighlight:${id}:${index}`);
-        return sample;
-      },
       restore: async (id: string) => {
         calls.push(`restore:${id}`);
         return sample;
@@ -74,7 +69,6 @@ describe('TeamOverviewController', () => {
       controller.findDeleted,
       controller.findOne,
       controller.update,
-      controller.updateHighlight,
       controller.restore,
       controller.remove,
     ]) {
@@ -105,13 +99,6 @@ describe('TeamOverviewController', () => {
       statusCode: HttpStatus.OK,
       data: sample,
     });
-    assert.deepEqual(
-      await controller.updateHighlight(sample.id, 2, { title: 'Updated' }),
-      {
-        statusCode: HttpStatus.OK,
-        data: sample,
-      },
-    );
     assert.deepEqual(await controller.restore(sample.id), {
       statusCode: HttpStatus.OK,
       data: sample,
@@ -127,7 +114,6 @@ describe('TeamOverviewController', () => {
       'findDeleted',
       `findOne:${sample.id}`,
       `update:${sample.id}`,
-      `updateHighlight:${sample.id}:2`,
       `restore:${sample.id}`,
       `remove:${sample.id}`,
     ]);
