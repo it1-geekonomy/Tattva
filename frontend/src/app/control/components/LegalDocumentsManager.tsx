@@ -1,14 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import {
-  FileText,
-  Pencil,
-  Plus,
-  RotateCcw,
-  Trash2,
-  X,
-} from "lucide-react";
+import { FileText, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "./ControlWorkspace";
 import { RichTextEditor } from "./RichTextEditor";
 import { adminApi, isRecord } from "../lib/admin-api";
@@ -253,10 +246,9 @@ function LegalDocumentsContent({
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      await adminApi(
-        `/legal-documents/${encodeURIComponent(document.id)}`,
-        { method: "DELETE" },
-      );
+      await adminApi(`/legal-documents/${encodeURIComponent(document.id)}`, {
+        method: "DELETE",
+      });
       setSuccessMessage("Document deleted successfully.");
       await refreshDocuments();
     } catch (error) {
@@ -304,7 +296,7 @@ function LegalDocumentsContent({
             Manage the document shared by the Premium and Modular websites.
           </p>
         </div>
-        {listMode === "active" ? (
+        {listMode === "active" && !isFormOpen ? (
           <button
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#8f1f3e] sm:w-auto"
             onClick={openCreateForm}
@@ -318,7 +310,11 @@ function LegalDocumentsContent({
 
       <div
         aria-label="Document list view"
-        className="mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+        className={
+          isFormOpen
+            ? "hidden"
+            : "mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+        }
         role="group"
       >
         <button
@@ -465,6 +461,7 @@ function LegalDocumentsContent({
       <section
         aria-label={`${pageTitle} documents`}
         className="mt-6 overflow-hidden rounded-lg border border-[#ece6e6] bg-white"
+        hidden={isFormOpen}
       >
         <div className="flex items-center justify-between border-b border-[#f0ebeb] px-5 py-4">
           <div>
@@ -480,7 +477,10 @@ function LegalDocumentsContent({
         </div>
 
         {isLoading ? (
-          <p className="px-5 py-10 text-center text-sm text-[#777173]" role="status">
+          <p
+            className="px-5 py-10 text-center text-sm text-[#777173]"
+            role="status"
+          >
             Loading documents...
           </p>
         ) : documents.length === 0 ? (
@@ -498,149 +498,151 @@ function LegalDocumentsContent({
         ) : (
           <>
             <div className="divide-y divide-[#f0ebeb] xl:hidden">
-            {documents.map((document) => (
-              <article className="space-y-3 p-4" key={document.id}>
-                <p className="break-words font-semibold text-[#332e30]">
-                  {document.title}
-                </p>
-                <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#82797b]">
-                  <span
-                    className={`rounded-full px-2.5 py-1 font-medium capitalize ${
-                      document.status === "published"
-                        ? "bg-[#eaf0eb] text-[#58715e]"
-                        : document.status === "archived"
-                          ? "bg-[#f0eded] text-[#746b6d]"
-                          : "bg-[#f5efe5] text-[#946b2d]"
-                    }`}
-                  >
-                    {document.status}
-                  </span>
-                  <span>
-                    {listMode === "trash" ? "Deleted" : "Updated"}{" "}
-                    {formatDate(
-                      listMode === "trash"
-                        ? document.deletedAt ?? document.updatedAt
-                        : document.updatedAt,
-                    )}
-                  </span>
-                </div>
-                <div className="flex justify-end gap-2 border-t border-[#f5f1f1] pt-2">
-                  {listMode === "trash" ? (
-                    <button
-                      aria-label={`Restore ${document.title}`}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
-                      disabled={restoringDocumentId === document.id}
-                      onClick={() => void restoreDocument(document)}
-                      type="button"
+              {documents.map((document) => (
+                <article className="space-y-3 p-4" key={document.id}>
+                  <p className="break-words font-semibold text-[#332e30]">
+                    {document.title}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#82797b]">
+                    <span
+                      className={`rounded-full px-2.5 py-1 font-medium capitalize ${
+                        document.status === "published"
+                          ? "bg-[#eaf0eb] text-[#58715e]"
+                          : document.status === "archived"
+                            ? "bg-[#f0eded] text-[#746b6d]"
+                            : "bg-[#f5efe5] text-[#946b2d]"
+                      }`}
                     >
-                      <RotateCcw className="size-4" />
-                      {restoringDocumentId === document.id
-                        ? "Restoring..."
-                        : "Restore"}
-                    </button>
-                  ) : (
-                    <>
-                      <button
-                        aria-label={`Edit ${document.title}`}
-                        className="grid size-10 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                        onClick={() => openEditForm(document)}
-                        type="button"
-                      >
-                        <Pencil className="size-4" />
-                      </button>
-                      <button
-                        aria-label={`Delete ${document.title}`}
-                        className="grid size-10 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
-                        onClick={() => void deleteDocument(document)}
-                        type="button"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    </>
-                  )}
-                </div>
-              </article>
-            ))}
-            </div>
-            <div className="hidden overflow-x-auto xl:block">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-[#faf8f8] text-xs uppercase tracking-wide text-[#8b8285]">
-                <tr>
-                  <th className="px-5 py-3 font-semibold">Title</th>
-                  <th className="px-5 py-3 font-semibold">Status</th>
-                  <th className="px-5 py-3 font-semibold">
-                    {listMode === "trash" ? "Deleted" : "Last updated"}
-                  </th>
-                  <th className="px-5 py-3 text-right font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#f0ebeb]">
-                {documents.map((document) => (
-                  <tr className="text-[#554d4f]" key={document.id}>
-                    <td className="px-5 py-4 font-medium text-[#332e30]">
-                      {document.title}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
-                          document.status === "published"
-                            ? "bg-[#eaf0eb] text-[#58715e]"
-                            : document.status === "archived"
-                              ? "bg-[#f0eded] text-[#746b6d]"
-                              : "bg-[#f5efe5] text-[#946b2d]"
-                        }`}
-                      >
-                        {document.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-[#82797b]">
+                      {document.status}
+                    </span>
+                    <span>
+                      {listMode === "trash" ? "Deleted" : "Updated"}{" "}
                       {formatDate(
                         listMode === "trash"
-                          ? document.deletedAt ?? document.updatedAt
+                          ? (document.deletedAt ?? document.updatedAt)
                           : document.updatedAt,
                       )}
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex justify-end gap-2">
-                        {listMode === "trash" ? (
-                          <button
-                            aria-label={`Restore ${document.title}`}
-                            className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
-                            disabled={restoringDocumentId === document.id}
-                            onClick={() => void restoreDocument(document)}
-                            type="button"
-                          >
-                            <RotateCcw className="size-4" />
-                            {restoringDocumentId === document.id
-                              ? "Restoring..."
-                              : "Restore"}
-                          </button>
-                        ) : (
-                          <>
-                            <button
-                              aria-label={`Edit ${document.title}`}
-                              className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                              onClick={() => openEditForm(document)}
-                              type="button"
-                            >
-                              <Pencil className="size-4" />
-                            </button>
-                            <button
-                              aria-label={`Delete ${document.title}`}
-                              className="grid size-8 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
-                              onClick={() => void deleteDocument(document)}
-                              type="button"
-                            >
-                              <Trash2 className="size-4" />
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </td>
+                    </span>
+                  </div>
+                  <div className="flex justify-end gap-2 border-t border-[#f5f1f1] pt-2">
+                    {listMode === "trash" ? (
+                      <button
+                        aria-label={`Restore ${document.title}`}
+                        className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                        disabled={restoringDocumentId === document.id}
+                        onClick={() => void restoreDocument(document)}
+                        type="button"
+                      >
+                        <RotateCcw className="size-4" />
+                        {restoringDocumentId === document.id
+                          ? "Restoring..."
+                          : "Restore"}
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          aria-label={`Edit ${document.title}`}
+                          className="grid size-10 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                          onClick={() => openEditForm(document)}
+                          type="button"
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                        <button
+                          aria-label={`Delete ${document.title}`}
+                          className="grid size-10 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                          onClick={() => void deleteDocument(document)}
+                          type="button"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto xl:block">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="bg-[#faf8f8] text-xs uppercase tracking-wide text-[#8b8285]">
+                  <tr>
+                    <th className="px-5 py-3 font-semibold">Title</th>
+                    <th className="px-5 py-3 font-semibold">Status</th>
+                    <th className="px-5 py-3 font-semibold">
+                      {listMode === "trash" ? "Deleted" : "Last updated"}
+                    </th>
+                    <th className="px-5 py-3 text-right font-semibold">
+                      Actions
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[#f0ebeb]">
+                  {documents.map((document) => (
+                    <tr className="text-[#554d4f]" key={document.id}>
+                      <td className="px-5 py-4 font-medium text-[#332e30]">
+                        {document.title}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
+                            document.status === "published"
+                              ? "bg-[#eaf0eb] text-[#58715e]"
+                              : document.status === "archived"
+                                ? "bg-[#f0eded] text-[#746b6d]"
+                                : "bg-[#f5efe5] text-[#946b2d]"
+                          }`}
+                        >
+                          {document.status}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-[#82797b]">
+                        {formatDate(
+                          listMode === "trash"
+                            ? (document.deletedAt ?? document.updatedAt)
+                            : document.updatedAt,
+                        )}
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="flex justify-end gap-2">
+                          {listMode === "trash" ? (
+                            <button
+                              aria-label={`Restore ${document.title}`}
+                              className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                              disabled={restoringDocumentId === document.id}
+                              onClick={() => void restoreDocument(document)}
+                              type="button"
+                            >
+                              <RotateCcw className="size-4" />
+                              {restoringDocumentId === document.id
+                                ? "Restoring..."
+                                : "Restore"}
+                            </button>
+                          ) : (
+                            <>
+                              <button
+                                aria-label={`Edit ${document.title}`}
+                                className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                                onClick={() => openEditForm(document)}
+                                type="button"
+                              >
+                                <Pencil className="size-4" />
+                              </button>
+                              <button
+                                aria-label={`Delete ${document.title}`}
+                                className="grid size-8 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                                onClick={() => void deleteDocument(document)}
+                                type="button"
+                              >
+                                <Trash2 className="size-4" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </>
         )}

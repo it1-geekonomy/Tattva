@@ -64,9 +64,7 @@ function formatDate(value: string): string {
 export default function UsersPage() {
   return (
     <ControlWorkspace>
-      {(currentAdmin) => (
-        <UsersManager currentAdmin={currentAdmin} />
-      )}
+      {(currentAdmin) => <UsersManager currentAdmin={currentAdmin} />}
     </ControlWorkspace>
   );
 }
@@ -118,7 +116,9 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
       .catch((error: unknown) => {
         if (active) {
           setErrorMessage(
-            error instanceof Error ? error.message : "Could not load CMS users.",
+            error instanceof Error
+              ? error.message
+              : "Could not load CMS users.",
           );
         }
       })
@@ -190,7 +190,9 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
         },
       );
       setSuccessMessage(
-        editingUser ? "User updated successfully." : "User created successfully.",
+        editingUser
+          ? "User updated successfully."
+          : "User created successfully.",
       );
       closeForm();
       await refreshUsers();
@@ -254,7 +256,7 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
             Manage the administrator accounts that can access this workspace.
           </p>
         </div>
-        {listMode === "active" ? (
+        {listMode === "active" && !isFormOpen ? (
           <button
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#8f1f3e] sm:w-auto"
             onClick={openCreateForm}
@@ -268,7 +270,11 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
 
       <div
         aria-label="User list view"
-        className="mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+        className={
+          isFormOpen
+            ? "hidden"
+            : "mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+        }
         role="group"
       >
         <button
@@ -415,7 +421,11 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
                 disabled={isSaving}
                 type="submit"
               >
-                {isSaving ? "Saving..." : editingUser ? "Save changes" : "Create user"}
+                {isSaving
+                  ? "Saving..."
+                  : editingUser
+                    ? "Save changes"
+                    : "Create user"}
               </button>
             </div>
           </form>
@@ -425,6 +435,7 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
       <section
         aria-label="CMS users list"
         className="mt-6 overflow-hidden rounded-lg border border-[#ece6e6] bg-white"
+        hidden={isFormOpen}
       >
         <div className="flex items-center justify-between border-b border-[#f0ebeb] px-5 py-4">
           <div>
@@ -438,7 +449,10 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
         </div>
 
         {isLoading ? (
-          <p className="px-5 py-10 text-center text-sm text-[#777173]" role="status">
+          <p
+            className="px-5 py-10 text-center text-sm text-[#777173]"
+            role="status"
+          >
             Loading users...
           </p>
         ) : users.length === 0 ? (
@@ -456,176 +470,181 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
         ) : (
           <>
             <div className="divide-y divide-[#f0ebeb] xl:hidden">
-            {users.map((user) => {
-              const isCurrentUser =
-                user.email.toLowerCase() === currentAdmin.email.toLowerCase();
-              return (
-                <article className="space-y-3 p-4" key={user.id}>
-                  <div className="min-w-0">
-                    <p className="break-words font-semibold text-[#332e30]">
-                      {user.fullName}
-                      {isCurrentUser ? (
-                        <span className="ml-2 text-xs font-normal text-[#8b8285]">
-                          You
-                        </span>
-                      ) : null}
-                    </p>
-                    <p className="mt-1 break-all text-sm text-[#716a6c]">
-                      {user.email}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#82797b]">
-                    <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 font-medium text-[#921f40]">
-                      {user.role}
-                    </span>
-                    <span>
-                      {listMode === "trash" ? "Deleted" : "Created"}{" "}
-                      {formatDate(
-                        listMode === "trash"
-                          ? user.deletedAt ?? user.createdAt
-                          : user.createdAt,
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex justify-end gap-2 border-t border-[#f5f1f1] pt-2">
-                    {listMode === "trash" ? (
-                      <button
-                        aria-label={`Restore ${user.fullName}`}
-                        className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
-                        disabled={restoringUserId === user.id}
-                        onClick={() => void restoreUser(user)}
-                        type="button"
-                      >
-                        <RotateCcw className="size-4" />
-                        {restoringUserId === user.id ? "Restoring..." : "Restore"}
-                      </button>
-                    ) : (
-                      <>
-                        <button
-                          aria-label={`Edit ${user.fullName}`}
-                          className="grid size-10 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                          onClick={() => openEditForm(user)}
-                          type="button"
-                        >
-                          <Pencil className="size-4" />
-                        </button>
-                        <button
-                          aria-label={
-                            isCurrentUser
-                              ? "You cannot delete your own account"
-                              : `Delete ${user.fullName}`
-                          }
-                          className="grid size-10 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
-                          disabled={isCurrentUser}
-                          onClick={() => void deleteUser(user)}
-                          title={
-                            isCurrentUser
-                              ? "You cannot delete your own account"
-                              : "Delete user"
-                          }
-                          type="button"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-            </div>
-            <div className="hidden overflow-x-auto xl:block">
-            <table className="w-full min-w-[700px] text-left text-sm">
-              <thead className="bg-[#faf8f8] text-xs uppercase tracking-wide text-[#8b8285]">
-                <tr>
-                  <th className="px-5 py-3 font-semibold">Name</th>
-                  <th className="px-5 py-3 font-semibold">Email</th>
-                  <th className="px-5 py-3 font-semibold">Role</th>
-                  <th className="px-5 py-3 font-semibold">
-                    {listMode === "trash" ? "Deleted" : "Created"}
-                  </th>
-                  <th className="px-5 py-3 text-right font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#f0ebeb]">
-                {users.map((user) => {
-                  const isCurrentUser =
-                    user.email.toLowerCase() === currentAdmin.email.toLowerCase();
-                  return (
-                    <tr className="text-[#554d4f]" key={user.id}>
-                      <td className="px-5 py-4 font-medium text-[#332e30]">
+              {users.map((user) => {
+                const isCurrentUser =
+                  user.email.toLowerCase() === currentAdmin.email.toLowerCase();
+                return (
+                  <article className="space-y-3 p-4" key={user.id}>
+                    <div className="min-w-0">
+                      <p className="break-words font-semibold text-[#332e30]">
                         {user.fullName}
                         {isCurrentUser ? (
                           <span className="ml-2 text-xs font-normal text-[#8b8285]">
                             You
                           </span>
                         ) : null}
-                      </td>
-                      <td className="px-5 py-4">{user.email}</td>
-                      <td className="px-5 py-4">
-                        <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 text-xs font-medium text-[#921f40]">
-                          {user.role}
-                        </span>
-                      </td>
-                      <td className="px-5 py-4 text-[#82797b]">
+                      </p>
+                      <p className="mt-1 break-all text-sm text-[#716a6c]">
+                        {user.email}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#82797b]">
+                      <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 font-medium text-[#921f40]">
+                        {user.role}
+                      </span>
+                      <span>
+                        {listMode === "trash" ? "Deleted" : "Created"}{" "}
                         {formatDate(
                           listMode === "trash"
-                            ? user.deletedAt ?? user.createdAt
+                            ? (user.deletedAt ?? user.createdAt)
                             : user.createdAt,
                         )}
-                      </td>
-                      <td className="px-5 py-4">
-                        <div className="flex justify-end gap-2">
-                          {listMode === "trash" ? (
-                            <button
-                              aria-label={`Restore ${user.fullName}`}
-                              className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
-                              disabled={restoringUserId === user.id}
-                              onClick={() => void restoreUser(user)}
-                              type="button"
-                            >
-                              <RotateCcw className="size-4" />
-                              {restoringUserId === user.id
-                                ? "Restoring..."
-                                : "Restore"}
-                            </button>
-                          ) : (
-                            <>
-                              <button
-                                aria-label={`Edit ${user.fullName}`}
-                                className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                                onClick={() => openEditForm(user)}
-                                type="button"
-                              >
-                                <Pencil className="size-4" />
-                              </button>
-                              <button
-                                aria-label={
-                                  isCurrentUser
-                                    ? "You cannot delete your own account"
-                                    : `Delete ${user.fullName}`
-                                }
-                                className="grid size-8 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
-                                disabled={isCurrentUser}
-                                onClick={() => void deleteUser(user)}
-                                title={
-                                  isCurrentUser
-                                    ? "You cannot delete your own account"
-                                    : "Delete user"
-                                }
-                                type="button"
-                              >
-                                <Trash2 className="size-4" />
-                              </button>
-                            </>
+                      </span>
+                    </div>
+                    <div className="flex justify-end gap-2 border-t border-[#f5f1f1] pt-2">
+                      {listMode === "trash" ? (
+                        <button
+                          aria-label={`Restore ${user.fullName}`}
+                          className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                          disabled={restoringUserId === user.id}
+                          onClick={() => void restoreUser(user)}
+                          type="button"
+                        >
+                          <RotateCcw className="size-4" />
+                          {restoringUserId === user.id
+                            ? "Restoring..."
+                            : "Restore"}
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            aria-label={`Edit ${user.fullName}`}
+                            className="grid size-10 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                            onClick={() => openEditForm(user)}
+                            type="button"
+                          >
+                            <Pencil className="size-4" />
+                          </button>
+                          <button
+                            aria-label={
+                              isCurrentUser
+                                ? "You cannot delete your own account"
+                                : `Delete ${user.fullName}`
+                            }
+                            className="grid size-10 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            disabled={isCurrentUser}
+                            onClick={() => void deleteUser(user)}
+                            title={
+                              isCurrentUser
+                                ? "You cannot delete your own account"
+                                : "Delete user"
+                            }
+                            type="button"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="hidden overflow-x-auto xl:block">
+              <table className="w-full min-w-[700px] text-left text-sm">
+                <thead className="bg-[#faf8f8] text-xs uppercase tracking-wide text-[#8b8285]">
+                  <tr>
+                    <th className="px-5 py-3 font-semibold">Name</th>
+                    <th className="px-5 py-3 font-semibold">Email</th>
+                    <th className="px-5 py-3 font-semibold">Role</th>
+                    <th className="px-5 py-3 font-semibold">
+                      {listMode === "trash" ? "Deleted" : "Created"}
+                    </th>
+                    <th className="px-5 py-3 text-right font-semibold">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#f0ebeb]">
+                  {users.map((user) => {
+                    const isCurrentUser =
+                      user.email.toLowerCase() ===
+                      currentAdmin.email.toLowerCase();
+                    return (
+                      <tr className="text-[#554d4f]" key={user.id}>
+                        <td className="px-5 py-4 font-medium text-[#332e30]">
+                          {user.fullName}
+                          {isCurrentUser ? (
+                            <span className="ml-2 text-xs font-normal text-[#8b8285]">
+                              You
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="px-5 py-4">{user.email}</td>
+                        <td className="px-5 py-4">
+                          <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 text-xs font-medium text-[#921f40]">
+                            {user.role}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4 text-[#82797b]">
+                          {formatDate(
+                            listMode === "trash"
+                              ? (user.deletedAt ?? user.createdAt)
+                              : user.createdAt,
                           )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        </td>
+                        <td className="px-5 py-4">
+                          <div className="flex justify-end gap-2">
+                            {listMode === "trash" ? (
+                              <button
+                                aria-label={`Restore ${user.fullName}`}
+                                className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                                disabled={restoringUserId === user.id}
+                                onClick={() => void restoreUser(user)}
+                                type="button"
+                              >
+                                <RotateCcw className="size-4" />
+                                {restoringUserId === user.id
+                                  ? "Restoring..."
+                                  : "Restore"}
+                              </button>
+                            ) : (
+                              <>
+                                <button
+                                  aria-label={`Edit ${user.fullName}`}
+                                  className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                                  onClick={() => openEditForm(user)}
+                                  type="button"
+                                >
+                                  <Pencil className="size-4" />
+                                </button>
+                                <button
+                                  aria-label={
+                                    isCurrentUser
+                                      ? "You cannot delete your own account"
+                                      : `Delete ${user.fullName}`
+                                  }
+                                  className="grid size-8 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                  disabled={isCurrentUser}
+                                  onClick={() => void deleteUser(user)}
+                                  title={
+                                    isCurrentUser
+                                      ? "You cannot delete your own account"
+                                      : "Delete user"
+                                  }
+                                  type="button"
+                                >
+                                  <Trash2 className="size-4" />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </>
         )}

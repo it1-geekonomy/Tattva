@@ -202,7 +202,9 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
       await refreshBanners();
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "Could not delete this banner.",
+        error instanceof Error
+          ? error.message
+          : "Could not delete this banner.",
       );
     }
   }
@@ -243,7 +245,7 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
             Manage banners displayed on the {siteType} homepage.
           </p>
         </div>
-        {listMode === "active" ? (
+        {listMode === "active" && !isFormOpen ? (
           <button
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] sm:w-auto"
             onClick={openCreateForm}
@@ -257,7 +259,11 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
 
       <div
         aria-label="Banner list view"
-        className="mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+        className={
+          isFormOpen
+            ? "hidden"
+            : "mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+        }
         role="group"
       >
         <button
@@ -407,7 +413,10 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
         </section>
       ) : null}
 
-      <section className="mt-6 overflow-hidden rounded-lg border border-[#ece6e6] bg-white">
+      <section
+        className="mt-6 overflow-hidden rounded-lg border border-[#ece6e6] bg-white"
+        hidden={isFormOpen}
+      >
         <div className="flex items-center justify-between border-b border-[#f0ebeb] px-5 py-4">
           <div>
             <h2 className="font-semibold text-[#332e30]">
@@ -421,7 +430,10 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
           <ImageIcon aria-hidden="true" className="size-5 text-[#8b8285]" />
         </div>
         {isLoading ? (
-          <p className="px-5 py-10 text-center text-sm text-[#777173]" role="status">
+          <p
+            className="px-5 py-10 text-center text-sm text-[#777173]"
+            role="status"
+          >
             Loading banners...
           </p>
         ) : banners.length === 0 ? (

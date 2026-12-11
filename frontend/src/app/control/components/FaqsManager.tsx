@@ -25,6 +25,8 @@ type FaqForm = {
   status: ContentStatus;
 };
 
+type FaqCreateItemForm = Omit<FaqForm, "status">;
+
 type FaqPage = {
   items: Faq[];
   page: number;
@@ -38,6 +40,18 @@ const emptyForm: FaqForm = {
   displayOrder: "1",
   status: "draft",
 };
+
+function emptyCreateItem(displayOrder: number): FaqCreateItemForm {
+  return {
+    question: "",
+    answer: "",
+    displayOrder: String(displayOrder),
+  };
+}
+
+function isContentStatus(value: unknown): value is ContentStatus {
+  return value === "draft" || value === "published" || value === "archived";
+}
 
 function parseFaqPage(payload: unknown): FaqPage {
   const faqs = isRecord(payload) ? payload.data : undefined;
@@ -59,9 +73,7 @@ function parseFaqPage(payload: unknown): FaqPage {
       typeof faq.question !== "string" ||
       typeof faq.answer !== "string" ||
       typeof faq.displayOrder !== "number" ||
-      (faq.status !== "draft" &&
-        faq.status !== "published" &&
-        faq.status !== "archived") ||
+      !isContentStatus(faq.status) ||
       (typeof faq.deletedAt !== "string" && faq.deletedAt !== null)
     ) {
       throw new Error("The FAQs API returned an incomplete record.");
@@ -105,6 +117,9 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingFaq, setEditingFaq] = useState<Faq | null>(null);
   const [form, setForm] = useState<FaqForm>(emptyForm);
+  const [createItems, setCreateItems] = useState<FaqCreateItemForm[]>([
+    emptyCreateItem(1),
+  ]);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -174,6 +189,7 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
   function openCreateForm() {
     setEditingFaq(null);
     setForm({ ...emptyForm });
+    setCreateItems([emptyCreateItem(1)]);
     setErrorMessage("");
     setSuccessMessage("");
     setIsFormOpen(true);
@@ -201,17 +217,55 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
+  function updateCreateItem<K extends keyof FaqCreateItemForm>(
+    index: number,
+    key: K,
+    value: FaqCreateItemForm[K],
+  ) {
+    setCreateItems((current) =>
+      current.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, [key]: value } : item,
+      ),
+    );
+  }
+
+  function addCreateItem() {
+    setCreateItems((current) => {
+      const nextOrder =
+        Math.max(0, ...current.map((item) => Number(item.displayOrder) || 0)) +
+        1;
+      return [...current, emptyCreateItem(nextOrder)];
+    });
+  }
+
+  function removeCreateItem(index: number) {
+    setCreateItems((current) =>
+      current.filter((_, itemIndex) => itemIndex !== index),
+    );
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setIsSaving(true);
     setErrorMessage("");
     setSuccessMessage("");
 
+    const invalidCreateItem = createItems.some(
+      (item) => !item.question.trim() || !item.answer.trim(),
+    );
+    if (
+      editingFaq
+        ? !form.question.trim() || !form.answer.trim()
+        : invalidCreateItem
+    ) {
+      setErrorMessage("Enter a question and answer for every FAQ.");
+      return;
+    }
+
+    setIsSaving(true);
     try {
-      await adminApi(
-        editingFaq ? `/faqs/${encodeURIComponent(editingFaq.id)}` : "/faqs",
-        {
-          method: editingFaq ? "PATCH" : "POST",
+      if (editingFaq) {
+        await adminApi(`/faqs/${encodeURIComponent(editingFaq.id)}`, {
+          method: "PATCH",
           body: JSON.stringify({
             siteType,
             question: form.question.trim(),
@@ -219,10 +273,25 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
             displayOrder: Number(form.displayOrder),
             status: form.status,
           }),
-        },
-      );
+        });
+      } else {
+        await adminApi("/faqs", {
+          method: "POST",
+          body: JSON.stringify({
+            siteType,
+            status: form.status,
+            items: createItems.map((item) => ({
+              question: item.question.trim(),
+              answer: item.answer.trim(),
+              displayOrder: Number(item.displayOrder),
+            })),
+          }),
+        });
+      }
       setSuccessMessage(
-        editingFaq ? "FAQ updated successfully." : "FAQ created successfully.",
+        editingFaq
+          ? "FAQ updated successfully."
+          : `${createItems.length} FAQ${createItems.length === 1 ? "" : "s"} created successfully.`,
       );
       closeForm();
       await refreshFaqs();
@@ -285,7 +354,7 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
             Manage questions and answers shown on the {siteType} website.
           </p>
         </div>
-        {listMode === "active" ? (
+        {listMode === "active" && !isFormOpen ? (
           <button
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] sm:w-auto"
             onClick={openCreateForm}
@@ -297,33 +366,35 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
         ) : null}
       </header>
 
-      <div
-        aria-label="FAQ list view"
-        className="mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
-        role="group"
-      >
-        {(["active", "trash"] as const).map((mode) => (
-          <button
-            aria-pressed={listMode === mode}
-            className={`inline-flex items-center gap-2 rounded px-4 py-2 text-sm font-medium ${
-              listMode === mode
-                ? "bg-[#f8eef1] text-[#921f40]"
-                : "text-[#716a6c] hover:bg-[#faf8f8]"
-            }`}
-            key={mode}
-            onClick={() => {
-              setListMode(mode);
-              setPage(1);
-              setIsLoading(true);
-              setIsFormOpen(false);
-            }}
-            type="button"
-          >
-            {mode === "trash" ? <Trash2 className="size-4" /> : null}
-            {mode === "active" ? "Active" : "Trash"}
-          </button>
-        ))}
-      </div>
+      {!isFormOpen ? (
+        <div
+          aria-label="FAQ list view"
+          className="mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+          role="group"
+        >
+          {(["active", "trash"] as const).map((mode) => (
+            <button
+              aria-pressed={listMode === mode}
+              className={`inline-flex items-center gap-2 rounded px-4 py-2 text-sm font-medium ${
+                listMode === mode
+                  ? "bg-[#f8eef1] text-[#921f40]"
+                  : "text-[#716a6c] hover:bg-[#faf8f8]"
+              }`}
+              key={mode}
+              onClick={() => {
+                setListMode(mode);
+                setPage(1);
+                setIsLoading(true);
+                setIsFormOpen(false);
+              }}
+              type="button"
+            >
+              {mode === "trash" ? <Trash2 className="size-4" /> : null}
+              {mode === "active" ? "Active" : "Trash"}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {errorMessage ? (
         <p
@@ -349,11 +420,12 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-lg font-semibold text-[#292526]">
-                {editingFaq ? "Edit FAQ" : "Create FAQ"}
+                {editingFaq ? "Edit FAQ" : "Create FAQs"}
               </h2>
               <p className="mt-1 text-sm text-[#777173]">
-                This FAQ will be assigned to the {siteType} website
-                automatically.
+                {editingFaq
+                  ? `This FAQ belongs to the ${siteType} website.`
+                  : `Add one or more FAQs for the ${siteType} website. The website is assigned automatically.`}
               </p>
             </div>
             <button
@@ -370,39 +442,126 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
             className="mt-5 grid gap-4 sm:grid-cols-2"
             onSubmit={handleSubmit}
           >
-            <label className="text-sm font-medium text-[#383234] sm:col-span-2">
-              Question
-              <input
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
-                onChange={(event) =>
-                  updateField("question", event.target.value)
-                }
-                required
-                value={form.question}
-              />
-            </label>
-            <label className="text-sm font-medium text-[#383234] sm:col-span-2">
-              Answer
-              <textarea
-                className="mt-2 min-h-36 w-full rounded-md border border-[#e7e1e2] px-3 py-2 text-sm leading-6"
-                onChange={(event) => updateField("answer", event.target.value)}
-                required
-                value={form.answer}
-              />
-            </label>
-            <label className="text-sm font-medium text-[#383234]">
-              Display order
-              <input
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
-                min={1}
-                onChange={(event) =>
-                  updateField("displayOrder", event.target.value)
-                }
-                required
-                type="number"
-                value={form.displayOrder}
-              />
-            </label>
+            {editingFaq ? (
+              <>
+                <label className="text-sm font-medium text-[#383234] sm:col-span-2">
+                  Question
+                  <input
+                    className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
+                    onChange={(event) =>
+                      updateField("question", event.target.value)
+                    }
+                    required
+                    value={form.question}
+                  />
+                </label>
+                <label className="text-sm font-medium text-[#383234] sm:col-span-2">
+                  Answer
+                  <textarea
+                    className="mt-2 min-h-36 w-full rounded-md border border-[#e7e1e2] px-3 py-2 text-sm leading-6"
+                    onChange={(event) =>
+                      updateField("answer", event.target.value)
+                    }
+                    required
+                    value={form.answer}
+                  />
+                </label>
+                <label className="text-sm font-medium text-[#383234]">
+                  Display order
+                  <input
+                    className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
+                    min={1}
+                    onChange={(event) =>
+                      updateField("displayOrder", event.target.value)
+                    }
+                    required
+                    type="number"
+                    value={form.displayOrder}
+                  />
+                </label>
+              </>
+            ) : (
+              <div className="space-y-4 sm:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="text-sm font-semibold text-[#383234]">
+                    FAQ entries ({createItems.length})
+                  </h3>
+                  <button
+                    className="inline-flex min-h-10 items-center gap-2 rounded-md border border-[#e6dfe0] px-3 text-sm font-medium text-[#921f40] disabled:opacity-50"
+                    disabled={isSaving}
+                    onClick={addCreateItem}
+                    type="button"
+                  >
+                    <Plus className="size-4" />
+                    Add another FAQ
+                  </button>
+                </div>
+                {createItems.map((item, index) => (
+                  <fieldset
+                    className="grid gap-4 rounded-md border border-[#f0ebeb] p-4 sm:grid-cols-2"
+                    key={index}
+                  >
+                    <legend className="px-1 text-sm font-medium text-[#554d4f]">
+                      FAQ {index + 1}
+                    </legend>
+                    <label className="text-sm font-medium text-[#383234] sm:col-span-2">
+                      Question
+                      <input
+                        className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
+                        onChange={(event) =>
+                          updateCreateItem(
+                            index,
+                            "question",
+                            event.target.value,
+                          )
+                        }
+                        required
+                        value={item.question}
+                      />
+                    </label>
+                    <label className="text-sm font-medium text-[#383234] sm:col-span-2">
+                      Answer
+                      <textarea
+                        className="mt-2 min-h-28 w-full rounded-md border border-[#e7e1e2] px-3 py-2 text-sm leading-6"
+                        onChange={(event) =>
+                          updateCreateItem(index, "answer", event.target.value)
+                        }
+                        required
+                        value={item.answer}
+                      />
+                    </label>
+                    <label className="text-sm font-medium text-[#383234]">
+                      Display order
+                      <input
+                        className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
+                        min={1}
+                        onChange={(event) =>
+                          updateCreateItem(
+                            index,
+                            "displayOrder",
+                            event.target.value,
+                          )
+                        }
+                        required
+                        type="number"
+                        value={item.displayOrder}
+                      />
+                    </label>
+                    {createItems.length > 1 ? (
+                      <button
+                        aria-label={`Remove FAQ ${index + 1}`}
+                        className="min-h-10 justify-self-start rounded-md px-3 text-sm font-medium text-[#a45a5a] hover:bg-red-50 disabled:opacity-50"
+                        disabled={isSaving}
+                        onClick={() => removeCreateItem(index)}
+                        type="button"
+                      >
+                        Remove
+                      </button>
+                    ) : null}
+                  </fieldset>
+                ))}
+              </div>
+            )}
             <label className="text-sm font-medium text-[#383234]">
               Status
               <select
@@ -434,14 +593,17 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
                   ? "Saving..."
                   : editingFaq
                     ? "Save changes"
-                    : "Create FAQ"}
+                    : `Create ${createItems.length} FAQ${createItems.length === 1 ? "" : "s"}`}
               </button>
             </div>
           </form>
         </section>
       ) : null}
 
-      <section className="mt-6 overflow-hidden rounded-lg border border-[#ece6e6] bg-white">
+      <section
+        className="mt-6 overflow-hidden rounded-lg border border-[#ece6e6] bg-white"
+        hidden={isFormOpen}
+      >
         <div className="flex items-center justify-between border-b border-[#f0ebeb] px-5 py-4">
           <div>
             <h2 className="font-semibold text-[#332e30]">
