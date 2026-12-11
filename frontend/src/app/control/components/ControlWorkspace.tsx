@@ -1,0 +1,299 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+import {
+  adminApi,
+  isRecord,
+  type AdminUser,
+} from "../lib/admin-api";
+import { collectionGroups } from "../lib/collections";
+
+type CurrentUserResponse = {
+  data?: unknown;
+};
+
+type ControlWorkspaceProps = {
+  children: (user: AdminUser) => ReactNode;
+};
+
+function ControlSidebar({
+  user,
+  onSignOut,
+  isOpen,
+  onClose,
+}: {
+  user: AdminUser;
+  onSignOut: () => void;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  const pathname = usePathname();
+
+  return (
+    <aside
+      className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(20rem,85vw)] flex-col border-r border-[#e9e3e3] bg-white shadow-xl transition-transform lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-auto lg:translate-x-0 lg:shadow-none ${
+        isOpen ? "translate-x-0" : "-translate-x-full"
+      }`}
+      id="control-sidebar"
+    >
+      <Link
+        className="flex items-center gap-3 border-b border-[#f0ebeb] px-6 py-5"
+        href="/control"
+        aria-label="Tattva Control Centre"
+        onClick={onClose}
+      >
+        <span className="grid size-10 place-items-center border border-[#494949] text-lg font-semibold text-[#910f33]">
+          T
+        </span>
+        <span className="leading-tight">
+          <span className="block text-sm font-bold tracking-wide text-[#910f33]">
+            TATTVA
+          </span>
+          <span className="block text-[9px] tracking-[0.25em] text-[#494949]">
+            CONTROL CENTRE
+          </span>
+        </span>
+      </Link>
+
+      <nav
+        aria-label="Admin navigation"
+        className="control-sidebar-nav min-h-0 flex-1 overflow-y-auto p-4"
+      >
+        <p className="px-3 pb-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a1989a]">
+          Workspace
+        </p>
+        <Link
+          className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold ${
+            pathname === "/control"
+              ? "bg-[#f8eef1] text-[#921f40]"
+              : "text-[#716a6c] hover:bg-[#f8f5f5] hover:text-[#461120]"
+          }`}
+          href="/control"
+          onClick={onClose}
+        >
+          <LayoutDashboard className="size-[17px]" />
+          Overview
+        </Link>
+
+        {collectionGroups.map((group) => (
+          <section className="mt-5" key={group.id}>
+            <div className="flex items-center justify-between px-3 pb-2">
+              <h2
+                className={`text-[10px] font-bold uppercase tracking-[0.14em] ${group.color}`}
+              >
+                {group.label}
+              </h2>
+              <span className="text-[10px] text-[#a1989a]">
+                {group.items.length}
+              </span>
+            </div>
+            <p className="px-3 pb-1 text-[10px] text-[#a1989a]">{group.scope}</p>
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                !item.href.includes("#") && pathname === item.href;
+              return (
+                <Link
+                  className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition ${
+                    isActive
+                      ? "bg-[#f8eef1] text-[#921f40]"
+                      : "text-[#716a6c] hover:bg-[#f8f5f5] hover:text-[#461120]"
+                  }`}
+                  href={item.href}
+                  key={item.id}
+                  onClick={onClose}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span className="truncate">{item.title}</span>
+                </Link>
+              );
+            })}
+          </section>
+        ))}
+      </nav>
+
+      <div className="border-t border-[#f0ebeb] p-4">
+        <div className="flex items-center gap-3 rounded-md bg-[#faf8f8] p-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f2e3e8] text-sm font-semibold text-[#921f40]">
+            {user.fullName.charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-[#332e30]">
+              {user.fullName}
+            </p>
+            <p className="truncate text-xs text-[#8b8285]">{user.email}</p>
+          </div>
+          <button
+            aria-label="Sign out"
+            className="grid size-8 shrink-0 place-items-center rounded-md text-[#8b8285] transition hover:bg-white hover:text-[#ac2a4e]"
+            onClick={onSignOut}
+            title="Sign out"
+            type="button"
+          >
+            <LogOut className="size-4" />
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+export function ControlWorkspace({ children }: ControlWorkspaceProps) {
+  const router = useRouter();
+  const [user, setUser] = useState<AdminUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!window.sessionStorage.getItem("tattva-admin-token")) {
+      router.replace("/control/login");
+      return () => {
+        active = false;
+      };
+    }
+
+    async function loadCurrentUser() {
+      try {
+        const result: unknown = await adminApi("/auth/me");
+        const payload: CurrentUserResponse = isRecord(result) ? result : {};
+        const data = payload.data;
+
+        if (
+          !isRecord(data) ||
+          typeof data.id !== "string" ||
+          typeof data.fullName !== "string" ||
+          typeof data.email !== "string" ||
+          typeof data.role !== "string"
+        ) {
+          throw new Error("The account response is incomplete.");
+        }
+
+        if (active) {
+          setUser({
+            id: data.id,
+            fullName: data.fullName,
+            email: data.email,
+            role: data.role,
+          });
+        }
+      } catch (error) {
+        if (active) {
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : "Could not verify your admin session.",
+          );
+        }
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+
+    void loadCurrentUser();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
+  function signOut() {
+    window.sessionStorage.removeItem("tattva-admin-token");
+    router.replace("/control/login");
+  }
+
+  if (isLoading) {
+    return (
+      <main className="grid min-h-screen place-items-center px-6">
+        <p className="text-sm text-[#777173]" role="status">
+          Checking your secure session...
+        </p>
+      </main>
+    );
+  }
+
+  if (errorMessage || !user) {
+    return (
+      <main className="grid min-h-screen place-items-center px-6">
+        <div className="max-w-md rounded-xl border border-[#e8e2e3] bg-white p-8 text-center shadow-sm">
+          <ShieldCheck className="mx-auto size-9 text-[#ac2a4e]" />
+          <h1 className="mt-4 text-xl font-semibold text-[#292526]">
+            Session could not be verified
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-[#777173]">
+            {errorMessage || "Please sign in to access the control centre."}
+          </p>
+          <button
+            className="mt-6 rounded-md bg-[#ac2a4e] px-5 py-3 text-sm font-semibold text-white hover:bg-[#8f1f3e]"
+            onClick={signOut}
+            type="button"
+          >
+            Return to sign in
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[#e9e3e3] bg-white px-4 py-3 lg:hidden">
+        <Link
+          className="flex min-w-0 items-center gap-3"
+          href="/control"
+          aria-label="Tattva Control Centre"
+          onClick={() => setIsMobileMenuOpen(false)}
+        >
+          <span className="grid size-9 shrink-0 place-items-center border border-[#494949] text-base font-semibold text-[#910f33]">
+            T
+          </span>
+          <span className="min-w-0 leading-tight">
+            <span className="block text-sm font-bold tracking-wide text-[#910f33]">
+              TATTVA
+            </span>
+            <span className="block text-[9px] tracking-[0.2em] text-[#494949]">
+              CONTROL CENTRE
+            </span>
+          </span>
+        </Link>
+        <button
+          aria-controls="control-sidebar"
+          aria-expanded={isMobileMenuOpen}
+          aria-label={isMobileMenuOpen ? "Close navigation" : "Open navigation"}
+          className="grid size-10 shrink-0 place-items-center rounded-md border border-[#e6dfe0] text-[#554d4f]"
+          onClick={() => setIsMobileMenuOpen((open) => !open)}
+          type="button"
+        >
+          {isMobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+        </button>
+      </header>
+      {isMobileMenuOpen ? (
+        <button
+          aria-label="Close navigation"
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+          type="button"
+        />
+      ) : null}
+      <ControlSidebar
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+        onSignOut={signOut}
+        user={user}
+      />
+      <main className="min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+        <div className="mx-auto max-w-6xl">{children(user)}</div>
+      </main>
+    </div>
+  );
+}
