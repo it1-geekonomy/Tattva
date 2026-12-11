@@ -26,7 +26,6 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Internal trees are dev-facing; users always use clean public URLs.
   if (pathname === "/premium" || pathname.startsWith("/premium/")) {
     const publicPath = pathname.replace(/^\/premium/, "") || "/";
     return NextResponse.redirect(new URL(publicPath, request.url));
@@ -40,8 +39,12 @@ export function middleware(request: NextRequest) {
     request.cookies.get(HOME_CATEGORY_COOKIE)?.value
   );
   const segment = categorySegment(category);
+
+  const modularRoute = pathname.startsWith("/blogs/") ? "/blogs" : pathname;
   const allowed =
-    category === "Modular" ? isModularPath(pathname) : isPremiumPath(pathname);
+    category === "Modular"
+      ? isModularPath(modularRoute)
+      : isPremiumPath(pathname);
 
   if (!allowed) {
     return NextResponse.redirect(new URL("/", request.url));

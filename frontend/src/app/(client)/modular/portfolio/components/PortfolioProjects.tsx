@@ -1,47 +1,37 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Typography from "@/lib/Typography";
 import PortfolioCard from "@/shared/components/portfolio/PortfolioCard";
 import { cn } from "@/lib/utils";
 import {
+  CARDS_PER_PAGE,
+  PAGINATION_BUTTON_CLASS,
+  PANEL_VARIANTS,
   PORTFOLIO_CATEGORIES,
   PORTFOLIO_PROJECTS,
+  TWO_COL_CARDS_PER_PAGE,
+  type Direction,
   type PortfolioCategory,
 } from "../const/portfolio";
 
-const CARDS_PER_PAGE = 9;
+const TWO_COL_MEDIA_QUERY = "(min-width: 768px) and (max-width: 1024px)";
 
-type Direction = -1 | 0 | 1;
+function subscribeTwoCol(callback: () => void) {
+  const media = window.matchMedia(TWO_COL_MEDIA_QUERY);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
 
-const panelVariants = {
-  enter: ({
-    direction,
-    reduceMotion,
-  }: {
-    direction: Direction;
-    reduceMotion: boolean;
-  }) => ({
-    opacity: 0,
-    x: reduceMotion || direction === 0 ? 0 : direction * 36,
-  }),
-  center: {
-    opacity: 1,
-    x: 0,
-  },
-  exit: ({
-    direction,
-    reduceMotion,
-  }: {
-    direction: Direction;
-    reduceMotion: boolean;
-  }) => ({
-    opacity: 0,
-    x: reduceMotion || direction === 0 ? 0 : direction * -36,
-  }),
-};
+function getTwoColSnapshot() {
+  return window.matchMedia(TWO_COL_MEDIA_QUERY).matches;
+}
+
+function getTwoColServerSnapshot() {
+  return false;
+}
 
 export default function PortfolioProjects() {
   const [{ category: activeCategory, page: pageIndex, direction }, setView] =
@@ -55,6 +45,12 @@ export default function PortfolioProjects() {
       direction: 0,
     });
   const reduceMotion = useReducedMotion() ?? false;
+  const isTwoCol = useSyncExternalStore(
+    subscribeTwoCol,
+    getTwoColSnapshot,
+    getTwoColServerSnapshot,
+  );
+  const cardsPerPage = isTwoCol ? TWO_COL_CARDS_PER_PAGE : CARDS_PER_PAGE;
   const sectionRef = useRef<HTMLElement>(null);
 
   const filteredProjects =
@@ -64,13 +60,13 @@ export default function PortfolioProjects() {
           (project) => project.category === activeCategory,
         );
 
-  const totalPages = Math.ceil(filteredProjects.length / CARDS_PER_PAGE);
+  const totalPages = Math.ceil(filteredProjects.length / cardsPerPage);
   const currentPage = Math.min(pageIndex, Math.max(0, totalPages - 1));
   const visibleProjects = filteredProjects.slice(
-    currentPage * CARDS_PER_PAGE,
-    (currentPage + 1) * CARDS_PER_PAGE,
+    currentPage * cardsPerPage,
+    (currentPage + 1) * cardsPerPage,
   );
-  const hasPagination = filteredProjects.length > CARDS_PER_PAGE;
+  const hasPagination = filteredProjects.length > cardsPerPage;
 
   function handlePageChange(nextPage: number, nextDirection: Direction) {
     setView((prev) => ({
@@ -138,7 +134,7 @@ export default function PortfolioProjects() {
             role="tabpanel"
             aria-label={activeCategory}
             custom={{ direction, reduceMotion }}
-            variants={panelVariants}
+            variants={PANEL_VARIANTS}
             initial="enter"
             animate="center"
             exit="exit"
@@ -177,7 +173,7 @@ export default function PortfolioProjects() {
             onClick={() =>
               handlePageChange(Math.max(0, currentPage - 1), -1)
             }
-            className="flex size-11 cursor-pointer items-center justify-center border border-[#CDCDCD] bg-transparent text-[#1C140E] transition-colors duration-200 hover:border-[#721325] hover:bg-[#721325] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#721325] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#CDCDCD] disabled:hover:bg-transparent disabled:hover:text-[#1C140E]"
+            className={PAGINATION_BUTTON_CLASS}
           >
             <ArrowLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />
           </button>
@@ -197,7 +193,7 @@ export default function PortfolioProjects() {
             onClick={() =>
               handlePageChange(Math.min(totalPages - 1, currentPage + 1), 1)
             }
-            className="flex size-11 cursor-pointer items-center justify-center border border-[#CDCDCD] bg-transparent text-[#1C140E] transition-colors duration-200 hover:border-[#721325] hover:bg-[#721325] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#721325] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#CDCDCD] disabled:hover:bg-transparent disabled:hover:text-[#1C140E]"
+            className={PAGINATION_BUTTON_CLASS}
           >
             <ArrowRight
               aria-hidden="true"

@@ -6,6 +6,41 @@ import type { ProjectOverviewProps } from "@/shared/components/portfolio/Project
 import type { ProjectSpacesProps } from "@/shared/components/portfolio/ProjectSpaces";
 import { URBAN_3_BHK_HOME_DETAIL } from "./urban-3-bhk-home";
 
+export const CARDS_PER_PAGE = 9;
+export const TWO_COL_CARDS_PER_PAGE = 10;
+
+export const PAGINATION_BUTTON_CLASS =
+  "flex size-11 cursor-pointer items-center justify-center border border-[#CDCDCD] bg-transparent text-[#1C140E] transition-colors duration-200 hover:border-[#721325] hover:bg-[#721325] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#721325] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#CDCDCD] disabled:hover:bg-transparent disabled:hover:text-[#1C140E]";
+
+export type Direction = -1 | 0 | 1;
+
+export const PANEL_VARIANTS = {
+  enter: ({
+    direction,
+    reduceMotion,
+  }: {
+    direction: Direction;
+    reduceMotion: boolean;
+  }) => ({
+    opacity: 0,
+    x: reduceMotion || direction === 0 ? 0 : direction * 36,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+  },
+  exit: ({
+    direction,
+    reduceMotion,
+  }: {
+    direction: Direction;
+    reduceMotion: boolean;
+  }) => ({
+    opacity: 0,
+    x: reduceMotion || direction === 0 ? 0 : direction * -36,
+  }),
+};
+
 export const PORTFOLIO_CATEGORIES = [
   "All Projects",
   "Living Room",

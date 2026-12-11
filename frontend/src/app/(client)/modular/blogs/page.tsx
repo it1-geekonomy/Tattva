@@ -1,14 +1,17 @@
-import Typography from "@/lib/Typography";
+import ModularEstimateForm from "@/domains/modular/components/ModularEstimateForm";
 import { MODULAR_PAGE } from "@/domains/modular/constants/styles";
-
-export default function ModularBlogsPage() {
+import BannerSection from "@/domains/modular/components/blogs/components/banner";
+import FeaturedArticle from "@/domains/modular/components/blogs/components/featured-article";
+import LatestArticles from "@/domains/modular/components/blogs/components/latestarticles";
+export default function ModularEstimatePage() {
   return (
-    <main className={`${MODULAR_PAGE} flex min-h-[60vh] items-center justify-center px-6 py-24`}>
-      <h1>
-        <Typography variant="h2" as="span" className="text-white">
-          Blogs — coming soon
-        </Typography>
-      </h1>
+    <main className="w-full">
+      <BannerSection />
+      <FeaturedArticle />
+      <LatestArticles />
+      <div className={MODULAR_PAGE}>
+        <ModularEstimateForm />
+      </div>
     </main>
   );
 }
