@@ -9,5 +9,8 @@ export const ApiTagsConst = {
   LEGAL_DOCUMENTS: 'legal-documents',
   FAQS: 'faqs',
   TEAMS: 'teams',
+  TEAM_OVERVIEW: 'team-overview',
   TESTIMONIALS: 'testimonials',
+  BLOG_CATEGORIES: 'blog-categories',
+  BLOGS: 'blogs',
 } as const;
