@@ -80,6 +80,15 @@ export class UsersService {
     return users.map(({ passwordHash: _passwordHash, ...safe }) => safe);
   }
 
+  async findDeleted() {
+    const users = await this.prisma.user.findMany({
+      where: { deletedAt: { not: null } },
+      orderBy: { deletedAt: 'desc' },
+    });
+
+    return users.map(({ passwordHash: _passwordHash, ...safe }) => safe);
+  }
+
   async findOneSafe(id: string) {
     const user = await this.findById(id);
     if (!user) throw new NotFoundException('User not found');
@@ -134,6 +143,21 @@ export class UsersService {
       data,
     });
     const { passwordHash: _hash, ...safe } = saved;
+    return safe;
+  }
+
+  async restore(id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    if (!user.deletedAt) {
+      throw new BadRequestException('User is not deleted');
+    }
+
+    const restored = await this.prisma.user.update({
+      where: { id },
+      data: { deletedAt: null },
+    });
+    const { passwordHash: _passwordHash, ...safe } = restored;
     return safe;
   }
 

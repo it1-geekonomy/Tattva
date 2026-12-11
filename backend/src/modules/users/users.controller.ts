@@ -61,6 +61,20 @@ export class UsersController {
     };
   }
 
+  @Get('deleted')
+  @ApiOperation({ summary: 'List deleted users for CMS trash (admin)' })
+  @ApiOkResponse({ description: 'List of soft-deleted users' })
+  @ApiUnauthorizedResponse({
+    description: 'Missing, invalid, or expired bearer token',
+  })
+  async findDeleted() {
+    const data = await this.usersService.findDeleted();
+    return {
+      statusCode: HttpStatus.OK,
+      data,
+    };
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get user by id (admin)' })
   @ApiOkResponse({ description: 'User details' })
@@ -86,6 +100,20 @@ export class UsersController {
     @Body() dto: UpdateUserDto,
   ) {
     const data = await this.usersService.update(id, dto);
+    return {
+      statusCode: HttpStatus.OK,
+      data,
+    };
+  }
+
+  @Patch(':id/restore')
+  @ApiOperation({ summary: 'Restore a soft-deleted user (admin)' })
+  @ApiOkResponse({ description: 'User restored successfully' })
+  @ApiUnauthorizedResponse({
+    description: 'Missing, invalid, or expired bearer token',
+  })
+  async restore(@Param('id', ParseUUIDPipe) id: string) {
+    const data = await this.usersService.restore(id);
     return {
       statusCode: HttpStatus.OK,
       data,
