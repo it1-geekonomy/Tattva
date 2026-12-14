@@ -12,34 +12,36 @@ export default function FinerDetails() {
   return (
     <section
       aria-labelledby="finer-details-heading"
-      className="bg-white px-3 py-12 sm:px-6 lg:px-[6.25vw] lg:py-24"
+      className="bg-white px-3 py-8 sm:px-6 sm:py-12 lg:px-[6.25vw] lg:py-24"
     >
       <Typography
         as="p"
         variant="overline"
-        className="pb-4 tracking-normal text-[#AC2A4E]"
+        className="pb-2 text-center leading-[1.5] tracking-normal text-[#AC2A4E] sm:pb-4 md:text-left"
       >
         {FINER_DETAILS_HEADER.eyebrow}
       </Typography>
 
-      <div className="flex flex-col gap-4 pb-10 md:flex-row md:items-end md:justify-between lg:pb-14">
+      <div className="flex flex-col items-center gap-3 pb-6 text-center sm:gap-4 sm:pb-10 md:flex-row md:items-end md:justify-between md:text-left lg:pb-14">
         <Typography
           id="finer-details-heading"
           as="h2"
-          variant="display-heading"
-          className="leading-[1.35] tracking-normal text-[#494949]"
+          variant="heading-42"
+          className="font-medium leading-[1.35] text-[#494949]"
         >
           {FINER_DETAILS_HEADER.title}
         </Typography>
 
         <Typography
           as="p"
-          variant="caption"
+          variant="caption-12"
           className="leading-[1.85] text-[#706C6B] md:shrink-0"
         >
-          {FINER_DETAILS_HEADER.subtitleLines[0]}
-          <br />
-          {FINER_DETAILS_HEADER.subtitleLines[1]}
+          {FINER_DETAILS_HEADER.subtitleLines.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
         </Typography>
       </div>
 
@@ -60,12 +62,12 @@ export default function FinerDetails() {
             <tr>
               <th
                 scope="col"
-                className="border-y border-[#E6E2DE] py-8 pr-6 text-left align-middle"
+                className="border-y border-[#E6E2DE] py-4 pr-6 text-left align-middle sm:py-8"
               >
                 <Typography
                   as="span"
                   variant="overline"
-                  className="font-medium tracking-normal text-[#494949]"
+                  className="font-medium leading-[1.5] tracking-normal text-[#494949]"
                 >
                   {FINER_DETAILS_HEADER.tableLabel}
                 </Typography>
@@ -75,15 +77,15 @@ export default function FinerDetails() {
                   key={key}
                   scope="col"
                   className={cn(
-                    "border-y border-[#E6E2DE] px-4 py-8 text-center align-middle",
+                    "border-y border-[#E6E2DE] px-4 py-4 text-center align-middle sm:py-8",
                     featured && "bg-[#FCF5F6]",
                   )}
                 >
                   <Typography
                     as="span"
-                    variant="h2"
+                    variant="h3"
                     className={cn(
-                      "block text-center tracking-normal",
+                      "block text-center leading-[1.5]",
                       featured ? "text-[#AC2A4E]" : "text-[#494949]",
                     )}
                   >
@@ -91,8 +93,8 @@ export default function FinerDetails() {
                   </Typography>
                   <Typography
                     as="span"
-                    variant="tag-12"
-                    className="block text-center font-medium tracking-normal text-[#706C6B]"
+                    variant="caption-12"
+                    className="block text-center font-medium leading-[1.5] text-[#706C6B]"
                   >
                     {homeSize}
                   </Typography>
@@ -108,12 +110,12 @@ export default function FinerDetails() {
                   <th
                     scope="colgroup"
                     colSpan={PACKAGE_COLUMNS.length + 1}
-                    className="border-b border-[#E6E2DE] bg-white pt-5 pb-4 text-left"
+                    className="border-b border-[#E6E2DE] bg-white pt-3 pb-2 text-left sm:pt-5 sm:pb-4"
                   >
                     <Typography
                       as="span"
-                      variant="body-sm"
-                      className="tracking-normal text-[#AC2A4E]"
+                      variant="label-12"
+                      className="leading-[1.5] tracking-normal text-[#AC2A4E]"
                     >
                       {category}
                     </Typography>
@@ -127,12 +129,12 @@ export default function FinerDetails() {
                     <tr key={feature}>
                       <th
                         scope="row"
-                        className="border-b border-[#E6E2DE] py-5 pr-6 text-left font-normal"
+                        className="border-b border-[#E6E2DE] py-3 pr-6 text-left font-normal sm:py-5"
                       >
                         <Typography
                           as="span"
-                          variant="body-15"
-                          className="text-[#494949]"
+                          variant="caption-12"
+                          className="leading-[1.5] text-[#494949]"
                         >
                           {feature}
                         </Typography>
@@ -146,7 +148,7 @@ export default function FinerDetails() {
                           <td
                             key={key}
                             className={cn(
-                              "px-4 py-5 text-center align-middle",
+                              "px-4 py-3 text-center align-middle sm:py-5",
                               showBottomBorder && "border-b border-[#E6E2DE]",
                               featured && "bg-[#FCF5F6]",
                             )}
@@ -161,8 +163,8 @@ export default function FinerDetails() {
                               )}
                               <Typography
                                 as="span"
-                                variant="body-15"
-                                className="text-[#706C6B]"
+                                variant="caption-12"
+                                className="leading-[1.5] text-[#706C6B]"
                               >
                                 {label}
                               </Typography>
@@ -182,7 +184,7 @@ export default function FinerDetails() {
       <Typography
         as="p"
         variant="caption-12"
-        className="pt-6 leading-[1.85] text-[#706C6B]"
+        className="pt-4 text-center leading-[1.85] text-[#706C6B] sm:pt-6 md:text-left"
       >
         {FINER_DETAILS_HEADER.disclaimer}
       </Typography>

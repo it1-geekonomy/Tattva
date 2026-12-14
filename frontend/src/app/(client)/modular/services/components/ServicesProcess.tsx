@@ -5,31 +5,33 @@ export default function ServicesProcess() {
   return (
     <section
       aria-label="Our design process"
-      className="bg-white px-3 py-12 sm:px-6 lg:px-[6.25vw] lg:py-24"
+      className="bg-white px-3 py-5 sm:px-6 sm:py-12 lg:px-[6.25vw] lg:py-24"
     >
-      <ol className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8 lg:gap-12">
+      <ol className="grid grid-cols-1 gap-1 sm:gap-7 md:grid-cols-3 md:gap-8 lg:gap-12">
         {steps.map(({ number, title, description }) => (
           <li
             key={number}
-            className="border-t border-[#E5E1DC] px-6 pt-6 pb-6 transition-colors duration-300 hover:bg-[#EAE5DC]"
+            className="border-t border-[#E5E1DC] px-6 py-4 transition-colors duration-300 sm:hover:bg-[#EAE5DC] sm:py-6"
           >
+            <div className="flex items-baseline gap-3 pb-2 md:block md:pb-0">
+              <Typography
+                as="p"
+                variant="display-48"
+                className="shrink-0 text-[#910F33] md:pb-6"
+              >
+                {number}
+              </Typography>
+              <Typography
+                as="h2"
+                variant="title-24"
+                className="text-tattva-body md:pb-6"
+              >
+                {title}
+              </Typography>
+            </div>
             <Typography
               as="p"
-              variant="display-2xl"
-              className="pb-6 text-[#910F33]"
-            >
-              {number}
-            </Typography>
-            <Typography
-              as="h2"
-              variant="h2"
-              className="pb-6 font-normal text-tattva-body"
-            >
-              {title}
-            </Typography>
-            <Typography
-              as="p"
-              variant="body-lg"
+              variant="body-16"
               className="text-[#808080]"
             >
               {description}
