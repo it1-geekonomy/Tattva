@@ -16,7 +16,11 @@ export default function ServicesFaq() {
       className="grid bg-[#292B25] lg:min-h-[50rem] lg:grid-cols-[1.055fr_0.945fr]"
     >
       <div className="px-3 py-12 sm:px-6 lg:px-[6.25vw] lg:py-20">
-        <Typography as="p" variant="overline" className="pb-5 sm:pb-8 text-white">
+        <Typography
+          as="p"
+          variant="overline"
+          className="pb-5 sm:pb-8 text-white"
+        >
           {servicesFaq.eyebrow}
         </Typography>
         <Typography
@@ -29,7 +33,11 @@ export default function ServicesFaq() {
           <br />
           {servicesFaq.heading.secondLine}
         </Typography>
-        <Typography as="p" variant="body-xl" className="pb-8 sm:pb-16 text-white">
+        <Typography
+          as="p"
+          variant="body-xl"
+          className="pb-8 sm:pb-16 text-white"
+        >
           {servicesFaq.description}
         </Typography>
 
@@ -40,7 +48,7 @@ export default function ServicesFaq() {
             const panelId = `${id}-answer-${index}`;
 
             return (
-              <div key={question} className="border border-white/25">
+              <div key={`${question}-${index}`} className="border border-white/25">
                 <Typography as="h3" variant="body-lg">
                   <button
                     id={buttonId}
@@ -56,9 +64,17 @@ export default function ServicesFaq() {
                   >
                     <span>{question}</span>
                     {isOpen ? (
-                      <Minus aria-hidden="true" className="size-4 shrink-0" strokeWidth={1} />
+                      <Minus
+                        aria-hidden="true"
+                        className="size-4 shrink-0"
+                        strokeWidth={1}
+                      />
                     ) : (
-                      <Plus aria-hidden="true" className="size-4 shrink-0" strokeWidth={1} />
+                      <Plus
+                        aria-hidden="true"
+                        className="size-4 shrink-0"
+                        strokeWidth={1}
+                      />
                     )}
                   </button>
                 </Typography>

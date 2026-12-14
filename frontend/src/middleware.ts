@@ -12,6 +12,7 @@ import {
 
 function shouldBypass(pathname: string): boolean {
   return (
+    pathname.startsWith("/control") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/api") ||

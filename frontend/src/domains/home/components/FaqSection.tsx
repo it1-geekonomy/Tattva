@@ -26,27 +26,18 @@ export default function FaqSection() {
       className={cn(
         "relative w-full bg-white",
         FAQ_FLUID.sectionPadX,
-        FAQ_FLUID.sectionPadY
+        FAQ_FLUID.sectionPadY,
       )}
     >
       <div
         className={cn(
           "mx-auto grid w-full grid-cols-1 lg:grid-cols-12",
           FAQ_FLUID.sectionMaxW,
-          FAQ_FLUID.columnGap
+          FAQ_FLUID.columnGap,
         )}
       >
-        <div
-          className={cn(
-            "flex flex-col lg:col-span-5",
-            FAQ_FLUID.introGap
-          )}
-        >
-          <Typography
-            variant="body-lg"
-            as="p"
-            className={FAQ_FLUID.eyebrow}
-          >
+        <div className={cn("flex flex-col lg:col-span-5", FAQ_FLUID.introGap)}>
+          <Typography variant="body-lg" as="p" className={FAQ_FLUID.eyebrow}>
             {FAQ_EYEBROW}
           </Typography>
 
@@ -64,7 +55,7 @@ export default function FaqSection() {
             as="p"
             className={cn(
               "max-w-md font-normal leading-relaxed",
-              FAQ_FLUID.muted
+              FAQ_FLUID.muted,
             )}
           >
             {FAQ_DESCRIPTION}
@@ -80,7 +71,7 @@ export default function FaqSection() {
                 isOpen={openId === item.id}
                 onToggle={() =>
                   setOpenId((current) =>
-                    current === item.id ? null : item.id
+                    current === item.id ? null : item.id,
                   )
                 }
               />

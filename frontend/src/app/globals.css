@@ -179,14 +179,67 @@ body {
   }
 }
 
-/* Hide vertical and horizontal scrollbars globally */
 html,
-body {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
+body,
+.control-sidebar-nav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+body::-webkit-scrollbar,
+.control-sidebar-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.legal-document-editor .tiptap {
+  min-height: 16rem;
+  padding: 1rem;
+  color: var(--tattva-body);
+  font-size: 0.875rem;
+  line-height: 1.75;
+  outline: none;
+}
+
+.legal-document-editor .tiptap > * + * {
+  margin-top: 0.75em;
+}
+
+.legal-document-editor .tiptap h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.legal-document-editor .tiptap h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.legal-document-editor .tiptap ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+
+.legal-document-editor .tiptap ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+
+.legal-document-editor .tiptap blockquote {
+  border-left: 3px solid #d8c2c7;
+  padding-left: 1rem;
+  color: #777173;
+}
+
+.legal-document-editor .tiptap code {
+  border-radius: 0.25rem;
+  background: #f5f1f2;
+  padding: 0.1rem 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.legal-document-editor .tiptap hr {
+  border-color: #e7e1e2;
 }
