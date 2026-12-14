@@ -15,20 +15,20 @@ export function ProjectSplitCopy({
   headingId,
 }: ProjectNarrativeProps) {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 lg:items-start lg:gap-x-18">
+    <div className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-5 lg:items-start lg:gap-x-18">
       <div className="min-w-0 lg:col-span-2">
         <Typography
           as="p"
-          variant="body-lg"
-          className="pb-2 font-semibold leading-[1.333] tracking-[0.133em] text-[#AC2A4E] uppercase"
+          variant="body-16"
+          className="pb-2 font-semibold tracking-[0.13em] text-[#AC2A4E] uppercase"
         >
           {eyebrow}
         </Typography>
         <Typography
           id={headingId}
           as="h2"
-          variant="display-2xl"
-          className="font-medium leading-[1.22] tracking-normal text-[#494949]"
+          variant="display-48"
+          className="font-medium text-[#494949]"
         >
           {heading}
         </Typography>
@@ -53,7 +53,7 @@ export default function ProjectNarrative({
   return (
     <section
       aria-labelledby={headingId}
-      className="w-full bg-[#FAF7F2] px-3 py-12 sm:px-6 lg:px-[6.25vw] lg:py-24"
+      className="w-full bg-[#FAF7F2] px-3 py-6 text-center sm:px-6 sm:py-12 md:text-left lg:px-[6.25vw] lg:py-24"
     >
       <ProjectSplitCopy headingId={headingId} {...props} />
     </section>

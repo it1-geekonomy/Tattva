@@ -8,15 +8,15 @@ export default function CustomPlan() {
   return (
     <section
       aria-labelledby="custom-plan-heading"
-      className="bg-white px-3 md:pt-8 pb-12 sm:px-6 lg:px-[6.25vw] lg:pb-24"
+      className="bg-white px-3 md:pt-8 pb-8 sm:px-6 sm:pb-12 lg:px-[6.25vw] lg:pb-24"
     >
-      <div className="border-t border-[#DBD6D3] pt-12 lg:pt-24">
-        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16 xl:gap-24">
-          <div className="min-w-0">
+      <div className="border-t border-[#DBD6D3] pt-8 sm:pt-12 lg:pt-24">
+        <div className="grid items-center gap-6 sm:gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16 xl:gap-24">
+          <div className="flex min-w-0 flex-col items-center text-center md:items-start md:text-left">
             <Typography
               as="p"
               variant="overline"
-              className="pb-4 leading-[1.5] tracking-normal text-[#AC2A4E]"
+              className="pb-2 leading-[1.5] tracking-normal text-[#AC2A4E] sm:pb-4"
             >
               {CUSTOM_PLAN.eyebrow}
             </Typography>
@@ -24,16 +24,16 @@ export default function CustomPlan() {
             <Typography
               id="custom-plan-heading"
               as="h2"
-              variant="display-heading"
-              className="pb-6 leading-[1.35] tracking-normal text-[#494949]"
+              variant="heading-44"
+              className="pb-3 font-medium leading-[1.35] text-[#494949] sm:pb-6"
             >
               {CUSTOM_PLAN.title}
             </Typography>
 
             <Typography
               as="p"
-              variant="body-lg"
-              className="max-w-lg pb-8 leading-[1.85] text-[#706C6B]"
+              variant="label-14"
+              className="max-w-lg pb-4 font-normal leading-[1.85] text-[#706C6B] sm:pb-8"
             >
               {CUSTOM_PLAN.description}
             </Typography>
@@ -45,7 +45,7 @@ export default function CustomPlan() {
               >
                 <Typography
                   as="span"
-                  variant="body-sm"
+                  variant="label-12"
                   className="text-center leading-[1.5] tracking-normal text-white uppercase"
                 >
                   {CUSTOM_PLAN.ctaLabel}
@@ -61,7 +61,7 @@ export default function CustomPlan() {
             <Typography
               as="p"
               variant="caption-12"
-              className="pt-8 leading-[1.5] tracking-normal text-[#706C6B] uppercase"
+              className="pt-4 leading-[1.5] tracking-normal text-[#706C6B] uppercase sm:pt-8"
             >
               {CUSTOM_PLAN.tagline}
             </Typography>
