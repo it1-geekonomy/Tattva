@@ -51,7 +51,7 @@ export default function ProcessSteps({ steps }: ProcessStepsProps) {
               </div>
             </div>
 
-            <div className="-mt-1.5 flex flex-col gap-1 sm:mt-0 sm:items-center sm:gap-4">
+            <div className="flex flex-col gap-1 sm:items-center sm:gap-4">
               <Typography
                 variant="card"
                 as="h3"
