@@ -122,7 +122,8 @@ export default function WayWeWorkSection() {
       className={cn(
         "relative w-full bg-white",
         WORK_FLUID.sectionPadX,
-        WORK_FLUID.sectionPadY
+        WORK_FLUID.sectionPadY,
+        "pb-0 lg:pb-0"
       )}
     >
       <div

@@ -96,8 +96,10 @@ export default function ContactForm() {
             onChange: handleChange,
             "aria-invalid": Boolean(error),
             "aria-describedby": error ? errorId : undefined,
-            className: `${INPUT_CLASS} ${error ? "border-[#D32F2F]" : "border-[#DEDAD1]"}`,
           };
+          const controlClass = `${INPUT_CLASS} block w-full ${
+            error ? "border-[#D32F2F]" : "border-[#DEDAD1]"
+          }`;
 
           return (
             <div
@@ -111,11 +113,14 @@ export default function ContactForm() {
                 </Typography>
               </label>
 
-              {type === "textarea" ? (
-                <textarea {...controlProps} rows={4} className={`${controlProps.className} resize-y`} />
-              ) : (
-                <input {...controlProps} type={type} />
-              )}
+              {/* The field and its placeholder inherit the body-16 size */}
+              <Typography variant="body-16" as="span" className="block">
+                {type === "textarea" ? (
+                  <textarea {...controlProps} rows={4} className={`${controlClass} resize-y`} />
+                ) : (
+                  <input {...controlProps} type={type} className={controlClass} />
+                )}
+              </Typography>
 
               {error && (
                 <Typography
@@ -134,7 +139,7 @@ export default function ContactForm() {
 
       <button
         type="submit"
-        className="mt-[clamp(20px,2vw,40px)] bg-[#910F33] px-[clamp(20px,2vw,36px)] py-[clamp(10px,1vw,18px)] text-[#FFFFFF] cursor-pointer"
+        className="mt-[clamp(20px,2vw,40px)] cursor-pointer bg-[#910F33] px-[clamp(20px,2vw,36px)] py-[clamp(10px,1vw,18px)] text-[#FFFFFF] max-sm:mx-auto max-sm:block"
       >
         <Typography variant="body-sm" as="span" className="font-manrope font-semibold text-[#FFFFFF]">
           Send message{" "}

@@ -18,27 +18,27 @@ export default function ProjectsSection() {
   const { eyebrow, heading, description, cta } = PROJECTS_SECTION;
 
   return (
-    <section className="w-full bg-[#FFFCF8] pt-16 lg:pt-18">
+    <section className="w-full bg-[#FFFCF8] pt-10 lg:pt-18">
       <div className="w-full px-3 lg:px-[6.25vw]">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-x-8">
           <div className="flex flex-col gap-6 lg:col-span-7 lg:gap-9">
             <Typography
               variant="body-lg"
-              className="text-left font-medium text-[#AC2A4E] uppercase"
+              className="text-center font-medium text-[#AC2A4E] uppercase lg:text-left"
             >
               {eyebrow}
             </Typography>
             <Typography
               variant="section"
               as="h2"
-              className="text-left font-medium text-[#0B0B0B]"
+              className="text-center font-medium text-[#0B0B0B] lg:text-left"
             >
               {heading}
             </Typography>
           </div>
           <Typography
             variant="body-lg"
-            className="text-left font-medium text-[#313131] lg:col-span-4 lg:col-start-9"
+            className="text-center font-medium text-[#313131] lg:col-span-4 lg:col-start-9 lg:text-left"
           >
             {description}
           </Typography>

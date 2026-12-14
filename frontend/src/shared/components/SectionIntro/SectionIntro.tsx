@@ -10,6 +10,8 @@ export interface SectionIntroProps {
   headingAs?: "h1" | "h2";
   /** Heading colour from Figma: "black" (#000000) or "ink" (#0B0B0B). */
   headingTone?: "black" | "ink";
+  /** Centre the text on phones and tablets; left-aligned from lg. */
+  centerOnMobile?: boolean;
 }
 
 const HEADING_TONE = {
@@ -28,13 +30,16 @@ export default function SectionIntro({
   divider = false,
   headingAs = "h2",
   headingTone = "black",
+  centerOnMobile = false,
 }: SectionIntroProps) {
+  const align = centerOnMobile ? "text-center lg:text-left" : "text-left";
+
   return (
     <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-x-8">
       <Typography
         variant="stat"
         as={headingAs}
-        className={`text-left font-medium ${HEADING_TONE[headingTone]} ${divider ? "lg:col-span-6 xl:col-span-5" : "lg:col-span-6"}`}
+        className={`${align} font-medium ${HEADING_TONE[headingTone]} ${divider ? "lg:col-span-6 xl:col-span-5" : "lg:col-span-6"}`}
       >
         {heading}
         {highlight && (
@@ -49,7 +54,7 @@ export default function SectionIntro({
         <Typography
           variant="h3"
           as="p"
-          className={`text-left font-medium text-[#313131] ${
+          className={`${align} font-medium text-[#313131] ${
             divider
               ? "lg:col-span-6 lg:col-start-7 lg:border-l lg:border-[#AC2A4E] lg:pl-10"
               : "lg:col-span-5 lg:col-start-8"

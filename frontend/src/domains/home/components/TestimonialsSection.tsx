@@ -6,21 +6,19 @@ export default function TestimonialsSection() {
   const { eyebrow, heading } = TESTIMONIALS_SECTION;
 
   return (
-    <section className="w-full bg-[#FFFFFF] pt-16 lg:pt-24">
-      {/* TODO: remove pb-10 lg:pb-16 once the FAQ section is added below;
-          its own top padding will create this gap instead. */}
-      <div className="w-full px-3 pb-10 lg:px-[6.25vw] lg:pb-16">
+    <section className="w-full bg-[#FFFFFF] pt-10 lg:pt-16">
+      <div className="w-full px-3 pb-0 lg:px-[6.25vw]">
         <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <Typography
             variant="body-lg"
-            className="text-left font-medium text-[#AC2A4E] uppercase"
+            className="text-center font-medium text-[#AC2A4E] uppercase sm:text-left"
           >
             {eyebrow}
           </Typography>
           <Typography
             variant="section"
             as="h2"
-            className="text-left font-medium text-[#0B0B0B]"
+            className="text-center font-medium text-[#0B0B0B] sm:text-left"
           >
             {heading}
           </Typography>

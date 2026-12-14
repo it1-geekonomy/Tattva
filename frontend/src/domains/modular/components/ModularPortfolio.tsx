@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Typography from "@/lib/Typography";
+import { cn } from "@/lib/utils";
 import { projects } from "../constants/home";
 import {
   MODULAR_NOTE,
@@ -12,10 +13,10 @@ export default function ModularPortfolio() {
   return (
     <section
       id="portfolio"
-      className="py-14 md:pt-[4.9vw] md:pb-[6.65vw]"
+      className="py-9 md:py-[5vw]"
     >
       <div className={MODULAR_WRAP}>
-        <div className={MODULAR_SPLIT}>
+        <div className={cn(MODULAR_SPLIT, "items-center text-center md:items-end md:text-left")}>
           <div>
             <Typography
               as="span"
@@ -35,7 +36,7 @@ export default function ModularPortfolio() {
             <Typography
               as="p"
               variant="body-16"
-              className="mt-[1.4em] max-w-xl text-[#706f69]"
+              className="mx-auto mt-[1.4em] max-w-xl text-[#706f69] md:mx-0"
             >
               Explore modular spaces shaped by thoughtful planning, functional
               design and attention to detail.
