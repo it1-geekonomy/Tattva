@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { FolderKanban, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
-import { ControlWorkspace } from "./ControlWorkspace";
-import { adminApi, isRecord } from "../lib/admin-api";
-import type { SiteType } from "../lib/collections";
+import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { adminApi, isRecord } from "../../lib/admin-api";
+import type { SiteType } from "../../lib/collections";
 
 type Resource = "services" | "projects";
 type ContentStatus = "draft" | "published" | "archived";
@@ -667,66 +667,160 @@ function SiteContentManagerContent({
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#f0ebeb]">
-            {entries.map((entry) => (
-              <article
-                className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center"
-                key={entry.id}
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="break-words font-semibold text-[#332e30]">
-                    {entry.title}
-                  </p>
-                  <p className="mt-1 break-all text-xs text-[#82797b]">
-                    /{entry.slug}
-                  </p>
-                  <p className="mt-2 line-clamp-2 text-sm text-[#716a6c]">
-                    {entry.description}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#82797b]">
-                    <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 font-medium capitalize text-[#921f40]">
-                      {entry.status}
-                    </span>
-                    <span>Order {entry.displayOrder}</span>
-                    {entry.category ? <span>{entry.category}</span> : null}
+          <>
+            <div className="divide-y divide-[#f0ebeb] xl:hidden">
+              {entries.map((entry) => (
+                <article
+                  className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center"
+                  key={entry.id}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-semibold text-[#332e30]">
+                      {entry.title}
+                    </p>
+                    <p className="mt-1 break-all text-xs text-[#82797b]">
+                      /{entry.slug}
+                    </p>
+                    <p className="mt-2 line-clamp-2 text-sm text-[#716a6c]">
+                      {entry.description}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#82797b]">
+                      <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 font-medium capitalize text-[#921f40]">
+                        {entry.status}
+                      </span>
+                      <span>Order {entry.displayOrder}</span>
+                      {entry.category ? <span>{entry.category}</span> : null}
+                    </div>
                   </div>
-                </div>
-                <div className="flex justify-end gap-2 border-t border-[#f5f1f1] pt-2 sm:border-0 sm:pt-0">
-                  {listMode === "trash" ? (
-                    <button
-                      aria-label={`Restore ${entry.title}`}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
-                      disabled={restoringId === entry.id}
-                      onClick={() => void restoreEntry(entry)}
-                      type="button"
-                    >
-                      <RotateCcw className="size-4" />
-                      {restoringId === entry.id ? "Restoring..." : "Restore"}
-                    </button>
-                  ) : (
-                    <>
+                  <div className="flex justify-end gap-2 border-t border-[#f5f1f1] pt-2 sm:border-0 sm:pt-0">
+                    {listMode === "trash" ? (
                       <button
-                        aria-label={`Edit ${entry.title}`}
-                        className="grid size-10 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                        onClick={() => openEditForm(entry)}
+                        aria-label={`Restore ${entry.title}`}
+                        className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                        disabled={restoringId === entry.id}
+                        onClick={() => void restoreEntry(entry)}
                         type="button"
                       >
-                        <Pencil className="size-4" />
+                        <RotateCcw className="size-4" />
+                        {restoringId === entry.id ? "Restoring..." : "Restore"}
                       </button>
-                      <button
-                        aria-label={`Move ${entry.title} to Trash`}
-                        className="grid size-10 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
-                        onClick={() => void deleteEntry(entry)}
-                        type="button"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    </>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
+                    ) : (
+                      <>
+                        <button
+                          aria-label={`Edit ${entry.title}`}
+                          className="grid size-10 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                          onClick={() => openEditForm(entry)}
+                          type="button"
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                        <button
+                          aria-label={`Move ${entry.title} to Trash`}
+                          className="grid size-10 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                          onClick={() => void deleteEntry(entry)}
+                          type="button"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto xl:block">
+              <table className="w-full min-w-[900px] text-left text-sm">
+                <thead className="bg-[#f8eef1] text-xs uppercase tracking-wide text-[#921f40]">
+                  <tr>
+                    <th className="w-[22%] px-5 py-3 font-semibold">Title</th>
+                    <th className="w-[32%] px-5 py-3 font-semibold">
+                      Description
+                    </th>
+                    <th className="w-[18%] px-5 py-3 font-semibold">
+                      {resource === "projects" ? "Category" : "Icon"}
+                    </th>
+                    <th className="w-[10%] px-5 py-3 font-semibold">Status</th>
+                    <th className="w-[8%] px-5 py-3 font-semibold">Order</th>
+                    <th className="w-[10%] px-5 py-3 text-right font-semibold">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#f0ebeb]">
+                  {entries.map((entry) => (
+                    <tr className="text-[#554d4f]" key={entry.id}>
+                      <td className="px-5 py-4">
+                        <p className="font-medium text-[#332e30]">
+                          {entry.title}
+                        </p>
+                        <p className="mt-1 break-all text-xs text-[#82797b]">
+                          /{entry.slug}
+                        </p>
+                      </td>
+                      <td className="px-5 py-4">
+                        <p className="line-clamp-2">{entry.description}</p>
+                      </td>
+                      <td className="px-5 py-4 text-[#82797b]">
+                        {resource === "projects"
+                          ? [
+                              entry.category,
+                              entry.location,
+                              entry.area,
+                              entry.year,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ") || "—"
+                          : entry.iconAlt || (entry.iconUrl ? "Icon set" : "—")}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 text-xs font-medium capitalize text-[#921f40]">
+                          {entry.status}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">{entry.displayOrder}</td>
+                      <td className="px-5 py-3">
+                        <div className="flex justify-end gap-1">
+                          {listMode === "trash" ? (
+                            <button
+                              aria-label={`Restore ${entry.title}`}
+                              className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                              disabled={restoringId === entry.id}
+                              onClick={() => void restoreEntry(entry)}
+                              type="button"
+                            >
+                              <RotateCcw className="size-4" />
+                              {restoringId === entry.id
+                                ? "Restoring..."
+                                : "Restore"}
+                            </button>
+                          ) : (
+                            <>
+                              <button
+                                aria-label={`Edit ${entry.title}`}
+                                className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                                onClick={() => openEditForm(entry)}
+                                type="button"
+                              >
+                                <Pencil className="size-4" />
+                              </button>
+                              <button
+                                aria-label={`Move ${entry.title} to Trash`}
+                                className="grid size-8 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                                onClick={() => void deleteEntry(entry)}
+                                type="button"
+                              >
+                                <Trash2 className="size-4" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </>

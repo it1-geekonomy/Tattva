@@ -1,4 +1,4 @@
-import { LegalDocumentsManager } from "../components/LegalDocumentsManager";
+import { LegalDocumentsManager } from "../features/legal-documents/LegalDocumentsManager";
 
 export default function TermsAndConditionsPage() {
   return (
