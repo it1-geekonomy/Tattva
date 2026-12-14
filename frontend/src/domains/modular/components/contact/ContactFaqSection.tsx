@@ -3,11 +3,9 @@
 import Typography from "@/lib/Typography";
 import BorderedAccordion from "@/shared/components/BorderedAccordion/BorderedAccordion";
 import { CONTACT_FAQ } from "@/domains/modular/constants/contact";
-import { usePublicFaqs } from "@/domains/home/hooks/usePublicFaqs";
 
 export default function ContactFaqSection() {
-  const { eyebrow, heading, description } = CONTACT_FAQ;
-  const { faqs, isLoading, errorMessage } = usePublicFaqs("modular");
+  const { eyebrow, heading, description, defaultOpenId, items } = CONTACT_FAQ;
 
   return (
     <section className="w-full bg-[#FFFFFF] pt-16 lg:pt-24">
@@ -36,25 +34,10 @@ export default function ContactFaqSection() {
           </Typography>
         </div>
         <div className="lg:col-span-7">
-          {isLoading ? (
-            <p className="text-sm text-[#77776F]" role="status">
-              Loading FAQs...
-            </p>
-          ) : errorMessage ? (
-            <p className="text-sm text-[#77776F]" role="alert">
-              FAQs are temporarily unavailable.
-            </p>
-          ) : faqs.length ? (
-            <BorderedAccordion
-              defaultOpenId={faqs[0].id}
-              items={faqs}
-              key={faqs.map((faq) => faq.id).join(":")}
-            />
-          ) : (
-            <p className="text-sm text-[#77776F]">
-              No FAQs are available right now.
-            </p>
-          )}
+          <BorderedAccordion
+            defaultOpenId={defaultOpenId}
+            items={items}
+          />
         </div>
       </div>
     </section>
