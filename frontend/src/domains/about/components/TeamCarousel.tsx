@@ -82,11 +82,11 @@ export default function TeamCarousel({ title, members }: { title: string; member
 
   return (
     <div className="mt-[clamp(40px,7vw,134px)]">
-      <Typography variant="h1" as="h2" className="font-manrope font-medium text-[#000000]">
+      <Typography variant="title-28" as="h2" className="font-manrope font-medium text-[#000000] max-sm:text-center">
         {title}
       </Typography>
 
-      <div className="mx-auto mt-[clamp(20px,3vw,56px)] flex w-full max-w-[clamp(300px,90vw,384px)] items-center gap-[clamp(4px,1vw,16px)] sm:max-w-[clamp(560px,85vw,720px)] lg:max-w-none">
+      <div className="mx-auto mt-[clamp(20px,3vw,56px)] flex w-full max-w-[clamp(300px,90vw,384px)] items-center gap-[clamp(4px,1vw,16px)] max-sm:max-w-[280px] sm:max-w-[clamp(560px,85vw,720px)] lg:max-w-none">
         {overflow && (
           <button
             type="button"
