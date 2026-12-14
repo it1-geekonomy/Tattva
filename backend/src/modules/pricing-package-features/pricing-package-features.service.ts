@@ -8,6 +8,7 @@ export class PricingPackageFeaturesService {
 
   createComparison(dto: CreatePricingComparisonDto) {
     return this.prisma.$transaction(async (tx) => {
+      let displayOrder = 1;
       const packageIds = [
         ...new Set(
           dto.categories.flatMap((category) =>
@@ -76,11 +77,11 @@ export class PricingPackageFeaturesService {
             create: {
               categoryName,
               featureName,
-              displayOrder: featureIndex + 1,
+              displayOrder,
               status: true,
             },
             update: {
-              displayOrder: featureIndex + 1,
+              displayOrder,
               status: true,
             },
           });
@@ -107,12 +108,13 @@ export class PricingPackageFeaturesService {
           featureResults.push({
             id: feature.id,
             featureName,
-            displayOrder: featureIndex + 1,
+            displayOrder,
             packageValues: featureDto.packageValues.map((value) => ({
               packageId: value.packageId,
               featureValue: value.featureValue.trim(),
             })),
           });
+          displayOrder += 1;
         }
 
         categoryResults.push({
@@ -122,6 +124,58 @@ export class PricingPackageFeaturesService {
       }
 
       return { categories: categoryResults };
+    });
+  }
+
+  findAllComparison() {
+    return this.prisma.$transaction(async (tx) => {
+      const features = await tx.pricingFeature.findMany({
+        where: { status: true },
+        include: {
+          packageFeatures: {
+            include: {
+              package: true,
+            },
+          },
+        },
+        orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
+      });
+
+      const categories = new Map<
+        string,
+        Array<{
+          id: string;
+          featureName: string;
+          displayOrder: number;
+          packageValues: Array<{
+            packageId: string;
+            featureValue: string;
+          }>;
+        }>
+      >();
+
+      for (const feature of features) {
+        const categoryFeatures = categories.get(feature.categoryName) ?? [];
+        categoryFeatures.push({
+          id: feature.id,
+          featureName: feature.featureName,
+          displayOrder: feature.displayOrder,
+          packageValues: feature.packageFeatures.map((mapping) => ({
+            packageId: mapping.packageId,
+            featureValue: mapping.featureValue,
+          })),
+        });
+        categories.set(feature.categoryName, categoryFeatures);
+      }
+
+      return {
+        categories: [...categories.entries()].map(
+          ([categoryName, categoryFeatures]) => ({
+            categoryName,
+            features: categoryFeatures,
+          }),
+        ),
+      };
     });
   }
 }

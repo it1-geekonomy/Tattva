@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreatePricingPackagesDto } from './dto/create-pricing-package.dto';
+import { UpdatePricingPackageDto } from './dto/update-pricing-package.dto';
 
 @Injectable()
 export class PricingPackagesService {
@@ -24,5 +25,37 @@ export class PricingPackagesService {
       ),
     ),
   );
+}
+
+findAll() {
+  return this.prisma.pricingPackage.findMany({
+    where: { status: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  });
+}
+
+async update(id: string, dto: UpdatePricingPackageDto) {
+  return this.prisma.pricingPackage.update({
+    where: { id },
+    data: {
+      ...(dto.name !== undefined && { name: dto.name.trim() }),
+      ...(dto.bhkType !== undefined && { bhkType: dto.bhkType.trim() }),
+      ...(dto.description !== undefined && {
+        description: dto.description?.trim() || null,
+      }),
+      ...(dto.startingPrice !== undefined && {
+        startingPrice: dto.startingPrice,
+      }),
+      ...(dto.isPopular !== undefined && { isPopular: dto.isPopular }),
+      ...(dto.packageHighlights !== undefined && {
+        packageHighlights: dto.packageHighlights,
+      }),
+      ...(dto.status !== undefined && { status: dto.status }),
+    },
+  });
+}
+
+async remove(id: string) {
+  await this.prisma.pricingPackage.delete({ where: { id } });
 }
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -12,6 +12,16 @@ export class PricingComparisonController {
   constructor(
     private readonly pricingPackageFeaturesService: PricingPackageFeaturesService,
   ) {}
+
+  @Get()
+  @ApiBearerAuth()
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'List pricing comparison (admin)' })
+  async findAll() {
+    const data =
+      await this.pricingPackageFeaturesService.findAllComparison();
+    return { statusCode: HttpStatus.OK, data };
+  }
 
   @Post()
   @ApiBearerAuth()
