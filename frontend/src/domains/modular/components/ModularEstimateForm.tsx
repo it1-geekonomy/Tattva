@@ -108,15 +108,15 @@ export default function ModularEstimateForm() {
               className="object-cover"
             />
           </div>
-          <ul>
+          <ul className="mx-auto w-fit max-w-md text-left md:mx-0">
             {ESTIMATE_HIGHLIGHTS.map((item) => (
               <li
                 key={item}
-                className="mt-[1em] flex items-center justify-center gap-[1em] text-[#dfc6ce] md:justify-start"
+                className="mt-[1em] flex items-start gap-3 text-[#dfc6ce]"
               >
                 <CircleCheck
                   aria-hidden="true"
-                  className="size-[1.2em] flex-none text-[#B5A99A]"
+                  className="mt-[0.15em] size-[1.2em] flex-none text-[#B5A99A]"
                 />
                 <Typography as="span" variant="body-15" className="text-inherit">
                   {item}
