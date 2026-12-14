@@ -14,7 +14,7 @@ export default function ModularShowroom() {
   const [isPlaying, setIsPlaying] = useState(false);
 
   return (
-    <section className="bg-[#292a27] py-14 text-white md:py-[6.65vw]">
+    <section className="bg-[#292a27] py-9 text-white md:py-[5vw]">
       <div
         className={cn(
           MODULAR_WRAP,
@@ -59,7 +59,7 @@ export default function ModularShowroom() {
           )}
         </div>
 
-        <div>
+        <div className="text-center md:text-left">
           <Typography
             as="span"
             variant="eyebrow-12"
@@ -73,7 +73,7 @@ export default function ModularShowroom() {
           <Typography
             as="p"
             variant="body-16"
-            className="my-[1.5em] max-w-md text-[#d1cbc2]"
+            className="mx-auto my-[1.5em] max-w-md text-[#d1cbc2] md:mx-0"
           >
             Explore materials, finishes and modular setups in person. Discover
             the details, compare options and get guidance for your space.
@@ -81,7 +81,7 @@ export default function ModularShowroom() {
           <Typography
             as="p"
             variant="body-15"
-            className="my-[1.5em] max-w-md text-[#d1cbc2]"
+            className="mx-auto my-[1.5em] max-w-md text-[#d1cbc2] md:mx-0"
           >
             <MapPin
               aria-hidden="true"

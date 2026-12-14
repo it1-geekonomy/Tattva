@@ -15,9 +15,10 @@ const ESTIMATE_HIGHLIGHTS = [
 ] as const;
 
 const INPUT_CLASS =
-  "mt-[0.6em] block w-full border border-[#d8d1c6] bg-transparent px-[1em] py-[0.9em] font-normal";
+  "mt-[0.6em] block w-full border border-[#d8d1c6] bg-transparent px-3 py-2.5 text-[clamp(0.75rem,0.2vw+0.7rem,0.9375rem)] font-normal placeholder:text-[clamp(0.7rem,0.2vw+0.65rem,0.875rem)] lg:px-[1em] lg:py-[0.9em]";
 
-const LABEL_CLASS = "mb-[1.4em] block min-w-0 flex-1 text-[0.85em] font-semibold";
+const LABEL_CLASS =
+  "mb-[1.4em] block min-w-0 flex-1 text-[clamp(0.75rem,0.15vw+0.7rem,0.875rem)] font-semibold";
 
 type FieldName = "name" | "phone" | "email" | "projectType" | "message";
 type FormErrors = Partial<Record<FieldName, string>>;
@@ -70,7 +71,7 @@ export default function ModularEstimateForm() {
 
   return (
     <section
-      className="bg-[#67182e] py-14 text-white md:pt-[4vw] md:pb-[5vw]"
+      className="bg-[#67182e] py-9 text-white md:py-[4.5vw]"
       id="estimate"
     >
       <div
@@ -79,7 +80,7 @@ export default function ModularEstimateForm() {
           "grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_1.12fr] md:gap-[8vw]"
         )}
       >
-        <div>
+        <div className="text-center md:text-left">
           <Typography
             as="span"
             variant="label-12"
@@ -93,12 +94,12 @@ export default function ModularEstimateForm() {
           <Typography
             as="p"
             variant="body-16"
-            className="my-[2em] w-full max-w-md text-[#dfc6ce]"
+            className="mx-auto my-[2em] w-full max-w-md text-[#dfc6ce] md:mx-0"
           >
             Tell us about your space and requirements. Our team will help you
             explore the right modular solution.
           </Typography>
-          <div className="relative my-[2em] aspect-[456/322] w-full max-w-md overflow-hidden">
+          <div className="relative mx-auto my-[2em] aspect-[456/322] w-full max-w-md overflow-hidden md:mx-0">
             <Image
               src="/images/modular/estimate.webp"
               fill
@@ -111,7 +112,7 @@ export default function ModularEstimateForm() {
             {ESTIMATE_HIGHLIGHTS.map((item) => (
               <li
                 key={item}
-                className="mt-[1em] flex items-center gap-[1em] text-[#dfc6ce]"
+                className="mt-[1em] flex items-center justify-center gap-[1em] text-[#dfc6ce] md:justify-start"
               >
                 <CircleCheck
                   aria-hidden="true"
