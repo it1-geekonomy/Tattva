@@ -24,26 +24,30 @@ export default function EstimateInfo() {
 
   return (
     <div className="flex flex-col gap-[clamp(24px,2.6vw,48px)]">
-      <div className="flex flex-col gap-[clamp(12px,1.2vw,20px)]">
-        <Typography variant="body-sm" as="p" className="font-manrope font-semibold uppercase text-[#AC2A4E]">
-          {label}
-        </Typography>
+     <div className="flex flex-col gap-[clamp(12px,1.2vw,20px)] max-sm:text-center">
+  <Typography variant="body-sm" as="p" className="font-manrope font-semibold uppercase text-[#AC2A4E]">
+    {label}
+  </Typography>
 
-        <Typography
-          variant="display-mobile"
-          as="h2"
-          id="estimate-form-heading"
-          className="font-manrope font-medium text-[#111111]"
-        >
-          {heading[0]}
-          <br />
-          {heading[1]}
-        </Typography>
+  <Typography
+    variant="display-mobile"
+    as="h2"
+    id="estimate-form-heading"
+    className="font-manrope font-medium text-[#111111]"
+  >
+    {heading[0]}
+    <br />
+    {heading[1]}
+  </Typography>
 
-        <Typography variant="body-lg" as="p" className="max-w-[34em] font-manrope font-normal text-[#706C6B]">
-          {description}
-        </Typography>
-      </div>
+  <Typography
+    variant="body-lg"
+    as="p"
+    className="max-w-[34em] font-manrope font-normal text-[#706C6B] max-sm:mx-auto"
+  >
+    {description}
+  </Typography>
+</div>
 
       <ul>
         {points.map(({ title, description: pointDescription }) => (

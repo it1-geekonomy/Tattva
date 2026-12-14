@@ -67,7 +67,7 @@ export default function AboutIntro() {
   return (
     <section
       aria-labelledby="about-intro-heading"
-      className="w-full px-[clamp(20px,6.04vw,116px)] pt-[clamp(48px,5vw,96px)]"
+      className="w-full px-[clamp(20px,6.04vw,116px)] pt-[clamp(48px,5vw,96px)] max-sm:pt-5"
     >
       {/* Full width below 1280px, clamped max-width from xl up */}
       <header className="mx-auto flex w-full flex-col items-center gap-[clamp(12px,3vw,56px)] text-center xl:max-w-[clamp(320px,75vw,960px)]">
@@ -108,11 +108,11 @@ export default function AboutIntro() {
           sizes="(min-width: 768px) 30vw, 50vw"
           className="col-start-1 row-start-1 aspect-[163/119] self-start md:row-start-2 md:aspect-[15/11] md:self-end"
         />
-        <Frame
-          {...images.right}
-          sizes="(min-width: 768px) 30vw, 50vw"
-          className="col-start-1 row-start-4 mt-[clamp(24px,6vw,40px)] aspect-[163/119] md:col-start-3 md:row-start-1 md:mt-0 md:aspect-[15/11] md:self-start"
-        />
+      <Frame
+  {...images.right}
+  sizes="(min-width: 768px) 30vw, 50vw"
+  className="col-start-1 row-start-4 mt-[clamp(24px,6vw,40px)] aspect-[163/119] max-sm:col-span-2 max-sm:w-[calc((100%-clamp(12px,4vw,40px))*163/305)] max-sm:justify-self-center md:col-start-3 md:row-start-1 md:mt-0 md:aspect-[15/11] md:self-start"
+/>
       </div>
     </section>
   );

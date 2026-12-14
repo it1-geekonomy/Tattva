@@ -9,9 +9,9 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { ControlWorkspace } from "./ControlWorkspace";
-import { adminApi, isRecord } from "../lib/admin-api";
-import type { SiteType } from "../lib/collections";
+import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { adminApi, isRecord } from "../../lib/admin-api";
+import type { SiteType } from "../../lib/collections";
 
 type ContentStatus = "draft" | "published" | "archived";
 type ListMode = "active" | "trash";
@@ -202,7 +202,9 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
       await refreshBanners();
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "Could not delete this banner.",
+        error instanceof Error
+          ? error.message
+          : "Could not delete this banner.",
       );
     }
   }
@@ -243,7 +245,7 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
             Manage banners displayed on the {siteType} homepage.
           </p>
         </div>
-        {listMode === "active" ? (
+        {listMode === "active" && !isFormOpen ? (
           <button
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] sm:w-auto"
             onClick={openCreateForm}
@@ -257,7 +259,11 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
 
       <div
         aria-label="Banner list view"
-        className="mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+        className={
+          isFormOpen
+            ? "hidden"
+            : "mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+        }
         role="group"
       >
         <button
@@ -407,7 +413,10 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
         </section>
       ) : null}
 
-      <section className="mt-6 overflow-hidden rounded-lg border border-[#ece6e6] bg-white">
+      <section
+        className="mt-6 overflow-hidden rounded-lg border border-[#ece6e6] bg-white"
+        hidden={isFormOpen}
+      >
         <div className="flex items-center justify-between border-b border-[#f0ebeb] px-5 py-4">
           <div>
             <h2 className="font-semibold text-[#332e30]">
@@ -421,7 +430,10 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
           <ImageIcon aria-hidden="true" className="size-5 text-[#8b8285]" />
         </div>
         {isLoading ? (
-          <p className="px-5 py-10 text-center text-sm text-[#777173]" role="status">
+          <p
+            className="px-5 py-10 text-center text-sm text-[#777173]"
+            role="status"
+          >
             Loading banners...
           </p>
         ) : banners.length === 0 ? (
@@ -435,59 +447,130 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#f0ebeb]">
-            {banners.map((banner) => (
-              <article
-                className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center"
-                key={banner.id}
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="break-all text-sm font-medium text-[#332e30]">
-                    {banner.bannerImageUrl}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#82797b]">
-                    <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 font-medium capitalize text-[#921f40]">
-                      {banner.status}
-                    </span>
-                    <span>Order {banner.displayOrder}</span>
+          <>
+            <div className="divide-y divide-[#f0ebeb] xl:hidden">
+              {banners.map((banner) => (
+                <article
+                  className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center"
+                  key={banner.id}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="break-all text-sm font-medium text-[#332e30]">
+                      {banner.bannerImageUrl}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#82797b]">
+                      <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 font-medium capitalize text-[#921f40]">
+                        {banner.status}
+                      </span>
+                      <span>Order {banner.displayOrder}</span>
+                    </div>
                   </div>
-                </div>
-                <div className="flex justify-end gap-2 border-t border-[#f5f1f1] pt-2 sm:border-0 sm:pt-0">
-                  {listMode === "trash" ? (
-                    <button
-                      aria-label="Restore banner"
-                      className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
-                      disabled={restoringId === banner.id}
-                      onClick={() => void restoreBanner(banner)}
-                      type="button"
-                    >
-                      <RotateCcw className="size-4" />
-                      {restoringId === banner.id ? "Restoring..." : "Restore"}
-                    </button>
-                  ) : (
-                    <>
+                  <div className="flex justify-end gap-2 border-t border-[#f5f1f1] pt-2 sm:border-0 sm:pt-0">
+                    {listMode === "trash" ? (
                       <button
-                        aria-label="Edit banner"
-                        className="grid size-10 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                        onClick={() => openEditForm(banner)}
+                        aria-label="Restore banner"
+                        className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                        disabled={restoringId === banner.id}
+                        onClick={() => void restoreBanner(banner)}
                         type="button"
                       >
-                        <Pencil className="size-4" />
+                        <RotateCcw className="size-4" />
+                        {restoringId === banner.id ? "Restoring..." : "Restore"}
                       </button>
-                      <button
-                        aria-label="Move banner to Trash"
-                        className="grid size-10 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
-                        onClick={() => void deleteBanner(banner)}
-                        type="button"
+                    ) : (
+                      <>
+                        <button
+                          aria-label="Edit banner"
+                          className="grid size-10 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                          onClick={() => openEditForm(banner)}
+                          type="button"
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                        <button
+                          aria-label="Move banner to Trash"
+                          className="grid size-10 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                          onClick={() => void deleteBanner(banner)}
+                          type="button"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto xl:block">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead className="bg-[#f8eef1] text-xs uppercase tracking-wide text-[#921f40]">
+                  <tr>
+                    <th className="px-5 py-3 font-semibold">Banner image</th>
+                    <th className="px-5 py-3 font-semibold">Status</th>
+                    <th className="px-5 py-3 font-semibold">Order</th>
+                    <th className="px-5 py-3 text-right font-semibold">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#f0ebeb]">
+                  {banners.map((banner) => (
+                    <tr className="text-[#554d4f]" key={banner.id}>
+                      <td
+                        className="max-w-0 truncate px-5 py-4 font-medium text-[#332e30]"
+                        title={banner.bannerImageUrl}
                       >
-                        <Trash2 className="size-4" />
-                      </button>
-                    </>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
+                        {banner.bannerImageUrl}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 text-xs font-medium capitalize text-[#921f40]">
+                          {banner.status}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">{banner.displayOrder}</td>
+                      <td className="px-5 py-3">
+                        <div className="flex justify-end gap-2">
+                          {listMode === "trash" ? (
+                            <button
+                              aria-label="Restore banner"
+                              className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                              disabled={restoringId === banner.id}
+                              onClick={() => void restoreBanner(banner)}
+                              type="button"
+                            >
+                              <RotateCcw className="size-4" />
+                              {restoringId === banner.id
+                                ? "Restoring..."
+                                : "Restore"}
+                            </button>
+                          ) : (
+                            <>
+                              <button
+                                aria-label="Edit banner"
+                                className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                                onClick={() => openEditForm(banner)}
+                                type="button"
+                              >
+                                <Pencil className="size-4" />
+                              </button>
+                              <button
+                                aria-label="Move banner to Trash"
+                                className="grid size-8 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                                onClick={() => void deleteBanner(banner)}
+                                type="button"
+                              >
+                                <Trash2 className="size-4" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </>

@@ -1,9 +1,9 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { FaqsManager } from "./FaqsManager";
-import { HomeBannersManager } from "./HomeBannersManager";
-import { SiteContentManager } from "./SiteContentManager";
+import { FaqsManager } from "../features/faqs/FaqsManager";
+import { HomeBannersManager } from "../features/home-banners/HomeBannersManager";
+import { SiteContentManager } from "../features/site-content/SiteContentManager";
 import type { SiteType } from "../lib/collections";
 
 type Resource = "home-banners" | "services" | "projects" | "faqs";

@@ -6,7 +6,9 @@ import Typography from "@/lib/Typography";
 import { HOW_IT_WORKS } from "@/domains/getFreeEstimate/constants/howitwork";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-function StepArrow() {
+
+// Right arrow, from 640px
+function StepArrow({ className = "" }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
@@ -16,9 +18,27 @@ function StepArrow() {
       strokeWidth="1.2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="absolute left-[calc(100%+var(--step-gap)/2)] top-1/2 hidden h-[clamp(8px,0.7vw,12px)] w-[clamp(16px,1.8vw,36px)] -translate-x-1/2 -translate-y-1/2 md:block"
+      className={`absolute left-[calc(100%+var(--step-gap)/2)] top-1/2 hidden h-[clamp(8px,0.7vw,12px)] w-[clamp(16px,1.8vw,36px)] -translate-x-1/2 -translate-y-1/2 sm:block ${className}`}
     >
       <path d="M1 6h37M33 1l5 5-5 5" />
+    </svg>
+  );
+}
+
+// Down arrow, below 640px (centered under the 40px icon)
+function DownArrow() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 12 20"
+      fill="none"
+      stroke="#67182E"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="absolute left-5 top-full mt-1 h-5 w-3 -translate-x-1/2 sm:hidden"
+    >
+      <path d="M6 1v17M1 13l5 5 5-5" />
     </svg>
   );
 }
@@ -103,18 +123,19 @@ export default function HowItWorks() {
 
         <ol
           ref={listRef}
-          className="grid grid-cols-1 gap-x-[var(--step-gap)] gap-y-[clamp(28px,4vw,48px)] [--step-gap:clamp(16px,2vw,32px)] [--step-row-gap:clamp(10px,1vw,16px)] sm:grid-cols-2 md:grid-cols-4 md:[--step-gap:clamp(24px,3vw,40px)] lg:min-w-0 lg:flex-1 lg:[--step-gap:clamp(32px,3.2vw,64px)]"
+          className="grid grid-cols-1 gap-x-[var(--step-gap)] gap-y-[clamp(28px,4vw,48px)] [--step-gap:clamp(16px,2vw,32px)] [--step-row-gap:clamp(10px,1vw,16px)] max-sm:mx-auto max-sm:w-fit sm:grid-cols-2 md:grid-cols-4 md:[--step-gap:clamp(24px,3vw,40px)] lg:min-w-0 lg:flex-1 lg:[--step-gap:clamp(32px,3.2vw,64px)]"
         >
           {steps.map(({ title, description: stepDescription, icon }, index) => {
             const [first, second] = splitTitle(title);
             const split = anyWrapped && Boolean(second);
+            const isLast = index === steps.length - 1;
 
             return (
               <li
                 key={title}
-                className="row-span-3 grid grid-rows-subgrid justify-items-center gap-y-[var(--step-row-gap)] text-center"
+                className="row-span-3 grid grid-rows-subgrid justify-items-center gap-y-[var(--step-row-gap)] text-center max-sm:relative max-sm:row-span-1 max-sm:grid-cols-[auto_1fr] max-sm:grid-rows-none max-sm:content-start max-sm:justify-items-start max-sm:gap-x-4 max-sm:gap-y-1 max-sm:text-left"
               >
-                <div className="flex size-[clamp(40px,3.4vw,56px)] items-center justify-center rounded-[clamp(6px,0.5vw,8px)] bg-[#EAE2D3]">
+                <div className="flex size-[clamp(40px,3.4vw,56px)] items-center justify-center rounded-[clamp(6px,0.5vw,8px)] bg-[#EAE2D3] max-sm:row-span-2">
                   <Image
                     src={icon.src}
                     alt={icon.alt}
@@ -128,7 +149,7 @@ export default function HowItWorks() {
                 <div
                   data-title-cell
                   data-title={title}
-                  className="relative flex w-full items-start justify-center"
+                  className="relative flex w-full items-start justify-center max-sm:justify-start"
                 >
                   <Typography
                     variant="h3"
@@ -140,16 +161,19 @@ export default function HowItWorks() {
                     </span>
                     {second && <span className={split ? "md:block" : undefined}>{second}</span>}
                   </Typography>
-                  {index < steps.length - 1 && <StepArrow />}
+                  {/* In the 2-column layout, no arrow after the 2nd step in a row */}
+                  {!isLast && <StepArrow className={index % 2 === 1 ? "sm:max-md:hidden" : ""} />}
                 </div>
 
                 <Typography
                   variant="body-lg"
                   as="p"
-                  className="max-w-[16em] font-manrope font-normal text-[#706C6B]"
+                  className="max-w-[16em] font-manrope font-normal text-[#706C6B] max-sm:col-start-2 max-sm:max-w-none"
                 >
                   {stepDescription}
                 </Typography>
+
+                {!isLast && <DownArrow />}
               </li>
             );
           })}

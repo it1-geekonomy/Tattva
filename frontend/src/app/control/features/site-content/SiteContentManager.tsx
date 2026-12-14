@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { FolderKanban, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
-import { ControlWorkspace } from "./ControlWorkspace";
-import { adminApi, isRecord } from "../lib/admin-api";
-import type { SiteType } from "../lib/collections";
+import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { adminApi, isRecord } from "../../lib/admin-api";
+import type { SiteType } from "../../lib/collections";
 
 type Resource = "services" | "projects";
 type ContentStatus = "draft" | "published" | "archived";
@@ -60,10 +60,7 @@ const emptyForm: ContentForm = {
   iconAlt: "",
 };
 
-function parseContent(
-  payload: unknown,
-  resource: Resource,
-): SiteContent[] {
+function parseContent(payload: unknown, resource: Resource): SiteContent[] {
   const entries = isRecord(payload) ? payload.data : undefined;
   if (!Array.isArray(entries)) {
     throw new Error(`The ${resource} API returned an unexpected response.`);
@@ -368,7 +365,7 @@ function SiteContentManagerContent({
             Manage {pageTitle.toLowerCase()} shown on the {siteType} website.
           </p>
         </div>
-        {listMode === "active" ? (
+        {listMode === "active" && !isFormOpen ? (
           <button
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] sm:w-auto"
             onClick={openCreateForm}
@@ -382,7 +379,11 @@ function SiteContentManagerContent({
 
       <div
         aria-label={`${pageTitle} list view`}
-        className="mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+        className={
+          isFormOpen
+            ? "hidden"
+            : "mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+        }
         role="group"
       >
         {(["active", "trash"] as const).map((mode) => (
@@ -431,7 +432,9 @@ function SiteContentManagerContent({
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-lg font-semibold text-[#292526]">
-                {editingEntry ? `Edit ${pageTitle.slice(0, -1).toLowerCase()}` : `Create ${pageTitle.slice(0, -1).toLowerCase()}`}
+                {editingEntry
+                  ? `Edit ${pageTitle.slice(0, -1).toLowerCase()}`
+                  : `Create ${pageTitle.slice(0, -1).toLowerCase()}`}
               </h2>
               <p className="mt-1 text-sm text-[#777173]">
                 Website scope is set automatically from this page.
@@ -447,7 +450,10 @@ function SiteContentManagerContent({
             </button>
           </div>
 
-          <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
+          <form
+            className="mt-5 grid gap-4 sm:grid-cols-2"
+            onSubmit={handleSubmit}
+          >
             <label className="text-sm font-medium text-[#383234]">
               Title
               <input
@@ -509,7 +515,9 @@ function SiteContentManagerContent({
                   <input
                     className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
                     maxLength={100}
-                    onChange={(event) => updateField("area", event.target.value)}
+                    onChange={(event) =>
+                      updateField("area", event.target.value)
+                    }
                     value={form.area}
                   />
                 </label>
@@ -518,7 +526,9 @@ function SiteContentManagerContent({
                   <input
                     className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
                     maxLength={10}
-                    onChange={(event) => updateField("year", event.target.value)}
+                    onChange={(event) =>
+                      updateField("year", event.target.value)
+                    }
                     value={form.year}
                   />
                 </label>
@@ -554,7 +564,9 @@ function SiteContentManagerContent({
               <input
                 className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
                 maxLength={2048}
-                onChange={(event) => updateField("imageUrl", event.target.value)}
+                onChange={(event) =>
+                  updateField("imageUrl", event.target.value)
+                }
                 required
                 value={form.imageUrl}
               />
@@ -564,7 +576,9 @@ function SiteContentManagerContent({
               <input
                 className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
                 maxLength={255}
-                onChange={(event) => updateField("imageAlt", event.target.value)}
+                onChange={(event) =>
+                  updateField("imageAlt", event.target.value)
+                }
                 required
                 value={form.imageAlt}
               />
@@ -609,14 +623,21 @@ function SiteContentManagerContent({
                 disabled={isSaving}
                 type="submit"
               >
-                {isSaving ? "Saving..." : editingEntry ? "Save changes" : "Create"}
+                {isSaving
+                  ? "Saving..."
+                  : editingEntry
+                    ? "Save changes"
+                    : "Create"}
               </button>
             </div>
           </form>
         </section>
       ) : null}
 
-      <section className="mt-6 overflow-hidden rounded-lg border border-[#ece6e6] bg-white">
+      <section
+        className="mt-6 overflow-hidden rounded-lg border border-[#ece6e6] bg-white"
+        hidden={isFormOpen}
+      >
         <div className="flex items-center justify-between border-b border-[#f0ebeb] px-5 py-4">
           <div>
             <h2 className="font-semibold text-[#332e30]">
@@ -630,7 +651,10 @@ function SiteContentManagerContent({
           <FolderKanban className="size-5 text-[#8b8285]" />
         </div>
         {isLoading ? (
-          <p className="px-5 py-10 text-center text-sm text-[#777173]" role="status">
+          <p
+            className="px-5 py-10 text-center text-sm text-[#777173]"
+            role="status"
+          >
             Loading {pageTitle.toLowerCase()}...
           </p>
         ) : entries.length === 0 ? (
@@ -643,66 +667,160 @@ function SiteContentManagerContent({
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#f0ebeb]">
-            {entries.map((entry) => (
-              <article
-                className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center"
-                key={entry.id}
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="break-words font-semibold text-[#332e30]">
-                    {entry.title}
-                  </p>
-                  <p className="mt-1 break-all text-xs text-[#82797b]">
-                    /{entry.slug}
-                  </p>
-                  <p className="mt-2 line-clamp-2 text-sm text-[#716a6c]">
-                    {entry.description}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#82797b]">
-                    <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 font-medium capitalize text-[#921f40]">
-                      {entry.status}
-                    </span>
-                    <span>Order {entry.displayOrder}</span>
-                    {entry.category ? <span>{entry.category}</span> : null}
+          <>
+            <div className="divide-y divide-[#f0ebeb] xl:hidden">
+              {entries.map((entry) => (
+                <article
+                  className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center"
+                  key={entry.id}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-semibold text-[#332e30]">
+                      {entry.title}
+                    </p>
+                    <p className="mt-1 break-all text-xs text-[#82797b]">
+                      /{entry.slug}
+                    </p>
+                    <p className="mt-2 line-clamp-2 text-sm text-[#716a6c]">
+                      {entry.description}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#82797b]">
+                      <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 font-medium capitalize text-[#921f40]">
+                        {entry.status}
+                      </span>
+                      <span>Order {entry.displayOrder}</span>
+                      {entry.category ? <span>{entry.category}</span> : null}
+                    </div>
                   </div>
-                </div>
-                <div className="flex justify-end gap-2 border-t border-[#f5f1f1] pt-2 sm:border-0 sm:pt-0">
-                  {listMode === "trash" ? (
-                    <button
-                      aria-label={`Restore ${entry.title}`}
-                      className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
-                      disabled={restoringId === entry.id}
-                      onClick={() => void restoreEntry(entry)}
-                      type="button"
-                    >
-                      <RotateCcw className="size-4" />
-                      {restoringId === entry.id ? "Restoring..." : "Restore"}
-                    </button>
-                  ) : (
-                    <>
+                  <div className="flex justify-end gap-2 border-t border-[#f5f1f1] pt-2 sm:border-0 sm:pt-0">
+                    {listMode === "trash" ? (
                       <button
-                        aria-label={`Edit ${entry.title}`}
-                        className="grid size-10 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                        onClick={() => openEditForm(entry)}
+                        aria-label={`Restore ${entry.title}`}
+                        className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                        disabled={restoringId === entry.id}
+                        onClick={() => void restoreEntry(entry)}
                         type="button"
                       >
-                        <Pencil className="size-4" />
+                        <RotateCcw className="size-4" />
+                        {restoringId === entry.id ? "Restoring..." : "Restore"}
                       </button>
-                      <button
-                        aria-label={`Move ${entry.title} to Trash`}
-                        className="grid size-10 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
-                        onClick={() => void deleteEntry(entry)}
-                        type="button"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    </>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
+                    ) : (
+                      <>
+                        <button
+                          aria-label={`Edit ${entry.title}`}
+                          className="grid size-10 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                          onClick={() => openEditForm(entry)}
+                          type="button"
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                        <button
+                          aria-label={`Move ${entry.title} to Trash`}
+                          className="grid size-10 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                          onClick={() => void deleteEntry(entry)}
+                          type="button"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto xl:block">
+              <table className="w-full min-w-[900px] text-left text-sm">
+                <thead className="bg-[#f8eef1] text-xs uppercase tracking-wide text-[#921f40]">
+                  <tr>
+                    <th className="w-[22%] px-5 py-3 font-semibold">Title</th>
+                    <th className="w-[32%] px-5 py-3 font-semibold">
+                      Description
+                    </th>
+                    <th className="w-[18%] px-5 py-3 font-semibold">
+                      {resource === "projects" ? "Category" : "Icon"}
+                    </th>
+                    <th className="w-[10%] px-5 py-3 font-semibold">Status</th>
+                    <th className="w-[8%] px-5 py-3 font-semibold">Order</th>
+                    <th className="w-[10%] px-5 py-3 text-right font-semibold">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#f0ebeb]">
+                  {entries.map((entry) => (
+                    <tr className="text-[#554d4f]" key={entry.id}>
+                      <td className="px-5 py-4">
+                        <p className="font-medium text-[#332e30]">
+                          {entry.title}
+                        </p>
+                        <p className="mt-1 break-all text-xs text-[#82797b]">
+                          /{entry.slug}
+                        </p>
+                      </td>
+                      <td className="px-5 py-4">
+                        <p className="line-clamp-2">{entry.description}</p>
+                      </td>
+                      <td className="px-5 py-4 text-[#82797b]">
+                        {resource === "projects"
+                          ? [
+                              entry.category,
+                              entry.location,
+                              entry.area,
+                              entry.year,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ") || "—"
+                          : entry.iconAlt || (entry.iconUrl ? "Icon set" : "—")}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 text-xs font-medium capitalize text-[#921f40]">
+                          {entry.status}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">{entry.displayOrder}</td>
+                      <td className="px-5 py-3">
+                        <div className="flex justify-end gap-1">
+                          {listMode === "trash" ? (
+                            <button
+                              aria-label={`Restore ${entry.title}`}
+                              className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                              disabled={restoringId === entry.id}
+                              onClick={() => void restoreEntry(entry)}
+                              type="button"
+                            >
+                              <RotateCcw className="size-4" />
+                              {restoringId === entry.id
+                                ? "Restoring..."
+                                : "Restore"}
+                            </button>
+                          ) : (
+                            <>
+                              <button
+                                aria-label={`Edit ${entry.title}`}
+                                className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                                onClick={() => openEditForm(entry)}
+                                type="button"
+                              >
+                                <Pencil className="size-4" />
+                              </button>
+                              <button
+                                aria-label={`Move ${entry.title} to Trash`}
+                                className="grid size-8 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                                onClick={() => void deleteEntry(entry)}
+                                type="button"
+                              >
+                                <Trash2 className="size-4" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </>
