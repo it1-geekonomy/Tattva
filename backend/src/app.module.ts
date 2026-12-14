@@ -15,6 +15,9 @@ import { HomeStatsModule } from './modules/home-stats/home-stats.module';
 import { LeadsContactModule } from './modules/leads-contact/leads-contact.module';
 import { LeadsEstimateModule } from './modules/leads-estimate/leads-estimate.module';
 import { LegalDocumentsModule } from './modules/legal-documents/legal-documents.module';
+import { PricingFeaturesModule } from './modules/pricing-features/pricing-features.module';
+import { PricingPackageFeaturesModule } from './modules/pricing-package-features/pricing-package-features.module';
+import { PricingPackagesModule } from './modules/pricing-packages/pricing-packages.module';
 import { TeamOverviewModule } from './modules/team-overview/team-overview.module';
 import { TeamsModule } from './modules/teams/teams.module';
 import { TestimonialsModule } from './modules/testimonials/testimonials.module';
@@ -43,6 +46,9 @@ import { PrismaModule } from './prisma/prisma.module';
     TestimonialsModule,
     BlogCategoriesModule,
     BlogsModule,
+    PricingPackagesModule,
+    PricingFeaturesModule,
+    PricingPackageFeaturesModule,
   ],
   controllers: [AppController],
   providers: [

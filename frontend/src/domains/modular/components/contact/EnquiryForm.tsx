@@ -129,7 +129,7 @@ export default function EnquiryForm() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <button
           type="submit"
-          className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-8 bg-[#292B25] px-5 py-2.5 transition-opacity hover:opacity-90 sm:w-auto lg:h-12"
+          className="inline-flex h-10 w-full max-w-50 cursor-pointer items-center justify-center gap-8 self-center bg-[#292B25] px-5 py-2.5 transition-opacity hover:opacity-90 sm:w-auto sm:max-w-none sm:self-auto lg:h-12"
         >
           <Typography variant="body-sm" as="span" className="text-center font-semibold text-[#FFFFFF]">
             {submitLabel}

@@ -6,6 +6,8 @@ import { Minus, Plus } from "lucide-react";
 import Typography from "@/lib/Typography";
 import { servicesFaq } from "../const/servicesfaq";
 
+const FAQ_STATUS_CLASS = "text-center text-sm text-white/75 md:text-left";
+
 export default function ServicesFaq() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const id = useId();
@@ -15,19 +17,19 @@ export default function ServicesFaq() {
       aria-labelledby={`${id}-heading`}
       className="grid bg-[#292B25] lg:min-h-[50rem] lg:grid-cols-[1.055fr_0.945fr]"
     >
-      <div className="px-3 py-12 sm:px-6 lg:px-[6.25vw] lg:py-20">
+      <div className="px-3 py-8 md:px-6 lg:px-[6.25vw] lg:py-20">
         <Typography
           as="p"
           variant="overline"
-          className="pb-5 sm:pb-8 text-white"
+          className="pb-3 text-center text-white lg:pb-8 md:text-left"
         >
           {servicesFaq.eyebrow}
         </Typography>
         <Typography
           id={`${id}-heading`}
           as="h2"
-          variant="display-xl"
-          className="pb-5 sm:pb-10 font-normal text-white"
+          variant="heading-36"
+          className="pb-3 text-center text-white lg:pb-10 md:text-left"
         >
           {servicesFaq.heading.firstLine}
           <br />
@@ -35,13 +37,13 @@ export default function ServicesFaq() {
         </Typography>
         <Typography
           as="p"
-          variant="body-xl"
-          className="pb-8 sm:pb-16 text-white"
+          variant="body-18"
+          className="pb-4 text-center text-white lg:pb-16 md:text-left"
         >
           {servicesFaq.description}
         </Typography>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-3 lg:gap-5">
           {servicesFaq.questions.map(({ question, answer }, index) => {
             const isOpen = openIndex === index;
             const buttonId = `${id}-question-${index}`;
@@ -60,7 +62,7 @@ export default function ServicesFaq() {
                         current === index ? null : index,
                       )
                     }
-                    className="flex w-full cursor-pointer items-center justify-between gap-6 px-6 py-6 text-left text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                    className="flex w-full cursor-pointer items-center justify-between gap-6 px-4 py-3 text-left text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:px-6 lg:py-6"
                   >
                     <span>{question}</span>
                     {isOpen ? (
@@ -87,7 +89,7 @@ export default function ServicesFaq() {
                   <Typography
                     as="p"
                     variant="body-lg"
-                    className="px-6 pb-6 text-white"
+                    className="px-4 pb-3 text-white md:px-6 lg:pb-6"
                   >
                     {answer}
                   </Typography>

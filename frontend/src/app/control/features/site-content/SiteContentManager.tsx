@@ -178,7 +178,7 @@ function SiteContentManagerContent({
   const [successMessage, setSuccessMessage] = useState("");
 
   const fetchEntries = useCallback(async () => {
-    const path = `/cms/${siteType}/${resource}${listMode === "trash" ? "/deleted" : ""}?page=1&limit=100`;
+    const path = `/cms/${siteType}/${resource}${listMode === "trash" ? "/deleted" : ""}?page=1&limit=10`;
     return parseContent(await adminApi(path), resource);
   }, [listMode, resource, siteType]);
 

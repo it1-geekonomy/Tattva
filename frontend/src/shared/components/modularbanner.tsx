@@ -42,15 +42,15 @@ export default function Banner({
         {eyebrow && (
           <Typography
             as="p"
-            variant="body-xl"
-            className="pb-1 sm:pb-4 font-medium tracking-[0.06em] text-white uppercase"
+            variant="body-16"
+            className="pb-1 sm:pb-4 font-semibold leading-none tracking-[0.1rem] text-white uppercase"
           >
             {eyebrow}
           </Typography>
         )}
         <Typography
           as="h1"
-          variant="display-heading"
+          variant="display-56"
           className="pb-2 sm:pb-5 text-white"
         >
           {title}
@@ -59,7 +59,7 @@ export default function Banner({
           <Typography
             as="p"
             variant="h3"
-            className=" max-w-2xl leading-[1.6] text-white"
+            className="max-w-2xl font-normal leading-[1.6] text-white"
           >
             {description}
           </Typography>
