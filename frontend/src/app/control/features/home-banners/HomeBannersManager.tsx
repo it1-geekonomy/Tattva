@@ -77,7 +77,7 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
   const [successMessage, setSuccessMessage] = useState("");
 
   const fetchBanners = useCallback(async () => {
-    const path = `/cms/${siteType}/home-banners${listMode === "trash" ? "/deleted" : ""}?page=1&limit=100`;
+    const path = `/cms/${siteType}/home-banners${listMode === "trash" ? "/deleted" : ""}?page=1&limit=10`;
     return parseBanners(await adminApi(path));
   }, [listMode, siteType]);
 

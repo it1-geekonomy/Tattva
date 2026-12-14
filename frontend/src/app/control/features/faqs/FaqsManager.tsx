@@ -47,7 +47,7 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
     const query = new URLSearchParams({
       siteType,
       page: String(page),
-      limit: "20",
+      limit: "10",
       ...(listMode === "trash" ? { onlyDeleted: "true" } : {}),
     });
     return parseFaqPage(await adminApi(`/faqs?${query.toString()}`));
