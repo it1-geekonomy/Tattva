@@ -2,7 +2,6 @@ import { Fragment, type ReactNode } from "react";
 import Typography from "@/lib/Typography";
 import { cn } from "@/lib/utils";
 import { packages } from "../constants/home";
-import { MODULAR_WRAP } from "../constants/styles";
 import PricingCard from "./PricingCard";
 
 export type ModularPricingProps = {
@@ -25,9 +24,9 @@ export default function ModularPricing({
   return (
     <section
       id="pricing"
-      className="bg-[#f6f3ee] py-14 text-center md:py-[9.7vw]"
+      className="bg-[#f6f3ee] py-9 text-center md:py-[5.5vw]"
     >
-      <div className={MODULAR_WRAP}>
+      <div className="mx-auto w-[92%] md:w-[86%] xl:max-w-[88rem]">
         <Typography
           as="span"
           variant="label-12"

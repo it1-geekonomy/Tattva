@@ -6,7 +6,7 @@ import { MODULAR_BUTTON, MODULAR_WRAP } from "../constants/styles";
 
 export default function ModularVisitBanner() {
   return (
-    <section className="relative min-h-[28.6vw] overflow-hidden bg-[#37352e] py-14 text-white md:py-[5.1vw]">
+    <section className="relative min-h-[28.6vw] overflow-hidden bg-[#37352e] py-9 text-white md:py-[4.5vw]">
       <Image
         src="/images/modular/visit.webp"
         alt=""
@@ -18,11 +18,11 @@ export default function ModularVisitBanner() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.75)_0%,rgba(0,0,0,0.45)_55%,rgba(0,0,0,0.2)_100%)]"
       />
-      <div className={cn(MODULAR_WRAP, "relative z-10")}>
+      <div className={cn(MODULAR_WRAP, "relative z-10 text-center md:text-left")}>
         <Typography
           as="span"
           variant="label-12"
-          className="mb-[1.2em] inline-flex items-center gap-3 text-[#fcfbf8] uppercase"
+          className="mb-[1.2em] inline-flex items-center justify-center gap-3 text-[#fcfbf8] uppercase md:justify-start"
         >
           <span className="text-[#b9ad9f]">06</span>
           <span

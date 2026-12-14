@@ -14,10 +14,10 @@ export default function ModularFooter() {
   return (
     <footer
       id="contact"
-      className="bg-[#1e1f1c] py-14 text-[#ccc6bc] md:py-[3.6vw]"
+      className="bg-[#1e1f1c] py-8 text-[#ccc6bc] md:py-[3.6vw]"
     >
       <div className="mx-auto w-[90%] md:w-[84%] xl:max-w-7xl">
-        <div className="grid grid-cols-2 gap-x-5 gap-y-2 md:grid-cols-[1.5fr_0.65fr_1.05fr_1.12fr] md:gap-[3vw]">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-1.5 md:grid-cols-[1.5fr_0.65fr_1.05fr_1.12fr] md:gap-[3vw]">
           <div className="contents md:block">
             <div className="max-md:col-span-full max-md:mx-auto max-md:justify-self-center max-md:text-center">
               <BrandLogo dark />
@@ -32,12 +32,12 @@ export default function ModularFooter() {
             <Typography
               as="p"
               variant="body-lg"
-              className="mt-0 mb-4 block max-w-xs text-[0.83em] text-[#b3afa8] max-md:col-span-full max-md:mx-auto max-md:justify-self-center max-md:text-center md:my-[1.15em]"
+              className="mt-0 mb-2 block max-w-xs text-[0.83em] text-[#b3afa8] max-md:col-span-full max-md:mx-auto max-md:justify-self-center max-md:text-center md:my-[1.15em]"
             >
               Thoughtfully crafted modular interiors that bring together
               functionality, refined aesthetics and everyday comfort.
             </Typography>
-            <div className="col-start-2 row-start-9 mt-5 flex gap-[0.8em] self-center justify-self-end md:col-auto md:row-auto md:mt-0 md:self-auto md:justify-self-auto">
+            <div className="col-start-2 row-start-9 mt-3 flex gap-[0.8em] self-center justify-self-end md:col-auto md:row-auto md:mt-0 md:self-auto md:justify-self-auto">
               {SOCIAL_ICONS.map(({ label, href, src }) => (
                 <a
                   key={label}
@@ -66,7 +66,7 @@ export default function ModularFooter() {
             <Typography
               as="span"
               variant="overline"
-              className="mt-[0.9rem] mb-[1.7rem] block text-[#c4b6a6]"
+              className="mt-2 mb-2 block text-[#c4b6a6] md:mt-[0.9rem] md:mb-[1.7rem]"
             >
               Navigation
             </Typography>
@@ -74,7 +74,7 @@ export default function ModularFooter() {
               <Link
                 key={label}
                 href={href}
-                className="my-[1.15em] block text-[0.83em] text-[#b3afa8]"
+                className="my-1.5 block text-[0.83em] text-[#b3afa8] md:my-[1.15em]"
               >
                 {label}
               </Link>
@@ -88,7 +88,7 @@ export default function ModularFooter() {
             <Typography
               as="span"
               variant="overline"
-              className="mt-[0.9rem] mb-[1.7rem] block text-[#c4b6a6]"
+              className="mt-2 mb-2 block text-[#c4b6a6] md:mt-[0.9rem] md:mb-[1.7rem]"
             >
               Our Solutions
             </Typography>
@@ -96,7 +96,7 @@ export default function ModularFooter() {
               <a
                 key={href}
                 href={href}
-                className="my-[1.15em] block text-[0.83em] text-[#b3afa8]"
+                className="my-1.5 block text-[0.83em] text-[#b3afa8] md:my-[1.15em]"
               >
                 {label}
               </a>
@@ -107,14 +107,14 @@ export default function ModularFooter() {
             <Typography
               as="span"
               variant="overline"
-              className="mt-5 mb-2 block text-[#c4b6a6] max-md:col-span-full md:mt-[0.9rem] md:mb-[1.7rem]"
+              className="mt-3 mb-1.5 block text-[#c4b6a6] max-md:col-span-full md:mt-[0.9rem] md:mb-[1.7rem]"
             >
               Contact
             </Typography>
             <Typography
               as="p"
               variant="body-lg"
-              className="my-[0.35rem] block text-[0.83em] text-[#b3afa8] max-md:col-span-full md:my-[1.15em]"
+              className="my-1 block text-[0.83em] text-[#b3afa8] max-md:col-span-full md:my-[1.15em]"
             >
               <Phone
                 aria-hidden="true"
@@ -125,7 +125,7 @@ export default function ModularFooter() {
             <Typography
               as="p"
               variant="body-lg"
-              className="my-[0.35rem] block text-[0.83em] text-[#b3afa8] max-md:col-span-full md:my-[1.15em]"
+              className="my-1 block text-[0.83em] text-[#b3afa8] max-md:col-span-full md:my-[1.15em]"
             >
               <Mail
                 aria-hidden="true"
@@ -136,7 +136,7 @@ export default function ModularFooter() {
             <Typography
               as="p"
               variant="body-lg"
-              className="my-[0.35rem] block text-[0.83em] text-[#b3afa8] max-md:col-span-full md:my-[1.15em]"
+              className="my-1 block text-[0.83em] text-[#b3afa8] max-md:col-span-full md:my-[1.15em]"
             >
               <MapPin
                 aria-hidden="true"
@@ -146,14 +146,14 @@ export default function ModularFooter() {
             </Typography>
             <CategorySwitchButton
               category="Premium"
-              className="cursor-pointer whitespace-nowrap transition-opacity hover:opacity-80 disabled:opacity-60 max-md:col-start-1 max-md:row-start-9 max-md:mt-5 max-md:self-center max-md:justify-self-start"
+              className="cursor-pointer whitespace-nowrap transition-opacity hover:opacity-80 disabled:opacity-60 max-md:col-start-1 max-md:row-start-9 max-md:mt-3 max-md:self-center max-md:justify-self-start"
             >
               Tattva Premium →
             </CategorySwitchButton>
           </div>
         </div>
 
-        <div className="mt-[3vw] flex flex-wrap justify-center gap-x-5 gap-y-4 border-t border-[#393a36] pt-6 text-[0.75em] md:flex-nowrap md:justify-start md:gap-[0.8em]">
+        <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-[#393a36] pt-4 text-[0.75em] md:mt-[3vw] md:flex-nowrap md:justify-start md:gap-[0.8em] md:pt-6">
           <span className="w-full md:mr-auto md:w-auto">
             © 2026 Tattva Modular, a division of Tattva Lifespaces. All rights
             reserved.

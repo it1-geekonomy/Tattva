@@ -32,7 +32,7 @@ export default function ModularHero() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.75)_0%,rgba(0,0,0,0.45)_55%,rgba(0,0,0,0.2)_100%)]"
         />
-        <div className="relative z-10">
+        <div className="relative z-10 text-center md:text-left">
           <Typography
             as="span"
             variant="meta-12"
@@ -57,7 +57,7 @@ export default function ModularHero() {
             Thoughtfully crafted modular interiors that bring together
             functionality, refined aesthetics and everyday comfort.
           </Typography>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap justify-center gap-3 md:justify-start">
             <a
               className={cn(
                 MODULAR_BUTTON,
@@ -82,7 +82,7 @@ export default function ModularHero() {
             </a>
           </div>
         </div>
-        <aside className="relative z-10 w-full max-w-sm shrink-0 bg-[#faf9f7] px-6 py-6 text-[#292a27] md:w-[37%] md:max-w-md lg:w-[27%] xl:px-8 xl:py-8">
+        <aside className="relative z-10 mx-auto w-full max-w-sm shrink-0 bg-[#faf9f7] px-6 py-6 text-center text-[#292a27] md:mx-0 md:w-[37%] md:max-w-md md:text-left lg:w-[27%] xl:px-8 xl:py-8">
           <Typography
             as="span"
             variant="label-12"

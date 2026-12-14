@@ -11,11 +11,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fontVariables} h-full antialiased`}
+      className={`${fontVariables} antialiased`}
       suppressHydrationWarning
     >
       <body
-        className={`${manrope.className} ${fontSans} flex min-h-full flex-col`}
+        className={`${manrope.className} ${fontSans} flex min-h-screen flex-col`}
         suppressHydrationWarning
       >
         {children}

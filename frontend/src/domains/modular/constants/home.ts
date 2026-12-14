@@ -177,7 +177,14 @@ export const packages: Package[] = [
     bedrooms: 3,
     price: "5.85",
     heading: "Package Highlights",
-    features: [...essentials, "Additional Storage", "And more"],
+    features: [
+      ...essentials,
+      "Additional Storage",
+      "And more",
+      ...essentials,
+      "Additional Storage",
+      "And more",
+    ],
     featured: true,
   },
   {
