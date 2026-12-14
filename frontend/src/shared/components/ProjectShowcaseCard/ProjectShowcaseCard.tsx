@@ -11,8 +11,13 @@ export interface ProjectShowcaseData {
   href?: string;
 }
 
+/** Locations longer than this use a smaller text size so they show in full. */
+const LONG_LOCATION_LENGTH = 25;
+
 /** Photo card with a frosted glass bar holding the title, location and an arrow. */
 export default function ProjectShowcaseCard({ title, location, image, href }: ProjectShowcaseData) {
+  const locationVariant = location.length > LONG_LOCATION_LENGTH ? "body-lg" : "h3";
+
   const content = (
     <>
       <Image
@@ -29,7 +34,7 @@ export default function ProjectShowcaseCard({ title, location, image, href }: Pr
           </Typography>
           <div className="flex min-w-0 items-center gap-2 opacity-56">
             <Image src="/images/featured-projects/icons/location.png" alt="" aria-hidden="true" width={12} height={15} className="h-3.75 w-3 shrink-0" />
-            <Typography variant="h3" as="p" className="truncate text-left font-medium text-[#FFFFFF]">
+            <Typography variant={locationVariant} as="p" className="min-w-0 break-words text-left font-medium text-[#FFFFFF]">
               {location}
             </Typography>
           </div>

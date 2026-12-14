@@ -29,7 +29,7 @@ export default function ArrowCtaButton({ label, href, onClick }: ArrowCtaButtonP
     </>
   );
 
-  const className = "group inline-flex w-full items-center gap-3 sm:w-auto";
+  const className = "group inline-flex w-auto items-center gap-3";
 
   return href ? (
     <Link href={href} className={className}>
