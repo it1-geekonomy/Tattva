@@ -17,7 +17,7 @@ import {
   type PortfolioCategory,
 } from "../const/portfolio";
 
-const TWO_COL_MEDIA_QUERY = "(min-width: 768px) and (max-width: 1024px)";
+const TWO_COL_MEDIA_QUERY = "(min-width: 768px) and (max-width: 1279.98px)";
 
 function subscribeTwoCol(callback: () => void) {
   const media = window.matchMedia(TWO_COL_MEDIA_QUERY);
@@ -142,7 +142,7 @@ export default function PortfolioProjects() {
               duration: reduceMotion ? 0 : 0.35,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7"
+            className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3 lg:gap-7"
           >
             {visibleProjects.map(
               ({ id, slug, title, location, scope, image, alt, href, detail }) => (
