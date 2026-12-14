@@ -2,8 +2,8 @@ import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
-import { ContentStatus as PrismaContentStatus } from '@prisma/client';
-import { ContentStatus } from '../../common/enums/content-status.enum';
+import { EstimateFormType as PrismaEstimateFormType } from '@prisma/client';
+import { EstimateFormType } from '../../common/enums/estimate-form-type.enum';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LeadsEstimateService } from './leads-estimate.service';
 
@@ -17,20 +17,26 @@ describe('LeadsEstimateService', () => {
       count: ReturnType<typeof mock.fn>;
       findFirst: ReturnType<typeof mock.fn>;
       update: ReturnType<typeof mock.fn>;
+      delete: ReturnType<typeof mock.fn>;
     };
   };
 
   const lead = {
     id: '44444444-4444-4444-8444-444444444444',
+    formType: PrismaEstimateFormType.NORMAL,
     fullName: 'John Doe',
     email: 'john@example.com',
     phone: '+919876543210',
     projectType: 'Modular Kitchen & Wardrobes',
     message: 'Looking for a 3BHK modular interior estimate in Bengaluru.',
-    status: PrismaContentStatus.draft,
+    projectLocation: 'Bengaluru',
+    propertyType: 'Apartment',
+    approximateBudget: 2500000,
+    areasRequired: ['Living room', 'Kitchen'],
+    preferredTimeline: 'Within 3 months',
+    additionalRequirements: 'Include premium finishes.',
     createdAt: new Date('2026-12-10T04:20:00.000Z'),
     updatedAt: new Date('2026-12-10T04:20:00.000Z'),
-    deletedAt: null,
   };
 
   beforeEach(async () => {
@@ -44,6 +50,7 @@ describe('LeadsEstimateService', () => {
         count: mock.fn(async () => 0),
         findFirst: mock.fn(),
         update: mock.fn(),
+        delete: mock.fn(),
       },
     };
 
@@ -60,33 +67,47 @@ describe('LeadsEstimateService', () => {
     prisma.leadsEstimate.create.mock.mockImplementation(async () => lead);
 
     const result = await service.create({
+      formType: EstimateFormType.NORMAL,
       fullName: lead.fullName,
       email: 'JOHN@EXAMPLE.COM',
       phone: lead.phone,
       projectType: lead.projectType,
       message: lead.message,
+      projectLocation: lead.projectLocation,
+      propertyType: lead.propertyType,
+      approximateBudget: lead.approximateBudget,
+      areasRequired: lead.areasRequired,
+      preferredTimeline: lead.preferredTimeline,
+      additionalRequirements: lead.additionalRequirements,
     });
 
     assert.deepEqual(result, lead);
     assert.deepEqual(prisma.leadsEstimate.create.mock.calls[0].arguments[0], {
       data: {
+        formType: 'NORMAL',
         fullName: lead.fullName,
         email: lead.email,
         phone: lead.phone,
         projectType: lead.projectType,
         message: lead.message,
+        projectLocation: lead.projectLocation,
+        propertyType: lead.propertyType,
+        approximateBudget: lead.approximateBudget,
+        areasRequired: lead.areasRequired,
+        preferredTimeline: lead.preferredTimeline,
+        additionalRequirements: lead.additionalRequirements,
       },
     });
   });
 
-  it('filters and paginates active estimate leads with status, projectType, and trimmed search', async () => {
+  it('filters and paginates estimate leads with formType, projectType, and trimmed search', async () => {
     prisma.leadsEstimate.findMany.mock.mockImplementation(async () => [lead]);
     prisma.leadsEstimate.count.mock.mockImplementation(async () => 12);
 
     const result = await service.findAll({
       page: 2,
       limit: 5,
-      status: ContentStatus.DRAFT,
+      formType: EstimateFormType.DETAILED,
       projectType: '  Kitchen ',
       search: '  John  ',
     });
@@ -97,15 +118,18 @@ describe('LeadsEstimateService', () => {
     });
     assert.deepEqual(prisma.leadsEstimate.findMany.mock.calls[0].arguments[0], {
       where: {
-        status: 'draft',
+        formType: 'DETAILED',
         projectType: { contains: 'Kitchen', mode: 'insensitive' },
-        deletedAt: null,
         OR: [
           { fullName: { contains: 'John', mode: 'insensitive' } },
           { email: { contains: 'John', mode: 'insensitive' } },
           { phone: { contains: 'John', mode: 'insensitive' } },
           { projectType: { contains: 'John', mode: 'insensitive' } },
           { message: { contains: 'John', mode: 'insensitive' } },
+          { projectLocation: { contains: 'John', mode: 'insensitive' } },
+          { propertyType: { contains: 'John', mode: 'insensitive' } },
+          { preferredTimeline: { contains: 'John', mode: 'insensitive' } },
+          { additionalRequirements: { contains: 'John', mode: 'insensitive' } },
         ],
       },
       orderBy: [{ createdAt: 'desc' }],
@@ -114,17 +138,17 @@ describe('LeadsEstimateService', () => {
     });
   });
 
-  it('throws NotFoundException when an active estimate lead is missing', async () => {
+  it('throws NotFoundException when an estimate lead is missing', async () => {
     prisma.leadsEstimate.findFirst.mock.mockImplementation(async () => null);
 
     await assert.rejects(() => service.findOne(lead.id), NotFoundException);
   });
 
-  it('updates, soft-deletes, and restores an estimate lead', async () => {
+  it('updates and hard-deletes an estimate lead', async () => {
     const updated = {
       ...lead,
       fullName: 'Jane Doe',
-      status: PrismaContentStatus.published,
+      formType: PrismaEstimateFormType.DETAILED,
     };
     prisma.leadsEstimate.findFirst.mock.mockImplementationOnce(
       async () => lead,
@@ -135,31 +159,13 @@ describe('LeadsEstimateService', () => {
 
     const updateResult = await service.update(lead.id, {
       fullName: 'Jane Doe',
-      status: ContentStatus.PUBLISHED,
+      formType: EstimateFormType.DETAILED,
     });
     assert.deepEqual(updateResult, updated);
 
-    prisma.leadsEstimate.findFirst.mock.mockImplementationOnce(
-      async () => lead,
-    );
-    prisma.leadsEstimate.update.mock.mockImplementationOnce(async () => ({
-      ...lead,
-      deletedAt: new Date(),
-    }));
+    prisma.leadsEstimate.findFirst.mock.mockImplementationOnce(async () => lead);
+    prisma.leadsEstimate.delete.mock.mockImplementationOnce(async () => lead);
     await service.remove(lead.id);
-
-    prisma.leadsEstimate.findFirst.mock.mockImplementationOnce(async () => ({
-      ...lead,
-      deletedAt: new Date(),
-    }));
-    prisma.leadsEstimate.update.mock.mockImplementationOnce(async () => lead);
-    assert.deepEqual(await service.restore(lead.id), lead);
-  });
-
-  it('throws NotFoundException when restoring a non-deleted estimate lead', async () => {
-    prisma.leadsEstimate.findFirst.mock.mockImplementation(async () => null);
-
-    await assert.rejects(() => service.restore(lead.id), NotFoundException);
-    assert.equal(prisma.leadsEstimate.update.mock.callCount(), 0);
+    assert.equal(prisma.leadsEstimate.delete.mock.callCount(), 1);
   });
 });

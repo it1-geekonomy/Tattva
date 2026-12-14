@@ -32,8 +32,9 @@ export async function adminApi(
   path: string,
   init: RequestInit = {},
 ): Promise<unknown> {
-  const accessToken = window.sessionStorage.getItem("tattva-admin-token");
+  const accessToken = window.localStorage.getItem("tattva-admin-token");
   if (!accessToken) {
+    window.localStorage.removeItem("tattva-admin-user");
     window.location.replace("/control/login");
     throw new Error("Your admin session has expired. Sign in again.");
   }
@@ -64,7 +65,8 @@ export async function adminApi(
   }
 
   if (response.status === 401) {
-    window.sessionStorage.removeItem("tattva-admin-token");
+    window.localStorage.removeItem("tattva-admin-token");
+    window.localStorage.removeItem("tattva-admin-user");
     window.location.replace("/control/login");
     throw new Error("Your admin session has expired. Sign in again.");
   }

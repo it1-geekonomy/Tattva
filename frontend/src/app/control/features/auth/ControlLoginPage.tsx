@@ -74,7 +74,8 @@ export function ControlLoginPage() {
         );
       }
 
-      window.sessionStorage.setItem("tattva-admin-token", accessToken);
+      window.localStorage.setItem("tattva-admin-token", accessToken);
+      window.localStorage.removeItem("tattva-admin-user");
       router.replace("/control");
     } catch (error) {
       setErrorMessage(

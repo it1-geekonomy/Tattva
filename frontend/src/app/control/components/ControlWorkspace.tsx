@@ -11,6 +11,56 @@ type CurrentUserResponse = {
   data?: unknown;
 };
 
+const ADMIN_USER_STORAGE_KEY = "tattva-admin-user";
+let memoryCachedUser: AdminUser | null = null;
+
+function parseAdminUser(data: unknown): AdminUser | null {
+  if (
+    !isRecord(data) ||
+    typeof data.id !== "string" ||
+    typeof data.fullName !== "string" ||
+    typeof data.email !== "string" ||
+    typeof data.role !== "string"
+  ) {
+    return null;
+  }
+
+  return {
+    id: data.id,
+    fullName: data.fullName,
+    email: data.email,
+    role: data.role,
+  };
+}
+
+function readCachedUser(): AdminUser | null {
+  if (memoryCachedUser) return memoryCachedUser;
+  try {
+    const raw = window.localStorage.getItem(ADMIN_USER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = parseAdminUser(JSON.parse(raw));
+    if (parsed) memoryCachedUser = parsed;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedUser(user: AdminUser) {
+  memoryCachedUser = user;
+  try {
+    window.localStorage.setItem(ADMIN_USER_STORAGE_KEY, JSON.stringify(user));
+  } catch {
+    // Ignore storage quota errors; in-memory cache still works.
+  }
+}
+
+function clearCachedSession() {
+  memoryCachedUser = null;
+  window.localStorage.removeItem("tattva-admin-token");
+  window.localStorage.removeItem(ADMIN_USER_STORAGE_KEY);
+}
+
 type ControlWorkspaceProps = {
   children: (user: AdminUser) => ReactNode;
 };
@@ -148,8 +198,18 @@ export function ControlWorkspace({ children }: ControlWorkspaceProps) {
 
   useEffect(() => {
     let active = true;
-    if (!window.sessionStorage.getItem("tattva-admin-token")) {
+    if (!window.localStorage.getItem("tattva-admin-token")) {
+      clearCachedSession();
       router.replace("/control/login");
+      return () => {
+        active = false;
+      };
+    }
+
+    const cachedUser = readCachedUser();
+    if (cachedUser) {
+      setUser(cachedUser);
+      setIsLoading(false);
       return () => {
         active = false;
       };
@@ -159,25 +219,15 @@ export function ControlWorkspace({ children }: ControlWorkspaceProps) {
       try {
         const result: unknown = await adminApi("/auth/me");
         const payload: CurrentUserResponse = isRecord(result) ? result : {};
-        const data = payload.data;
+        const parsedUser = parseAdminUser(payload.data);
 
-        if (
-          !isRecord(data) ||
-          typeof data.id !== "string" ||
-          typeof data.fullName !== "string" ||
-          typeof data.email !== "string" ||
-          typeof data.role !== "string"
-        ) {
+        if (!parsedUser) {
           throw new Error("The account response is incomplete.");
         }
 
+        writeCachedUser(parsedUser);
         if (active) {
-          setUser({
-            id: data.id,
-            fullName: data.fullName,
-            email: data.email,
-            role: data.role,
-          });
+          setUser(parsedUser);
         }
       } catch (error) {
         if (active) {
@@ -200,7 +250,7 @@ export function ControlWorkspace({ children }: ControlWorkspaceProps) {
   }, [router]);
 
   function signOut() {
-    window.sessionStorage.removeItem("tattva-admin-token");
+    clearCachedSession();
     router.replace("/control/login");
   }
 
