@@ -11,18 +11,18 @@ export default function PricingCard({ plan }: { plan: Package }) {
   return (
     <article
       className={cn(
-        "relative flex h-full flex-col overflow-hidden rounded-[0.25rem]",
+        "relative flex flex-col overflow-hidden rounded-[0.25rem]",
         featured
-          ? "border-0 bg-[linear-gradient(138deg,#801235,#64172e_26%,#a4556e_58%,#560d24)] p-8 pt-[4.5rem] text-white lg:px-[2.5vw] lg:pt-[4.9vw] lg:pb-[2.25vw]"
-          : "border border-[#e4dddf] border-t-[0.3rem] border-t-[#960e36] bg-[#fbf5f6] p-8 text-[#302e2b] lg:p-[2vw]"
+          ? "border-0 bg-[linear-gradient(138deg,#801235,#64172e_26%,#a4556e_58%,#560d24)] px-8 pt-24 pb-12 text-white lg:px-[2.5vw] lg:pt-28 lg:pb-14"
+          : "border border-[#e4dddf] border-t-[0.3rem] border-t-[#960e36] bg-[#fbf5f6] px-8 py-8 text-[#302e2b] lg:px-[2vw] lg:py-10"
       )}
     >
       {featured && (
-        <span className="pointer-events-none absolute top-7 -left-11 w-44 -rotate-45 bg-[#fff5f6] py-0.5 text-center text-[#a8123f]">
+        <span className="pointer-events-none absolute top-8 -left-12 w-52 -rotate-45 bg-[linear-gradient(90deg,#FFFFFF_0%,#CACACA_50%,#FFFFFF_100%)] py-1.5 text-center whitespace-nowrap text-[#960e36]">
           <Typography
             as="span"
-            variant="label-14"
-            className="font-semibold text-inherit"
+            variant="body-16"
+            className="font-bold text-inherit"
           >
             ✦ Popular Choice
           </Typography>
@@ -80,13 +80,13 @@ export default function PricingCard({ plan }: { plan: Package }) {
 
       <ul
         className={cn(
-          "mb-6 grid flex-1 grid-cols-1 gap-x-4 gap-y-[0.9em]",
-          featured && "sm:grid-cols-2"
+          "mb-8 grid flex-1 grid-cols-1 gap-x-4 gap-y-[1.05em]",
+          featured && "mb-10 gap-y-[1.15em] sm:grid-cols-2 sm:grid-flow-col sm:grid-rows-6"
         )}
       >
-        {features.map((feature) => (
+        {features.map((feature, index) => (
           <li
-            key={feature}
+            key={`${feature}-${index}`}
             className={cn(
               "flex items-start gap-2.5",
               featured ? "text-[#f6e8ec]" : "text-[#66605e]"
@@ -119,7 +119,7 @@ export default function PricingCard({ plan }: { plan: Package }) {
         aria-label={`Explore ${name} package`}
         href="/pricing"
       >
-        <Typography as="span" variant="body-xl" className="text-inherit">
+        <Typography as="span" variant="h3" className="font-semibold text-inherit">
           Explore Package
         </Typography>
       </Link>
