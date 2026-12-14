@@ -35,7 +35,7 @@ export default function SectionIntro({
   const align = centerOnMobile ? "text-center lg:text-left" : "text-left";
 
   return (
-    <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-x-8">
+    <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center lg:gap-x-8">
       <Typography
         variant="stat"
         as={headingAs}
