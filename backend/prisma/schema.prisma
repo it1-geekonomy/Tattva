@@ -114,6 +114,7 @@ model LegalDocument {
   @@index([deletedAt], map: "idx_legal_documents_deleted_at")
   @@map("legal_documents")
 }
+
 model Faq {
   id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   siteType     SiteType      @map("site_type")
@@ -133,15 +134,15 @@ model Faq {
 }
 
 model Team {
-  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  fullName      String        @map("full_name") @db.VarChar(255)
-  designation   String        @db.VarChar(255)
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fullName     String        @map("full_name") @db.VarChar(255)
+  designation  String        @db.VarChar(255)
   teamImageUrl String        @map("team_image_url")
   displayOrder Int           @default(1) @map("display_order")
-  status        ContentStatus @default(draft)
-  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt     DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-  deletedAt     DateTime?     @map("deleted_at") @db.Timestamptz
+  status       ContentStatus @default(draft)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz
 
   @@index([status], map: "idx_teams_status")
   @@index([status, displayOrder], map: "idx_teams_status_order")
@@ -277,4 +278,54 @@ model BlogContentBlock {
 
   @@unique([blogId, displayOrder], map: "blog_content_blocks_blog_id_display_order_key")
   @@map("blog_content_blocks")
+}
+
+model PricingPackage {
+  id                String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              String                  @db.VarChar(100)
+  bhkType           String                  @map("bhk_type") @db.VarChar(50)
+  description       String?                 @db.VarChar(255)
+  startingPrice     Decimal                 @map("starting_price") @db.Decimal(12, 2)
+  isPopular         Boolean                 @default(false) @map("is_popular")
+  packageHighlights Json                    @default("[]") @map("package_highlights") @db.JsonB
+  status            Boolean                 @default(true)
+  createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime                @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  packageFeatures   PricingPackageFeature[]
+
+  @@index([bhkType], map: "idx_pricing_packages_bhk_type")
+  @@index([status], map: "idx_pricing_packages_status")
+  @@map("pricing_packages")
+}
+
+model PricingFeature {
+  id              String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  categoryName    String                  @map("category_name") @db.VarChar(150)
+  featureName     String                  @map("feature_name") @db.VarChar(255)
+  displayOrder    Int                     @default(0) @map("display_order")
+  status          Boolean                 @default(true)
+  createdAt       DateTime                @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime                @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  packageFeatures PricingPackageFeature[]
+
+  @@unique([categoryName, featureName], map: "pricing_features_category_name_feature_name_key")
+  @@index([categoryName], map: "idx_pricing_features_category_name")
+  @@index([displayOrder], map: "idx_pricing_features_display_order")
+  @@index([status], map: "idx_pricing_features_status")
+  @@map("pricing_features")
+}
+
+model PricingPackageFeature {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  packageId    String         @map("package_id") @db.Uuid
+  featureId    String         @map("feature_id") @db.Uuid
+  featureValue String         @map("feature_value") @db.VarChar(255)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  package      PricingPackage @relation(fields: [packageId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  feature      PricingFeature @relation(fields: [featureId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([packageId, featureId], map: "pricing_package_features_package_id_feature_id_key")
+  @@index([featureId], map: "idx_pricing_package_features_feature_id")
+  @@map("pricing_package_features")
 }
