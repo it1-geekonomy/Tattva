@@ -14,7 +14,7 @@ export interface CtaBannerProps {
  * description | button in one row, as in Figma.
  */
 const CTA_BUTTON_CLASS =
-  "inline-flex h-10 w-full shrink-0 items-center justify-center bg-[#FFFFFF] px-5 py-2.5 transition-opacity hover:opacity-90 sm:w-auto lg:h-12";
+  "inline-flex h-10 w-auto shrink-0 items-center justify-center self-center bg-[#FFFFFF] px-5 py-2.5 transition-opacity hover:opacity-90 lg:h-12 lg:self-auto";
 
 export default function CtaBanner({ heading, description, cta }: CtaBannerProps) {
   const ctaLabel = (
