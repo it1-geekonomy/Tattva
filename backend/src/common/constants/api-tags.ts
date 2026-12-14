@@ -13,4 +13,5 @@ export const ApiTagsConst = {
   TESTIMONIALS: 'testimonials',
   BLOG_CATEGORIES: 'blog-categories',
   BLOGS: 'blogs',
+  PRICING: 'pricing',
 } as const;

@@ -110,7 +110,7 @@ function LegalDocumentsContent({
   const fetchDocuments = useCallback(async () => {
     const query = new URLSearchParams({
       page: "1",
-      limit: "100",
+      limit: "10",
       type: documentType,
     });
     return parseDocuments(

@@ -1,6 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { ContentStatus as PrismaContentStatus, Prisma } from '@prisma/client';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { EstimateFormType as PrismaEstimateFormType, Prisma } from '@prisma/client';
 import {
   buildPaginatedResult,
   PaginatedResult,
@@ -17,11 +16,18 @@ export class LeadsEstimateService {
   create(dto: CreateLeadsEstimateDto) {
     return this.prisma.leadsEstimate.create({
       data: {
+        formType: dto.formType as PrismaEstimateFormType,
         fullName: dto.fullName,
         email: dto.email.toLowerCase(),
         phone: dto.phone,
         projectType: dto.projectType,
         message: dto.message,
+        projectLocation: dto.projectLocation,
+        propertyType: dto.propertyType,
+        approximateBudget: dto.approximateBudget,
+        areasRequired: dto.areasRequired,
+        preferredTimeline: dto.preferredTimeline,
+        additionalRequirements: dto.additionalRequirements,
       },
     });
   }
@@ -34,19 +40,13 @@ export class LeadsEstimateService {
 
     const where: Prisma.LeadsEstimateWhereInput = {};
 
-    if (query.status) {
-      where.status = query.status as PrismaContentStatus;
+    if (query.formType) {
+      where.formType = query.formType as PrismaEstimateFormType;
     }
 
     const projectType = query.projectType?.trim();
     if (projectType) {
       where.projectType = { contains: projectType, mode: 'insensitive' };
-    }
-
-    if (query.onlyDeleted) {
-      where.deletedAt = { not: null };
-    } else if (!query.includeDeleted) {
-      where.deletedAt = null;
     }
 
     const search = query.search?.trim();
@@ -57,11 +57,16 @@ export class LeadsEstimateService {
         { phone: { contains: search, mode: 'insensitive' } },
         { projectType: { contains: search, mode: 'insensitive' } },
         { message: { contains: search, mode: 'insensitive' } },
+        { projectLocation: { contains: search, mode: 'insensitive' } },
+        { propertyType: { contains: search, mode: 'insensitive' } },
+        { preferredTimeline: { contains: search, mode: 'insensitive' } },
+        { additionalRequirements: { contains: search, mode: 'insensitive' } },
       ];
     }
 
-    const orderBy: Prisma.LeadsEstimateOrderByWithRelationInput[] =
-      query.onlyDeleted ? [{ deletedAt: 'desc' }] : [{ createdAt: 'desc' }];
+    const orderBy: Prisma.LeadsEstimateOrderByWithRelationInput[] = [
+      { createdAt: 'desc' },
+    ];
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.leadsEstimate.findMany({
@@ -76,13 +81,9 @@ export class LeadsEstimateService {
     return buildPaginatedResult(items, total, page, limit);
   }
 
-  findDeleted(query: PaginationQueryDto) {
-    return this.findAll({ ...query, onlyDeleted: true });
-  }
-
   async findOne(id: string) {
     const leadsEstimate = await this.prisma.leadsEstimate.findFirst({
-      where: { id, deletedAt: null },
+      where: { id },
     });
     if (!leadsEstimate) {
       throw new NotFoundException('Estimate lead not found');
@@ -94,13 +95,27 @@ export class LeadsEstimateService {
     await this.findOne(id);
     const data: Prisma.LeadsEstimateUpdateInput = {};
 
+    if (dto.formType !== undefined) {
+      data.formType = dto.formType as PrismaEstimateFormType;
+    }
     if (dto.fullName !== undefined) data.fullName = dto.fullName;
     if (dto.email !== undefined) data.email = dto.email.toLowerCase();
     if (dto.phone !== undefined) data.phone = dto.phone;
     if (dto.projectType !== undefined) data.projectType = dto.projectType;
     if (dto.message !== undefined) data.message = dto.message;
-    if (dto.status !== undefined) {
-      data.status = dto.status as PrismaContentStatus;
+    if (dto.projectLocation !== undefined) {
+      data.projectLocation = dto.projectLocation;
+    }
+    if (dto.propertyType !== undefined) {
+      data.propertyType = dto.propertyType;
+    }
+    if (dto.approximateBudget !== undefined) {
+      data.approximateBudget = dto.approximateBudget;
+    }
+    if (dto.areasRequired !== undefined) data.areasRequired = dto.areasRequired;
+    if (dto.preferredTimeline !== undefined) data.preferredTimeline = dto.preferredTimeline;
+    if (dto.additionalRequirements !== undefined) {
+      data.additionalRequirements = dto.additionalRequirements;
     }
 
     return this.prisma.leadsEstimate.update({
@@ -111,23 +126,6 @@ export class LeadsEstimateService {
 
   async remove(id: string) {
     await this.findOne(id);
-    await this.prisma.leadsEstimate.update({
-      where: { id },
-      data: { deletedAt: new Date() },
-    });
-  }
-
-  async restore(id: string) {
-    const existing = await this.prisma.leadsEstimate.findFirst({
-      where: { id, deletedAt: { not: null } },
-    });
-    if (!existing) {
-      throw new NotFoundException('Deleted estimate lead not found');
-    }
-
-    return this.prisma.leadsEstimate.update({
-      where: { id },
-      data: { deletedAt: null },
-    });
+    await this.prisma.leadsEstimate.delete({ where: { id } });
   }
 }
