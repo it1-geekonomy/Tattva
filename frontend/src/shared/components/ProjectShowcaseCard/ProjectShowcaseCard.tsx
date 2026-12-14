@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Typography from "@/lib/Typography";
 
 export interface ProjectShowcaseData {
@@ -28,7 +28,7 @@ export default function ProjectShowcaseCard({ title, location, image, href }: Pr
             {title}
           </Typography>
           <div className="flex min-w-0 items-center gap-2 opacity-56">
-            <MapPin aria-hidden="true" className="size-4 shrink-0 fill-[#FFFFFF] text-transparent" />
+            <Image src="/images/featured-projects/icons/location.png" alt="" aria-hidden="true" width={12} height={15} className="h-3.75 w-3 shrink-0" />
             <Typography variant="h3" as="p" className="truncate text-left font-medium text-[#FFFFFF]">
               {location}
             </Typography>

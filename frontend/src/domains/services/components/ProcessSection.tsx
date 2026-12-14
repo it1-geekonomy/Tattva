@@ -13,14 +13,14 @@ export default function ProcessSection() {
           <div className="flex flex-col gap-3 md:col-span-6 lg:col-span-5">
             <Typography
               variant="body-lg"
-              className="text-left font-medium text-[#AC2A4E] uppercase"
+              className="text-center font-medium text-[#AC2A4E] uppercase md:text-left"
             >
               {eyebrow}
             </Typography>
             <Typography
               variant="section"
               as="h2"
-              className="text-left font-medium text-[#0B0B0B]"
+              className="text-center font-medium text-[#0B0B0B] md:text-left"
             >
               {heading}
             </Typography>
