@@ -27,6 +27,7 @@ export default function FaqSection() {
         "relative w-full bg-white",
         FAQ_FLUID.sectionPadX,
         FAQ_FLUID.sectionPadY,
+        "pb-0 lg:pb-0",
       )}
     >
       <div

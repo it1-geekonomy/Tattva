@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Typography from "@/lib/Typography";
+import { cn } from "@/lib/utils";
 import { guides } from "../constants/home";
 import {
   MODULAR_NOTE,
@@ -11,9 +12,9 @@ import {
 
 export default function ModularInsights() {
   return (
-    <section id="insights" className="bg-[#f6f3ee] py-14 md:py-[6.65vw]">
+    <section id="insights" className="bg-[#f6f3ee] py-9 md:py-[5vw]">
       <div className={MODULAR_WRAP}>
-        <div className={MODULAR_SPLIT}>
+        <div className={cn(MODULAR_SPLIT, "items-center text-center md:items-end md:text-left")}>
           <div>
             <Typography
               as="span"

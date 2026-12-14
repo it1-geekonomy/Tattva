@@ -8,10 +8,10 @@ export default function ModularServices() {
   return (
     <section
       id="services"
-      className="bg-[#f6f3ee] py-14 md:pt-[9.5vw] md:pb-[9vw]"
+      className="bg-[#f6f3ee] py-9 md:py-[5vw]"
     >
       <div className="mx-auto w-[90%] md:w-[87.5%] max-w-screen-2xl">
-        <div className={cn(MODULAR_SPLIT, "md:mb-[5vw] md:items-center")}>
+        <div className={cn(MODULAR_SPLIT, "items-center text-center md:mb-[5vw] md:items-center md:text-left")}>
           <div>
             <Typography
               as="span"
@@ -54,7 +54,7 @@ export default function ModularServices() {
         {services.map(({ name, copy, asset }) => (
           <article
             key={name}
-            className="relative grid aspect-[1.92] items-end text-left text-white sm:text-right"
+            className="relative grid aspect-[1.92] items-end text-center text-white sm:text-right"
           >
             <Image
               fill

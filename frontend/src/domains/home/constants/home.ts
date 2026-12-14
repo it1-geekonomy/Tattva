@@ -17,7 +17,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: 1,
     title: "Architectural Design",
-    href: "/services/architectural-design",
+    href: "/services/turnkey",
     image: {
       src: "/images/home/services.png",
       alt: "Architect drafting a floor plan with a pencil and ruler",
@@ -26,7 +26,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: 2,
     title: "Interior Design",
-    href: "/services/interior-design",
+    href: "/services/interiors",
     image: {
       src: "/images/home/projects/project-2.png",
       alt: "Classic living room with cream sofas and a brick wall",
@@ -35,7 +35,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: 3,
     title: "Space Renovation",
-    href: "/services/space-renovation",
+    href: "/services/renovation",
     image: {
       src: "/images/home/projects/project-1.png",
       alt: "Renovated living room with a terracotta sofa and green walls",
@@ -44,7 +44,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: 4,
     title: "Building Construction",
-    href: "/services/building-construction",
+    href: "/services/civil-construction",
     image: {
       src: "/images/home/way-we-work.png",
       alt: "Two professionals reviewing a blueprint in a workshop",

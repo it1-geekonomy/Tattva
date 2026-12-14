@@ -22,7 +22,7 @@ export default function ModularProcess() {
   return (
     <section
       id="process"
-      className="mt-12 bg-[#67182e] py-14 text-white md:mt-[8.8vw] md:py-[6.65vw]"
+      className="mt-0 bg-[#67182e] py-9 text-white md:py-[5vw]"
     >
       <div className={MODULAR_WRAP}>
         <Typography
