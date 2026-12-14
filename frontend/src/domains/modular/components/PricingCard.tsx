@@ -13,7 +13,7 @@ export default function PricingCard({ plan }: { plan: Package }) {
       className={cn(
         "relative flex flex-col overflow-hidden rounded-[0.25rem]",
         featured
-          ? "border-0 bg-[linear-gradient(138deg,#801235,#64172e_26%,#a4556e_58%,#560d24)] px-8 pt-24 pb-12 text-white lg:px-[2.5vw] lg:pt-28 lg:pb-14"
+          ? "border-0 bg-[linear-gradient(138deg,#801235,#64172e_26%,#a4556e_58%,#560d24)] px-8 pt-36 pb-12 text-white lg:px-[2.5vw] lg:pt-32 lg:pb-14"
           : "border border-[#e4dddf] border-t-[0.3rem] border-t-[#960e36] bg-[#fbf5f6] px-8 py-8 text-[#302e2b] lg:px-[2vw] lg:py-10"
       )}
     >
@@ -29,7 +29,11 @@ export default function PricingCard({ plan }: { plan: Package }) {
         </span>
       )}
 
-      <Typography as="h3" variant="title-24" className="text-inherit">
+      <Typography
+        as="h3"
+        variant="title-24"
+        className="font-semibold text-inherit max-md:text-2xl"
+      >
         {name}
       </Typography>
       <Typography
