@@ -10,7 +10,7 @@ export interface InfoStat {
 /** Icon + label + bold value, 2 per row on phones and one row from 1024px. */
 export default function InfoStatList({ stats }: { stats: InfoStat[] }) {
   return (
-    <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-8 lg:flex lg:justify-between">
+    <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-5 lg:flex lg:justify-between">
       {stats.map(({ label, value, icon }) => (
         <div key={label} className="flex items-center gap-4 lg:gap-7">
           <div className="relative size-9 shrink-0 lg:size-13">

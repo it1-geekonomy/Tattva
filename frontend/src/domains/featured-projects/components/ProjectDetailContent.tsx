@@ -20,14 +20,14 @@ export default async function ProjectDetailContent({ params }: { params: Promise
 
   return (
     <>
-      <section className="w-full bg-[#FFFFFF] pt-12 lg:pt-24">
+      <section className="w-full bg-[#FFFFFF] pt-6 lg:pt-24">
         <div className="w-full px-3 lg:px-[6.25vw]">
           <SectionIntro heading={detail.overviewHeading} description={detail.overview} divider headingTone="ink" centerOnMobile />
         </div>
       </section>
 
-      <section className="w-full bg-[#FFFFFF] pt-12 lg:pt-24">
-        <div className="flex w-full flex-col gap-10 px-3 lg:gap-20 lg:px-[6.25vw]">
+      <section className="w-full bg-[#FFFFFF] pt-6 lg:pt-24">
+        <div className="flex w-full flex-col gap-5 px-3 lg:gap-20 lg:px-[6.25vw]">
           <div className="flex flex-col gap-2 border-l-2 border-[#AC2A4E] pl-5 lg:pl-7">
             <Typography variant="project" as="h2" className="text-left font-medium text-[#000000]">
               {project.title}
@@ -44,13 +44,13 @@ export default async function ProjectDetailContent({ params }: { params: Promise
         </div>
       </section>
 
-      <section className="w-full bg-[#FFFFFF] pt-12 lg:pt-28">
+      <section className="w-full bg-[#FFFFFF] pt-6 lg:pt-28">
         <div className="w-full px-3 lg:px-[6.25vw]">
           <ContentBlock {...detail.philosophy} centerOnMobile />
         </div>
       </section>
 
-      <section className="w-full bg-[#FFFFFF] pt-12 lg:pt-24">
+      <section className="w-full bg-[#FFFFFF] pt-6 lg:pt-24">
         <div className="w-full px-3 lg:px-[6.25vw]">
           <CtaBanner {...PROJECT_CTA_BANNER} />
         </div>

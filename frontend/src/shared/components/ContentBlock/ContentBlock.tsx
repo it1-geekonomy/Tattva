@@ -17,7 +17,7 @@ export default function ContentBlock({ eyebrow, heading, body, centerOnMobile = 
   const align = centerOnMobile ? "text-center lg:text-left" : "text-left";
 
   return (
-    <div className="flex w-full flex-col gap-6 lg:gap-8">
+    <div className="flex w-full flex-col gap-4 lg:gap-8">
       <div className="flex flex-col gap-3 lg:gap-5">
         <Typography variant="body-lg" className={`${align} font-medium text-[#AC2A4E] uppercase`}>
           {eyebrow}
