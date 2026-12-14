@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import Typography from "@/lib/Typography";
 import {
   AREAS,
@@ -131,26 +131,73 @@ function SelectField({
   allowOther?: boolean;
 }) {
   const id = `estimate-${name}`;
+  const listId = `${id}-list`;
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [isOther, setIsOther] = useState(false);
+  const [selected, setSelected] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
 
   const allOptions = allowOther
     ? [...options.filter((option) => option !== OTHER_OPTION), OTHER_OPTION]
     : options;
 
-  // Show the dropdown again when the form is reset
+  // Clear the dropdown when the form is reset
   useEffect(() => {
     const form = wrapperRef.current?.closest("form");
     if (!form) return;
 
-    const handleReset = () => setIsOther(false);
+    const handleReset = () => {
+      setIsOther(false);
+      setSelected("");
+      setOpen(false);
+    };
     form.addEventListener("reset", handleReset);
     return () => form.removeEventListener("reset", handleReset);
   }, []);
 
+  const openList = () => {
+    setActive(Math.max(allOptions.indexOf(selected), 0));
+    setOpen(true);
+  };
+
+  // Set the hidden select and fire "change", so the form logic still runs
+  const choose = (option: string) => {
+    const select = selectRef.current;
+    if (!select) return;
+    select.value = option;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    setOpen(false);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const { key } = event;
+
+    if (key === "ArrowDown" || key === "ArrowUp") {
+      event.preventDefault();
+      if (!open) return openList();
+      const step = key === "ArrowDown" ? 1 : -1;
+      setActive((i) => Math.max(0, Math.min(i + step, allOptions.length - 1)));
+      return;
+    }
+    if (!open) return;
+
+    if (key === "Enter" || key === " ") {
+      event.preventDefault();
+      choose(allOptions[active]);
+    } else if (key === "Home" || key === "End") {
+      event.preventDefault();
+      setActive(key === "Home" ? 0 : allOptions.length - 1);
+    } else if (key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+    }
+  };
+
   const controlProps = {
     id,
-    name,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? `${id}-error` : undefined,
   };
@@ -163,6 +210,7 @@ function SelectField({
             {/* Takes the dropdown's place, so the typed value shows in the same box */}
             <input
               {...controlProps}
+              name={name}
               type="text"
               autoFocus
               maxLength={60}
@@ -171,7 +219,10 @@ function SelectField({
             />
             <button
               type="button"
-              onClick={() => setIsOther(false)}
+              onClick={() => {
+                setSelected("");
+                setIsOther(false);
+              }}
               aria-label={`Show ${label.toLowerCase()} options`}
               className="absolute inset-y-0 right-0 w-[clamp(36px,3vw,44px)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#AC2A4E]"
             >
@@ -180,22 +231,78 @@ function SelectField({
           </>
         ) : (
           <>
+            {/* Hidden select holds the value that gets submitted */}
             <select
-              {...controlProps}
+              ref={selectRef}
+              name={name}
               defaultValue=""
-              onChange={(event) => setIsOther(allowOther && event.target.value === OTHER_OPTION)}
-              className={`${CONTROL_CLASS} ${CONTROL_HEIGHT} cursor-pointer appearance-none pr-[clamp(30px,2.6vw,40px)] invalid:text-[#706C6B]`}
+              tabIndex={-1}
+              aria-hidden="true"
+              onFocus={() => buttonRef.current?.focus()}
+              onChange={(event) => {
+                setSelected(event.target.value);
+                setIsOther(allowOther && event.target.value === OTHER_OPTION);
+              }}
+              className="sr-only"
             >
               <option value="" disabled hidden>
                 {placeholder}
               </option>
               {allOptions.map((option) => (
-                <option key={option} value={option} className="text-[#494949]">
+                <option key={option} value={option}>
                   {option}
                 </option>
               ))}
             </select>
+
+            <button
+              {...controlProps}
+              ref={buttonRef}
+              type="button"
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={listId}
+              aria-activedescendant={open ? `${listId}-${active}` : undefined}
+              onClick={() => (open ? setOpen(false) : openList())}
+              onKeyDown={handleKeyDown}
+              onKeyUp={(event) => event.key === " " && event.preventDefault()}
+              onBlur={() => setOpen(false)}
+              className={`${CONTROL_CLASS} ${CONTROL_HEIGHT} cursor-pointer pr-[clamp(30px,2.6vw,40px)] text-left`}
+            >
+              <span className={`block truncate ${selected ? "" : "text-[#706C6B]"}`}>
+                {selected || placeholder}
+              </span>
+            </button>
             <Chevron />
+
+            <ul
+              id={listId}
+              role="listbox"
+              aria-label={label}
+              hidden={!open}
+              className="absolute left-0 top-full z-20 mt-1 w-full rounded-[2px] border border-[#DBD6D3] bg-white py-1 shadow-lg"
+            >
+              {allOptions.map((option, i) => (
+                <li
+                  key={option}
+                  id={`${listId}-${i}`}
+                  role="option"
+                  aria-selected={option === selected}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => choose(option)}
+                  className={`cursor-pointer px-[clamp(10px,0.95vw,14px)] py-2 font-manrope text-[clamp(12px,0.9vw,14px)] ${
+                    i === active
+                      ? "bg-[#AC2A4E] text-white"
+                      : option === selected
+                        ? "bg-[#F5E9E5] text-[#494949]"
+                        : "text-[#494949]"
+                  }`}
+                >
+                  {option}
+                </li>
+              ))}
+            </ul>
           </>
         )}
       </div>
@@ -253,9 +360,9 @@ function SubmitSection({ status }: { status: Status }) {
         type="submit"
         disabled={isSubmitting}
         aria-busy={isSubmitting}
-        className="inline-flex h-[clamp(40px,3.1vw,48px)] w-full max-w-[clamp(240px,60vw,320px)] items-center justify-center gap-[clamp(6px,0.5vw,8px)] self-center bg-[#AC2A4E] text-[#FFFFFF] transition-colors hover:bg-[#932242] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AC2A4E] disabled:cursor-not-allowed disabled:opacity-70 lg:max-w-none lg:self-stretch"
+className="inline-flex h-[clamp(40px,3.1vw,48px)] w-full max-w-[clamp(240px,60vw,320px)] items-center justify-center gap-[clamp(6px,0.5vw,8px)] self-center bg-[#AC2A4E] text-[#FFFFFF] transition-colors hover:bg-[#932242] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AC2A4E] disabled:cursor-not-allowed disabled:opacity-70 lg:h-10 lg:max-w-[360px]"
       >
-        <Typography variant="body-lg" as="span" className="font-manrope font-semibold uppercase text-[#FFFFFF]">
+        <Typography variant="body-lg" as="span" className="font-manrope font-semibold uppercase text-[#FFFFFF] lg:!text-[14px]">
           {copy.submitLabel}
         </Typography>
         <svg
@@ -266,7 +373,7 @@ function SubmitSection({ status }: { status: Status }) {
           strokeWidth="1.3"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="size-[clamp(14px,1.15vw,18px)]"
+          className="size-[clamp(14px,1.15vw,18px)] lg:size-3.5"
         >
           <path d="M3 9 9 3M4 3h5v5" />
         </svg>
