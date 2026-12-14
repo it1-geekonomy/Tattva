@@ -60,7 +60,7 @@ export default function ServiceCard({ service, ctaLabel }: ServiceCardProps) {
 
         <Link
           href={service.href}
-          className="inline-flex h-10 w-auto items-center justify-center gap-2.5 self-center bg-[#AC2A4E] px-5 py-2.5 transition-opacity hover:opacity-90 sm:w-full sm:self-auto lg:h-12"
+          className="inline-flex h-10 w-full max-w-50 items-center justify-center gap-2.5 self-center bg-[#AC2A4E] px-5 py-2.5 transition-opacity hover:opacity-90 sm:max-w-none sm:self-auto lg:h-12"
         >
           <Typography variant="body-sm" as="span" className="text-center font-medium text-[#FFFFFF]">
             {ctaLabel}
