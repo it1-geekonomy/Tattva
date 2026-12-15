@@ -1,11 +1,29 @@
 import Typography from "@/lib/Typography";
-import { steps } from "../const/process";
+import { cn } from "@/lib/utils";
+import { steps as defaultSteps } from "../const/process";
 
-export default function ServicesProcess() {
+export interface ServicesProcessStep {
+  number: string;
+  title: string;
+  description: string;
+}
+
+export interface ServicesProcessProps {
+  steps?: readonly ServicesProcessStep[];
+  className?: string;
+}
+
+export default function ServicesProcess({
+  steps = defaultSteps,
+  className,
+}: ServicesProcessProps) {
   return (
     <section
       aria-label="Our design process"
-      className="bg-white px-3 py-5 sm:px-6 sm:py-12 lg:px-[6.25vw] lg:py-24"
+      className={cn(
+        "bg-white px-3 py-5 sm:px-6 sm:py-12 lg:px-[6.25vw] lg:py-24",
+        className,
+      )}
     >
       <ol className="grid grid-cols-1 gap-1 sm:gap-7 md:grid-cols-3 md:gap-8 lg:gap-12">
         {steps.map(({ number, title, description }) => (
