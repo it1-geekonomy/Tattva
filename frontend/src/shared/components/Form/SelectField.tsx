@@ -103,7 +103,7 @@ export default function SelectField({
           onKeyDown={handleKeyDown}
           onKeyUp={(event) => event.key === " " && event.preventDefault()}
           onBlur={() => setOpen(false)}
-          className={`${FIELD_CONTROL_CLASS} cursor-pointer pr-12 text-left`}
+          className={`${FIELD_CONTROL_CLASS} cursor-pointer pr-12 text-left 2xl:pr-14`}
         >
           <span className="block truncate">{selected || placeholder}</span>
         </button>
@@ -129,7 +129,7 @@ export default function SelectField({
               onMouseDown={(event) => event.preventDefault()}
               onMouseEnter={() => setActive(index)}
               onClick={() => choose(option)}
-              className={`cursor-pointer px-4 py-2.5 text-sm transition-colors sm:text-base xl:px-5 2xl:text-lg ${
+              className={`cursor-pointer px-4 py-2.5 text-sm transition-colors sm:text-base xl:px-5 2xl:text-xl ${
                 index === active
                   ? "bg-[#AC2A4E] text-[#FFFFFF]"
                   : option === selected

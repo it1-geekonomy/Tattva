@@ -14,7 +14,7 @@ export interface PageHeroProps {
  */
 export default function PageHero({ eyebrow, heading, description, image }: PageHeroProps) {
   return (
-    <section className="relative flex h-[26rem] w-full items-end overflow-hidden sm:h-[32rem] lg:h-[40.625rem]">
+    <section className="relative flex h-[26rem] w-full items-end overflow-hidden sm:h-[32rem] lg:h-162">
       <Image
         src={image.src}
         alt={image.alt}
