@@ -32,12 +32,12 @@ export default function ContactInfoPanel() {
               {item.lines.map((line) =>
                 "href" in item && item.href ? (
                   <a key={line} href={item.href} className="w-fit transition-colors hover:text-[#AC2A4E]">
-                    <Typography variant="h2" as="span" className="text-left font-normal text-[#494949] 2xl:leading-[1.75]">
+                    <Typography variant="h2" as="span" className="text-left font-normal text-[#494949]">
                       {line}
                     </Typography>
                   </a>
                 ) : (
-                  <Typography key={line} variant="h2" as="span" className="text-left font-normal text-[#494949] 2xl:leading-[1.75]">
+                  <Typography key={line} variant="h2" as="span" className="text-left font-normal text-[#494949]">
                     {line}
                   </Typography>
                 ),
