@@ -73,8 +73,8 @@ export default function ModularPortfolio() {
                     </Typography>
                     <Typography
                       as="h3"
-                      variant="body-18"
-                      className="font-bold leading-[1.5556] tracking-[-0.02em] text-inherit"
+                      variant="body-18-bold"
+                      className="text-inherit"
                     >
                       {name}
                     </Typography>

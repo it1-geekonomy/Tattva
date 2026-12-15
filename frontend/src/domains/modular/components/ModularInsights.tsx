@@ -24,8 +24,8 @@ export default function ModularInsights() {
             </Typography>
             <Typography
               as="h2"
-              variant="heading-44"
-              className="font-semibold leading-[1.12] tracking-[-0.88px] text-inherit"
+              variant="heading-44-tight"
+              className="text-inherit"
             >
               Ideas &amp; Guides for a Better
               <br className="hidden md:inline" /> Home
@@ -62,8 +62,8 @@ export default function ModularInsights() {
               </Typography>
               <Typography
                 as="h3"
-                variant="body-18"
-                className="font-semibold leading-[1.375] tracking-[-0.36px] text-inherit"
+                variant="body-18-semibold"
+                className="text-inherit"
               >
                 {title}
               </Typography>

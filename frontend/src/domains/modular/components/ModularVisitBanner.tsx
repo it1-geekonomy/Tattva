@@ -21,8 +21,8 @@ export default function ModularVisitBanner() {
       <div className="relative z-10 mx-auto w-[90%] text-center md:w-[84%] md:text-left xl:max-w-[88rem]">
         <Typography
           as="span"
-          variant="label-12"
-          className="mb-[1.375rem] inline-flex items-center justify-center gap-3 font-semibold text-[0.5625rem] leading-[0.84375rem] tracking-normal text-[#fcfbf8] uppercase md:justify-start"
+          variant="eyebrow-9"
+          className="mb-[1.375rem] inline-flex items-center justify-center gap-3 text-[#fcfbf8] md:justify-start"
         >
           <span className="border-r border-[#fcfbf8]/35 pr-3 text-[#b9ad9f]">
             06
@@ -31,16 +31,16 @@ export default function ModularVisitBanner() {
         </Typography>
         <Typography
           as="h2"
-          variant="display-48"
-          className="font-light text-[clamp(1.75rem,1.6071vw+1.4286rem,3rem)] leading-[1.2] tracking-normal text-inherit"
+          variant="display-48-light"
+          className="text-inherit"
         >
           Experience the details.
           <br /> Discover the craft.
         </Typography>
         <Typography
           as="p"
-          variant="caption-12"
-          className="mt-[1.3125rem] mb-8 font-normal text-[0.75rem] leading-[1.9] tracking-normal text-white/80"
+          variant="caption-12-relaxed"
+          className="mt-[1.3125rem] mb-8 text-white/80"
         >
           See the textures. Explore the finishes.
           <br />
@@ -55,8 +55,8 @@ export default function ModularVisitBanner() {
         >
           <Typography
             as="span"
-            variant="body-16"
-            className="inline-flex w-full items-center justify-between font-medium text-[1rem] leading-[0.981875rem] tracking-normal text-inherit"
+            variant="body-16-medium"
+            className="inline-flex w-full items-center justify-between text-inherit"
           >
             <span>Enquire about a visit</span>
             <ArrowUpRight
@@ -68,16 +68,16 @@ export default function ModularVisitBanner() {
         </a>
         <Typography
           as="p"
-          variant="caption-12"
-          className="mt-[1.3125rem] mb-0 font-normal text-[0.5625rem] leading-[1.8] tracking-normal text-white/70"
+          variant="micro-9"
+          className="mt-[1.3125rem] mb-0 text-white/70"
         >
           Visit details and location to be confirmed.
         </Typography>
       </div>
       <Typography
         as="span"
-        variant="caption-12"
-        className="pointer-events-none absolute right-[1.875rem] bottom-[1.25rem] z-10 font-normal text-[0.4375rem] leading-[0.65625rem] tracking-normal text-white/75 uppercase"
+        variant="micro-7"
+        className="pointer-events-none absolute right-[1.875rem] bottom-[1.25rem] z-10 text-white/75"
       >
         REFERENCE PHOTOGRAPH · CENTRE IMAGERY AWAITED
       </Typography>

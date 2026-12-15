@@ -84,15 +84,15 @@ export default function ModularFooter() {
             </div>
             <Typography
               as="span"
-              variant="overline"
-              className="my-1 block font-normal text-[0.625rem] leading-[1rem] tracking-[0.125rem] text-[#B5A99A] uppercase max-md:col-span-full max-md:mx-auto max-md:justify-self-center max-md:text-center md:mt-[0.625rem] md:mb-[1.5625rem]"
+              variant="overline-10"
+              className="my-1 block text-[#B5A99A] max-md:col-span-full max-md:mx-auto max-md:justify-self-center max-md:text-center md:mt-[0.625rem] md:mb-[1.5625rem]"
             >
               By Tattva Lifespaces
             </Typography>
             <Typography
               as="p"
-              variant="body-lg"
-              className="mt-0 mb-2 block max-w-[19.4425rem] font-light text-[0.875rem] leading-[1.421875rem] tracking-normal text-[#f6f3ee]/60 max-md:col-span-full max-md:mx-auto max-md:justify-self-center max-md:text-center md:mt-0 md:mb-[1.5rem]"
+              variant="body-14-footer"
+              className="mt-0 mb-2 block max-w-[19.4425rem] text-[#f6f3ee]/60 max-md:col-span-full max-md:mx-auto max-md:justify-self-center max-md:text-center md:mt-0 md:mb-[1.5rem]"
             >
               Thoughtfully crafted modular interiors that bring together
               functionality, refined aesthetics and everyday comfort.
@@ -122,8 +122,8 @@ export default function ModularFooter() {
           >
             <Typography
               as="span"
-              variant="overline"
-              className="mt-2 mb-2 block font-normal text-[0.625rem] leading-[1rem] tracking-[0.125rem] text-[#B5A99A] uppercase md:mt-0 md:mb-[1.5rem]"
+              variant="overline-10"
+              className="mt-2 mb-2 block text-[#B5A99A] md:mt-0 md:mb-[1.5rem]"
             >
               Navigation
             </Typography>
@@ -144,8 +144,8 @@ export default function ModularFooter() {
           >
             <Typography
               as="span"
-              variant="overline"
-              className="mt-2 mb-2 block font-normal text-[0.625rem] leading-[1rem] tracking-[0.125rem] text-[#B5A99A] uppercase md:mt-0 md:mb-[1.5rem]"
+              variant="overline-10"
+              className="mt-2 mb-2 block text-[#B5A99A] md:mt-0 md:mb-[1.5rem]"
             >
               Our Solutions
             </Typography>
@@ -163,15 +163,15 @@ export default function ModularFooter() {
           <div className="contents md:block">
             <Typography
               as="span"
-              variant="overline"
-              className="mt-3 mb-1.5 block font-normal text-[0.625rem] leading-[1rem] tracking-[0.125rem] text-[#B5A99A] uppercase max-md:col-span-full md:mt-0 md:mb-[1.5rem]"
+              variant="overline-10"
+              className="mt-3 mb-1.5 block text-[#B5A99A] max-md:col-span-full md:mt-0 md:mb-[1.5rem]"
             >
               Contact
             </Typography>
             <Typography
               as="p"
-              variant="body-lg"
-              className="my-1 block font-light text-[0.875rem] leading-[1.421875rem] tracking-normal text-[#f6f3ee]/60 max-md:col-span-full md:my-[0.75rem]"
+              variant="body-14-footer"
+              className="my-1 block text-[#f6f3ee]/60 max-md:col-span-full md:my-[0.75rem]"
             >
               <Phone
                 aria-hidden="true"
@@ -181,8 +181,8 @@ export default function ModularFooter() {
             </Typography>
             <Typography
               as="p"
-              variant="body-lg"
-              className="my-1 block font-light text-[0.875rem] leading-[1.421875rem] tracking-normal text-[#f6f3ee]/60 max-md:col-span-full md:my-[0.75rem]"
+              variant="body-14-footer"
+              className="my-1 block text-[#f6f3ee]/60 max-md:col-span-full md:my-[0.75rem]"
             >
               <Mail
                 aria-hidden="true"
@@ -192,8 +192,8 @@ export default function ModularFooter() {
             </Typography>
             <Typography
               as="p"
-              variant="body-lg"
-              className="my-1 block font-light text-[0.875rem] leading-[1.421875rem] tracking-normal text-[#f6f3ee]/60 max-md:col-span-full md:mt-[0.75rem] md:mb-[1.25rem]"
+              variant="body-14-footer"
+              className="my-1 block text-[#f6f3ee]/60 max-md:col-span-full md:mt-[0.75rem] md:mb-[1.25rem]"
             >
               <MapPin
                 aria-hidden="true"

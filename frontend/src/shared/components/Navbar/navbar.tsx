@@ -13,6 +13,11 @@ import {
 } from "@/shared/constants/navbar";
 import { CategoryToggle } from "./categorytoggle";
 
+// WHY: the invisible bold ::after copy reserves the bold width, so
+// hovering/activating a link doesn't nudge its neighbours sideways.
+const BOLD_ON_HOVER =
+  "inline-grid hover:font-bold after:invisible after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-label)]";
+
 const NAVBAR_CONFIG = {
   Premium: {
     links: NAV_LINKS,
@@ -21,7 +26,8 @@ const NAVBAR_CONFIG = {
     toggleVariant: "light" as const,
     headerClass: "sticky top-0 z-50 w-full bg-white",
     navBgClass: "bg-white",
-    linkTextClass: "font-medium text-[#353535]",
+    linkTextClass: `font-medium text-[#353535] ${BOLD_ON_HOVER}`,
+    activeLinkClass: "font-bold",
     linkHoverClass: "transition-colors",
     barColorClass: "bg-[#3A2E31]",
     drawerBgClass: "bg-white",
@@ -39,8 +45,11 @@ const NAVBAR_CONFIG = {
     headerClass:
       "fixed inset-x-0 top-0 z-50 w-full border-b border-white/10 bg-black/20 backdrop-blur-[3.2869rem]",
     navBgClass: "",
-    linkTextClass: "font-normal text-white transition-colors",
-    linkHoverClass: "transition-opacity hover:opacity-80",
+    // Figma: Manrope 500 / 18px at the 1920 frame. Size scales 14px@1024 → 18px@1920.
+    linkTextClass:
+      `font-medium text-[clamp(0.875rem,0.4464vw+0.5893rem,1.125rem)] text-white ${BOLD_ON_HOVER}`,
+    activeLinkClass: "font-bold",
+    linkHoverClass: "",
     barColorClass: "bg-white",
     drawerBgClass: "bg-black",
     mobileLinkClass: "text-white active:bg-white/5",
@@ -59,6 +68,10 @@ export default function Navbar({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const theme = NAVBAR_CONFIG[category];
+  // pathname is the public URL (middleware rewrites /modular/* behind it),
+  // so it compares directly with the nav hrefs. Detail pages count too.
+  const isActive = (href: string) =>
+    pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 
   // Safety net: always close the drawer when the route or hash changes.
   useEffect(() => {
@@ -104,21 +117,23 @@ export default function Navbar({
               {href ? (
                 <Link
                   href={href}
+                  aria-current={isActive(href) ? "page" : undefined}
                   className={`whitespace-nowrap ${theme.linkHoverClass}`}
                 >
                   <Typography
-                    variant="body-18"
+                    variant="nav-link"
                     as="span"
-                    className={`whitespace-nowrap text-[clamp(0.875rem,0.22vw+0.8rem,1.125rem)] leading-none tracking-[0.03em] ${theme.linkTextClass}`}
+                    data-label={label}
+                    className={`whitespace-nowrap ${theme.linkTextClass} ${isActive(href) ? theme.activeLinkClass : ""}`}
                   >
                     {label}
                   </Typography>
                 </Link>
               ) : (
                 <Typography
-                  variant="body-18"
+                  variant="nav-link"
                   as="span"
-                  className={`whitespace-nowrap text-[clamp(0.875rem,0.22vw+0.8rem,1.125rem)] leading-none tracking-[0.03em] ${theme.linkTextClass}`}
+                  className={`whitespace-nowrap ${theme.linkTextClass}`}
                 >
                   {label}
                 </Typography>

@@ -22,8 +22,8 @@ export default function ModularServices() {
             </Typography>
             <Typography
               as="h2"
-              variant="heading-56"
-              className="leading-[1.12] text-[#292a27]"
+              variant="heading-56-tight"
+              className="text-[#292a27]"
             >
               Interiors Made for
               <br className="hidden md:inline" /> The Way You Live
@@ -41,8 +41,8 @@ export default function ModularServices() {
             >
               <Typography
                 as="span"
-                variant="label-14"
-                className="leading-none text-inherit uppercase"
+                variant="label-14-upper"
+                className="text-inherit"
               >
                 Book a design consultation →
               </Typography>
@@ -69,15 +69,15 @@ export default function ModularServices() {
             <div className="relative z-10 px-3 py-[0.65rem] sm:px-[2vw] sm:py-[1.3vw]">
               <Typography
                 as="h3"
-                variant="title-24"
-                className="font-normal text-[clamp(1rem,0.7518vw+0.8496rem,1.52625rem)] leading-[1.2854] tracking-normal text-inherit"
+                variant="title-24-regular"
+                className="text-inherit"
               >
                 {name}
               </Typography>
               <Typography
                 as="p"
-                variant="body-16"
-                className="mt-[0.1rem] font-light text-[clamp(0.75rem,0.1741vw+0.7152rem,0.871875rem)] leading-[1.5] tracking-normal text-white sm:mt-[1.08em]"
+                variant="body-14-light"
+                className="mt-[0.1rem] text-white sm:mt-[1.08em]"
               >
                 {copy}
               </Typography>

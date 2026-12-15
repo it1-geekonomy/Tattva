@@ -37,21 +37,17 @@ export default function BrandLogo({
       </span>
       <span className="flex flex-col items-start text-left">
         <Typography
-          variant="h2"
+          variant="brand-wordmark"
           as="span"
-          className={cn(
-            fontMontblanc,
-            "font-semibold text-[clamp(1.125rem,0.2vw+1.05rem,1.25rem)] leading-[1.1] text-[#910F33]"
-          )}
+          className={cn(fontMontblanc, "text-[#910F33]")}
         >
           Tattva
         </Typography>
         <Typography
-          variant="h2"
+          variant="brand-wordmark"
           as="span"
           className={cn(
             fontMontserrat,
-            "font-semibold text-[clamp(1.125rem,0.2vw+1.05rem,1.25rem)] leading-[1.1]",
             dark ? "text-white" : "text-[#494949]"
           )}
         >

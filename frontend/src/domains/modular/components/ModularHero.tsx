@@ -45,15 +45,15 @@ export default function ModularHero() {
         <div className="relative z-10 w-full text-left md:w-auto">
           <Typography
             as="span"
-            variant="meta-12"
-            className="mb-[0.875rem] block font-normal text-[clamp(0.75rem,0.25vw+0.62rem,0.811875rem)] leading-[1.1085] tracking-[0.09rem] text-white uppercase md:mb-[clamp(0.875rem,1.17vw,1.4069rem)] md:font-semibold"
+            variant="eyebrow-13"
+            className="mb-[0.875rem] block text-white md:mb-[clamp(0.875rem,1.17vw,1.4069rem)]"
           >
             Modular Interiors
           </Typography>
           <Typography
             as="h1"
-            variant="hero"
-            className="font-semibold text-[clamp(3rem,1.34vw+2.665rem,4.395rem)] leading-[1.3435] tracking-normal text-inherit uppercase md:leading-[1.2841]"
+            variant="display-70"
+            className="text-inherit"
           >
             Designed around{" "}
             <br className="hidden md:inline" />
@@ -61,8 +61,8 @@ export default function ModularHero() {
           </Typography>
           <Typography
             as="p"
-            variant="h3"
-            className="mt-[1.25rem] mb-[1.5rem] max-w-[42.1225rem] font-light text-[clamp(0.875rem,0.3vw+0.81rem,1.2175rem)] leading-[1.55] tracking-normal text-white/90 md:my-[clamp(1.5rem,2vw,2rem)] md:mb-[clamp(3rem,4vw,4rem)] md:font-medium md:leading-[1.6] md:text-white"
+            variant="subtitle-20"
+            className="mt-[1.25rem] mb-[1.5rem] max-w-[42.1225rem] text-white/90 md:my-[clamp(1.5rem,2vw,2rem)] md:mb-[clamp(3rem,4vw,4rem)] md:text-white"
           >
             Thoughtfully crafted modular interiors that bring together
             functionality, refined aesthetics and everyday comfort.
@@ -77,8 +77,8 @@ export default function ModularHero() {
             >
               <Typography
                 as="span"
-                variant="body-15"
-                className="-translate-x-[0.375rem] text-center font-normal text-[0.8125rem] text-inherit md:font-medium md:text-[clamp(0.8125rem,0.13vw+0.78rem,0.9375rem)]"
+                variant="cta-15"
+                className="-translate-x-[0.375rem] text-center text-inherit"
               >
                 Contact Us
               </Typography>
@@ -97,8 +97,8 @@ export default function ModularHero() {
             >
               <Typography
                 as="span"
-                variant="body-15"
-                className="text-center font-normal text-[0.75rem] whitespace-nowrap text-inherit md:font-medium md:text-[clamp(0.8125rem,0.13vw+0.78rem,0.9375rem)]"
+                variant="cta-15-compact"
+                className="text-center whitespace-nowrap text-inherit"
               >
                 Explore Our Solutions
               </Typography>
@@ -108,22 +108,22 @@ export default function ModularHero() {
         <aside className="relative z-10 w-full max-w-none shrink-0 bg-white/95 p-7 text-left text-[#292a27] backdrop-blur-[1.65rem] md:mx-0 md:w-[37%] md:max-w-[26.375rem] lg:mt-[1.5rem] lg:min-h-[18.425rem] lg:w-[26.375rem] xl:px-8 xl:py-8">
           <Typography
             as="span"
-            variant="label-12"
-            className="mb-[0.75rem] block font-medium text-[0.6875rem] tracking-[0.12rem] text-[#666a58] uppercase md:mb-[1em] md:text-[clamp(0.5625rem,0.1875vw+0.525rem,0.75rem)]"
+            variant="eyebrow-11"
+            className="mb-[0.75rem] block text-[#666a58] md:mb-[1em]"
           >
             Tattva Modular
           </Typography>
           <Typography
             as="h2"
-            variant="title-24"
-            className="font-semibold text-[clamp(1.25rem,0.3vw+1.15rem,1.5rem)] leading-[1.25] text-inherit"
+            variant="title-24-semibold"
+            className="text-inherit"
           >
             Have a project in mind?
           </Typography>
           <Typography
             as="p"
-            variant="body-15"
-            className="mt-[0.625rem] mb-[1.5rem] font-light text-[clamp(0.875rem,0.1vw+0.84rem,0.9375rem)] leading-[1.55] text-[#706f69] md:my-[0.65em] md:mb-[1.6em] md:font-normal"
+            variant="body-15-responsive"
+            className="mt-[0.625rem] mb-[1.5rem] text-[#706f69] md:my-[0.65em] md:mb-[1.6em]"
           >
             Let’s plan it together. Share your requirements and our team will
             help you explore the right modular solution.
@@ -131,8 +131,8 @@ export default function ModularHero() {
           <a className={cn(MODULAR_BUTTON, "w-full bg-[#292a27] py-[0.85rem]")} href="#estimate">
             <Typography
               as="span"
-              variant="body-15"
-              className="font-medium text-[0.875rem] text-inherit md:text-[0.9375rem]"
+              variant="cta-15-medium"
+              className="text-inherit"
             >
               Get Free Estimate →
             </Typography>

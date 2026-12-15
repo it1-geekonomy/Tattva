@@ -52,12 +52,9 @@ export default function FaqSection() {
           </Typography>
 
           <Typography
-            variant="body-lg"
+            variant="body-lg-relaxed"
             as="p"
-            className={cn(
-              "max-w-md font-normal leading-relaxed",
-              FAQ_FLUID.muted,
-            )}
+            className={cn("max-w-md", FAQ_FLUID.muted)}
           >
             {FAQ_DESCRIPTION}
           </Typography>

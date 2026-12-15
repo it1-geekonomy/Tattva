@@ -15,14 +15,9 @@ export default function AboutBodyText({
 }: AboutBodyTextProps) {
   return (
     <Typography
-      variant="caption"
+      variant="caption-relaxed"
       as="p"
-      className={cn(
-        "w-full font-normal leading-relaxed lg:text-lg lg:leading-relaxed",
-        ABOUT_FLUID.muted,
-        ABOUT_FLUID.bodyMaxW,
-        className
-      )}
+      className={cn("w-full", ABOUT_FLUID.muted, ABOUT_FLUID.bodyMaxW, className)}
     >
       {children}
     </Typography>

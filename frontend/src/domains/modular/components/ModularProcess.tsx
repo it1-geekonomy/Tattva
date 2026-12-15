@@ -33,8 +33,8 @@ export default function ModularProcess() {
         </Typography>
         <Typography
           as="h2"
-          variant="heading-44"
-          className="font-bold leading-[1.12] tracking-[-0.88px] text-inherit"
+          variant="heading-44-bold"
+          className="text-inherit"
         >
           A Simple, Seamless Journey
         </Typography>
@@ -63,15 +63,15 @@ export default function ModularProcess() {
               </Typography>
               <Typography
                 as="h3"
-                variant="body-16"
-                className="text-[1em] font-semibold text-white"
+                variant="body-16-semibold"
+                className="text-white"
               >
                 {title}
               </Typography>
               <Typography
                 as="p"
-                variant="caption-13"
-                className="mx-auto mt-[0.7em] max-w-[10.375rem] font-normal text-[clamp(0.75rem,0.0625vw+0.73rem,0.8125rem)] leading-[1.6254] tracking-normal text-white/60"
+                variant="caption-13-relaxed"
+                className="mx-auto mt-[0.7em] max-w-[10.375rem] text-white/60"
               >
                 {description}
               </Typography>

@@ -53,7 +53,44 @@ export type TypographyVariant =
   | "eyebrow-12"
   | "meta-12"
   | "tag-12"
-  | "caption-12";
+  | "caption-12"
+  | "nav-link"
+  | "brand-wordmark"
+  | "eyebrow-13"
+  | "display-70"
+  | "subtitle-20"
+  | "cta-15"
+  | "cta-15-compact"
+  | "eyebrow-11"
+  | "title-24-semibold"
+  | "body-15-responsive"
+  | "cta-15-medium"
+  | "title-24-regular"
+  | "body-14-light"
+  | "caption-13-relaxed"
+  | "eyebrow-9"
+  | "display-48-light"
+  | "caption-12-relaxed"
+  | "body-16-medium"
+  | "micro-9"
+  | "micro-7"
+  | "label-12-responsive"
+  | "heading-44-semibold"
+  | "body-16-extralight"
+  | "body-14-light-tight"
+  | "overline-10"
+  | "body-14-footer"
+  | "heading-44-tight"
+  | "body-18-semibold"
+  | "body-18-bold"
+  | "heading-44-bold"
+  | "body-16-semibold"
+  | "heading-56-tight"
+  | "label-14-upper"
+  | "caption-relaxed"
+  | "stat-medium"
+  | "body-lg-medium"
+  | "body-lg-relaxed";
 
 export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode;
@@ -261,6 +298,117 @@ const variantStyles: Record<TypographyVariant, string> = {
   // 9px -> 12px
   "caption-12":
     "font-sans font-normal text-[clamp(0.5625rem,0.1875vw+0.525rem,0.75rem)] leading-[1.6667] tracking-normal normal-case",
+
+  "nav-link":
+    "font-sans font-medium text-[clamp(0.875rem,0.22vw+0.8rem,1.125rem)] leading-none tracking-[0.03em] normal-case",
+
+  "brand-wordmark":
+    "font-sans font-semibold text-[clamp(1.125rem,0.2vw+1.05rem,1.25rem)] leading-[1.1] tracking-normal normal-case",
+
+  "eyebrow-13":
+    "font-sans font-normal text-[clamp(0.75rem,0.25vw+0.62rem,0.811875rem)] leading-[1.1085] tracking-[0.09rem] uppercase md:font-semibold",
+
+  "display-70":
+    "font-sans font-semibold text-[clamp(3rem,1.34vw+2.665rem,4.395rem)] leading-[1.3435] tracking-normal uppercase md:leading-[1.2841]",
+
+  "subtitle-20":
+    "font-sans font-light text-[clamp(0.875rem,0.3vw+0.81rem,1.2175rem)] leading-[1.55] tracking-normal normal-case md:font-medium md:leading-[1.6]",
+
+  "cta-15":
+    "font-sans font-normal text-[0.8125rem] leading-[1.2] tracking-normal normal-case md:font-medium md:text-[clamp(0.8125rem,0.13vw+0.78rem,0.9375rem)]",
+
+  "cta-15-compact":
+    "font-sans font-normal text-[0.75rem] leading-[1.2] tracking-normal normal-case md:font-medium md:text-[clamp(0.8125rem,0.13vw+0.78rem,0.9375rem)]",
+
+  "eyebrow-11":
+    "font-sans font-medium text-[0.6875rem] leading-[1.3333] tracking-[0.12rem] uppercase md:text-[clamp(0.5625rem,0.1875vw+0.525rem,0.75rem)]",
+
+  "title-24-semibold":
+    "font-sans font-semibold text-[clamp(1.25rem,0.3vw+1.15rem,1.5rem)] leading-[1.25] tracking-normal normal-case",
+
+  "body-15-responsive":
+    "font-sans font-light text-[clamp(0.875rem,0.1vw+0.84rem,0.9375rem)] leading-[1.55] tracking-normal normal-case md:font-normal",
+
+  "cta-15-medium":
+    "font-sans font-medium text-[0.875rem] leading-[1.2] tracking-normal normal-case md:text-[0.9375rem]",
+
+  "title-24-regular":
+    "font-sans font-normal text-[clamp(1rem,0.7518vw+0.8496rem,1.52625rem)] leading-[1.2854] tracking-normal normal-case",
+
+  "body-14-light":
+    "font-sans font-light text-[clamp(0.75rem,0.1741vw+0.7152rem,0.871875rem)] leading-[1.5] tracking-normal normal-case",
+
+  "caption-13-relaxed":
+    "font-sans font-normal text-[clamp(0.75rem,0.0625vw+0.73rem,0.8125rem)] leading-[1.6254] tracking-normal normal-case",
+
+  "eyebrow-9":
+    "font-sans font-semibold text-[0.5625rem] leading-[0.84375rem] tracking-normal uppercase",
+
+  "display-48-light":
+    "font-sans font-light text-[clamp(1.75rem,1.6071vw+1.4286rem,3rem)] leading-[1.2] tracking-normal normal-case",
+
+  "caption-12-relaxed":
+    "font-sans font-normal text-[0.75rem] leading-[1.9] tracking-normal normal-case",
+
+  "body-16-medium":
+    "font-sans font-medium text-[1rem] leading-[0.981875rem] tracking-normal normal-case",
+
+  "micro-9":
+    "font-sans font-normal text-[0.5625rem] leading-[1.8] tracking-normal normal-case",
+
+  "micro-7":
+    "font-sans font-normal text-[0.4375rem] leading-[0.65625rem] tracking-normal uppercase",
+
+  "label-12-responsive":
+    "font-sans font-semibold text-[clamp(0.6875rem,0.0893vw+0.6696rem,0.75rem)] leading-[1.3333] tracking-[0.1rem] uppercase",
+
+  "heading-44-semibold":
+    "font-sans font-semibold text-[clamp(1.75rem,1.4286vw+1.4643rem,2.75rem)] leading-[1.1818] tracking-normal normal-case",
+
+  "body-16-extralight":
+    "font-sans font-extralight text-[clamp(0.875rem,0.1786vw+0.8393rem,1rem)] leading-[1.5] tracking-normal normal-case",
+
+  "body-14-light-tight":
+    "font-sans font-light text-[clamp(0.75rem,0.1116vw+0.7277rem,0.875rem)] leading-[1.25rem] tracking-normal normal-case",
+
+  "overline-10":
+    "font-sans font-normal text-[0.625rem] leading-[1rem] tracking-[0.125rem] uppercase",
+
+  "body-14-footer":
+    "font-sans font-light text-[0.875rem] leading-[1.421875rem] tracking-normal normal-case",
+
+  "heading-44-tight":
+    "font-sans font-semibold text-[clamp(1.125rem,1.625vw+0.8rem,2.75rem)] leading-[1.12] tracking-[-0.055rem] normal-case",
+
+  "body-18-semibold":
+    "font-sans font-semibold text-[clamp(0.75rem,0.375vw+0.675rem,1.125rem)] leading-[1.375] tracking-[-0.0225rem] normal-case",
+
+  "body-18-bold":
+    "font-sans font-bold text-[clamp(0.75rem,0.375vw+0.675rem,1.125rem)] leading-[1.5556] tracking-[-0.02em] normal-case",
+
+  "heading-44-bold":
+    "font-sans font-bold text-[clamp(1.125rem,1.625vw+0.8rem,2.75rem)] leading-[1.12] tracking-[-0.055rem] normal-case",
+
+  "body-16-semibold":
+    "font-sans font-semibold text-[1em] leading-[1.5] tracking-normal normal-case",
+
+  "heading-56-tight":
+    "font-sans font-medium text-[clamp(1.25rem,2.25vw+0.8rem,3.5rem)] leading-[1.12] tracking-normal normal-case",
+
+  "label-14-upper":
+    "font-sans font-semibold text-[clamp(0.625rem,0.25vw+0.575rem,0.875rem)] leading-none tracking-normal uppercase",
+
+  "caption-relaxed":
+    "font-sans font-normal text-[clamp(0.6875rem,0.25vw+0.6375rem,0.9375rem)] leading-relaxed tracking-normal normal-case lg:text-lg lg:leading-relaxed",
+
+  "stat-medium":
+    "font-sans font-medium text-[clamp(1.1875rem,2vw+0.7875rem,3.1875rem)] leading-tight tracking-[-0.02em] normal-case sm:leading-relaxed",
+
+  "body-lg-medium":
+    "font-sans font-medium text-[clamp(0.6875rem,0.3125vw+0.625rem,1rem)] leading-snug tracking-normal normal-case sm:leading-relaxed",
+
+  "body-lg-relaxed":
+    "font-sans font-normal text-[clamp(0.6875rem,0.3125vw+0.625rem,1rem)] leading-relaxed tracking-normal normal-case",
 };
 
 const Typography: React.FC<TypographyProps> = ({

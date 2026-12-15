@@ -80,22 +80,22 @@ export default function ModularEstimateForm() {
         <div className="text-center md:text-left">
           <Typography
             as="span"
-            variant="label-12"
-            className="mb-[0.5rem] block text-[clamp(0.6875rem,0.0893vw+0.6696rem,0.75rem)] text-[#B5A99A] uppercase"
+            variant="label-12-responsive"
+            className="mb-[0.5rem] block text-[#B5A99A]"
           >
             Get Started
           </Typography>
           <Typography
             as="h2"
-            variant="heading-44"
-            className="font-semibold text-[clamp(1.75rem,1.4286vw+1.4643rem,2.75rem)] text-inherit"
+            variant="heading-44-semibold"
+            className="text-inherit"
           >
             Get Your Free Estimate
           </Typography>
           <Typography
             as="p"
-            variant="body-16"
-            className="mx-auto mt-[1rem] mb-[1.75rem] w-full max-w-[28.5rem] font-extralight text-[clamp(0.875rem,0.1786vw+0.8393rem,1rem)] text-white/75 md:mx-0"
+            variant="body-16-extralight"
+            className="mx-auto mt-[1rem] mb-[1.75rem] w-full max-w-[28.5rem] text-white/75 md:mx-0"
           >
             Tell us about your space and requirements. Our team will help you
             explore the right modular solution.
@@ -121,8 +121,8 @@ export default function ModularEstimateForm() {
                 />
                 <Typography
                   as="span"
-                  variant="body-15"
-                  className="font-light text-[clamp(0.75rem,0.1116vw+0.7277rem,0.875rem)] leading-[1.25rem] tracking-normal text-inherit"
+                  variant="body-14-light-tight"
+                  className="text-inherit"
                 >
                   {item}
                 </Typography>
@@ -269,8 +269,8 @@ export default function ModularEstimateForm() {
           >
             <Typography
               as="span"
-              variant="body-15"
-              className="font-medium text-[0.9375rem] text-inherit"
+              variant="cta-15-medium"
+              className="text-inherit"
             >
               Submit Enquiry →
             </Typography>
