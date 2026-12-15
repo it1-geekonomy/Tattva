@@ -80,7 +80,7 @@ export default function ModularFooter() {
         <div className="grid grid-cols-2 gap-x-5 gap-y-1.5 md:grid-cols-[1.5fr_0.65fr_1.05fr_1.12fr] md:gap-[3vw]">
           <div className="contents md:block">
             <div className="max-md:col-span-full max-md:mx-auto max-md:justify-self-center max-md:text-center">
-              <BrandLogo dark />
+              <BrandLogo dark bordered={false} />
             </div>
             <Typography
               as="span"

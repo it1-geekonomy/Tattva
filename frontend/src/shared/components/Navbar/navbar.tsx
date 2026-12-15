@@ -37,7 +37,7 @@ const NAVBAR_CONFIG = {
     brandDark: true,
     toggleVariant: "dark" as const,
     headerClass:
-      "fixed inset-x-0 top-0 z-50 w-full border-b border-white/15 bg-[#1a1612]/55 backdrop-blur-md",
+      "fixed inset-x-0 top-0 z-50 w-full border-b border-white/10 bg-black/20 backdrop-blur-[3.2869rem]",
     navBgClass: "",
     linkTextClass: "text-white transition-colors",
     linkHoverClass: "transition-opacity hover:opacity-80",
@@ -94,7 +94,7 @@ export default function Navbar({
   return (
     <header className={theme.headerClass}>
       <nav
-        className={`relative z-50 flex h-15 w-full items-center justify-between gap-1 px-3 lg:grid lg:h-17 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-6 lg:px-4 xl:h-22 xl:px-[6.25vw] ${theme.navBgClass}`}
+        className={`relative z-50 flex h-[3.875rem] w-full items-center justify-between gap-1 px-8 lg:grid lg:h-17 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-6 lg:px-4 xl:h-22 xl:px-[6.25vw] ${theme.navBgClass}`}
       >
         <BrandLogo dark={theme.brandDark} />
 
@@ -137,7 +137,7 @@ export default function Navbar({
             />
           </div>
 
-          {/* Borderless hamburger: two lines morph into an X. Smaller below 640px */}
+          {/* Three-line hamburger morphing into an X */}
           <button
             type="button"
             className="group relative size-9 shrink-0 cursor-pointer lg:hidden sm:size-11"
@@ -146,19 +146,20 @@ export default function Navbar({
             aria-controls={theme.mobileNavId}
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="absolute left-1/2 top-1/2 block size-[18px] -translate-x-1/2 -translate-y-1/2 sm:size-[22px]">
+            <span className="absolute left-1/2 top-1/2 block size-[1.375rem] -translate-x-1/2 -translate-y-1/2">
               <span
-                className={`absolute right-0 top-1/2 h-[1.5px] w-full rounded-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${theme.barColorClass} ${
-                  open
-                    ? "translate-y-0 rotate-45"
-                    : "-translate-y-[3.5px] sm:-translate-y-1"
+                className={`absolute left-0 top-1/2 h-[0.125rem] w-full rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none ${theme.barColorClass} ${
+                  open ? "translate-y-0 rotate-45" : "-translate-y-[0.375rem]"
                 }`}
               />
               <span
-                className={`absolute right-0 top-1/2 h-[1.5px] rounded-full transition-[width,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${theme.barColorClass} ${
-                  open
-                    ? "w-full translate-y-0 -rotate-45"
-                    : "w-2/3 translate-y-[3.5px] group-hover:w-full sm:translate-y-1"
+                className={`absolute left-0 top-1/2 h-[0.125rem] w-full rounded-full transition-opacity duration-200 motion-reduce:transition-none ${theme.barColorClass} ${
+                  open ? "opacity-0" : "opacity-100"
+                }`}
+              />
+              <span
+                className={`absolute left-0 top-1/2 h-[0.125rem] w-full rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none ${theme.barColorClass} ${
+                  open ? "translate-y-0 -rotate-45" : "translate-y-[0.375rem]"
                 }`}
               />
             </span>
