@@ -7,13 +7,12 @@ import {
   MODULAR_NOTE,
   MODULAR_SPLIT,
   MODULAR_THREE,
-  MODULAR_WRAP,
 } from "../constants/styles";
 
 export default function ModularInsights() {
   return (
-    <section id="insights" className="bg-[#f6f3ee] py-9 md:py-[5vw]">
-      <div className={MODULAR_WRAP}>
+    <section id="insights" className="bg-[#f6f3ee] py-12 md:pt-[6vw] md:pb-[5vw]">
+      <div className="mx-auto w-[90%] md:w-[84%] xl:max-w-[88.75rem]">
         <div className={cn(MODULAR_SPLIT, "items-center text-center md:items-end md:text-left")}>
           <div>
             <Typography
@@ -26,7 +25,7 @@ export default function ModularInsights() {
             <Typography
               as="h2"
               variant="heading-44"
-              className="font-bold leading-[1.12] tracking-[-0.88px] text-inherit"
+              className="font-semibold leading-[1.12] tracking-[-0.88px] text-inherit"
             >
               Ideas &amp; Guides for a Better
               <br className="hidden md:inline" /> Home
@@ -64,7 +63,7 @@ export default function ModularInsights() {
               <Typography
                 as="h3"
                 variant="body-18"
-                className="font-bold leading-[1.375] tracking-[-0.36px] text-inherit"
+                className="font-semibold leading-[1.375] tracking-[-0.36px] text-inherit"
               >
                 {title}
               </Typography>

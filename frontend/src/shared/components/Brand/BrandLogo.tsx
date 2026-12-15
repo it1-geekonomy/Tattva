@@ -13,8 +13,8 @@ export default function BrandLogo({ dark = false }: { dark?: boolean }) {
     >
       <span
         className={cn(
-          "flex h-12 w-9 shrink-0 items-center justify-center border",
-          dark ? "border-[#7D7D80]" : "border-[#494949]",
+          "flex h-[3.125rem] w-[2rem] shrink-0 items-center justify-center",
+          !dark && "border border-[#494949]"
         )}
       >
         <Image
@@ -23,7 +23,7 @@ export default function BrandLogo({ dark = false }: { dark?: boolean }) {
           width={28}
           height={40}
           priority
-          className={cn("h-10 w-7 object-contain", dark && "brightness-150")}
+          className={cn("h-[2.5rem] w-[1.75rem] object-contain", dark && "brightness-150")}
         />
       </span>
       <span className="flex flex-col items-start text-left">
@@ -32,7 +32,7 @@ export default function BrandLogo({ dark = false }: { dark?: boolean }) {
           as="span"
           className={cn(
             fontMontblanc,
-            "font-semibold leading-none text-[#910F33]"
+            "font-semibold text-[clamp(1.125rem,0.2vw+1.05rem,1.25rem)] leading-[1.1] text-[#910F33]"
           )}
         >
           Tattva
@@ -42,7 +42,7 @@ export default function BrandLogo({ dark = false }: { dark?: boolean }) {
           as="span"
           className={cn(
             fontMontserrat,
-            "font-semibold leading-none",
+            "font-semibold text-[clamp(1.125rem,0.2vw+1.05rem,1.25rem)] leading-[1.1]",
             dark ? "text-white" : "text-[#494949]"
           )}
         >

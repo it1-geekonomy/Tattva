@@ -10,7 +10,7 @@ export default function ModularServices() {
       id="services"
       className="bg-[#f6f3ee] py-9 md:py-[5vw]"
     >
-      <div className="mx-auto w-[90%] md:w-[87.5%] max-w-screen-2xl">
+      <div className="mx-auto w-[90%] md:w-[87.5%]">
         <div className={cn(MODULAR_SPLIT, "items-center text-center md:mb-[5vw] md:items-center md:text-left")}>
           <div>
             <Typography
@@ -50,7 +50,7 @@ export default function ModularServices() {
           </div>
         </div>
 
-      <div className="grid grid-cols-1 gap-[0.15rem] sm:grid-cols-2 sm:gap-[0.125rem]">
+      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-1.5">
         {services.map(({ name, copy, asset }) => (
           <article
             key={name}
@@ -70,14 +70,14 @@ export default function ModularServices() {
               <Typography
                 as="h3"
                 variant="title-24"
-                className="text-base leading-[1.2] text-inherit sm:text-inherit"
+                className="font-normal text-[clamp(1rem,0.7518vw+0.8496rem,1.52625rem)] leading-[1.2854] tracking-normal text-inherit"
               >
                 {name}
               </Typography>
               <Typography
                 as="p"
                 variant="body-16"
-                className="mt-[0.1rem] text-xs leading-[1.25] text-white sm:mt-[0.8em] sm:text-inherit"
+                className="mt-[0.1rem] font-light text-[clamp(0.75rem,0.1741vw+0.7152rem,0.871875rem)] leading-[1.5] tracking-normal text-white sm:mt-[1.08em]"
               >
                 {copy}
               </Typography>

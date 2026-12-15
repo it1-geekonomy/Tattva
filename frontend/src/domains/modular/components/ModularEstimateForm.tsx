@@ -6,7 +6,7 @@ import { CircleCheck } from "lucide-react";
 import Typography from "@/lib/Typography";
 import { cn } from "@/lib/utils";
 import { solutions } from "../constants/home";
-import { MODULAR_BUTTON, MODULAR_WRAP } from "../constants/styles";
+import { MODULAR_BUTTON } from "../constants/styles";
 
 const ESTIMATE_HIGHLIGHTS = [
   "No obligation, no pressure — just a tailored consultation.",
@@ -15,10 +15,10 @@ const ESTIMATE_HIGHLIGHTS = [
 ] as const;
 
 const INPUT_CLASS =
-  "mt-[0.6em] block w-full border border-[#d8d1c6] bg-transparent px-3 py-2.5 text-[clamp(0.75rem,0.2vw+0.7rem,0.9375rem)] font-normal placeholder:text-[clamp(0.7rem,0.2vw+0.65rem,0.875rem)] lg:px-[1em] lg:py-[0.9em]";
+  "mt-[0.6em] block w-full border border-[#d8d1c6] bg-transparent px-3 py-2.5 text-[clamp(0.8125rem,0.0893vw+0.7946rem,0.875rem)] font-normal placeholder:text-[clamp(0.75rem,0.1786vw+0.7143rem,0.875rem)] lg:px-[1em] lg:py-[0.9em]";
 
 const LABEL_CLASS =
-  "mb-[1.4em] block min-w-0 flex-1 text-[clamp(0.75rem,0.15vw+0.7rem,0.875rem)] font-semibold";
+  "mb-[1.15rem] block min-w-0 flex-1 text-[clamp(0.75rem,0.0893vw+0.7321rem,0.8125rem)] font-semibold";
 
 type FieldName = "name" | "phone" | "email" | "projectType" | "message";
 type FormErrors = Partial<Record<FieldName, string>>;
@@ -71,35 +71,36 @@ export default function ModularEstimateForm() {
 
   return (
     <section
-      className="bg-[#67182e] py-9 text-white md:py-[4.5vw]"
+      className="w-full bg-[#67182e] py-10 text-white md:py-[5.5rem]"
       id="estimate"
     >
       <div
-        className={cn(
-          MODULAR_WRAP,
-          "grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_1.12fr] md:gap-[8vw]"
-        )}
+        className="mx-auto grid w-[90%] grid-cols-1 items-center gap-8 md:w-[87.5%] md:grid-cols-[1fr_1.15fr] md:gap-[6vw] xl:max-w-[88rem] xl:grid-cols-[1fr_41.5rem]"
       >
         <div className="text-center md:text-left">
           <Typography
             as="span"
             variant="label-12"
-            className="mb-[1.2em] block text-[#B5A99A] uppercase"
+            className="mb-[0.5rem] block text-[clamp(0.6875rem,0.0893vw+0.6696rem,0.75rem)] text-[#B5A99A] uppercase"
           >
             Get Started
           </Typography>
-          <Typography as="h2" variant="heading-44" className="text-inherit">
+          <Typography
+            as="h2"
+            variant="heading-44"
+            className="font-semibold text-[clamp(1.75rem,1.4286vw+1.4643rem,2.75rem)] text-inherit"
+          >
             Get Your Free Estimate
           </Typography>
           <Typography
             as="p"
             variant="body-16"
-            className="mx-auto my-[2em] w-full max-w-md text-[#dfc6ce] md:mx-0"
+            className="mx-auto mt-[1rem] mb-[1.75rem] w-full max-w-[28.5rem] font-extralight text-[clamp(0.875rem,0.1786vw+0.8393rem,1rem)] text-white/75 md:mx-0"
           >
             Tell us about your space and requirements. Our team will help you
             explore the right modular solution.
           </Typography>
-          <div className="relative mx-auto my-[2em] aspect-[456/322] w-full max-w-md overflow-hidden md:mx-0">
+          <div className="relative mx-auto my-[1.75rem] aspect-[456/322] w-full max-w-[28.5rem] overflow-hidden md:mx-0">
             <Image
               src="/images/modular/estimate.webp"
               fill
@@ -108,17 +109,21 @@ export default function ModularEstimateForm() {
               className="object-cover"
             />
           </div>
-          <ul className="mx-auto w-fit max-w-md text-left md:mx-0">
+          <ul className="mx-auto w-fit max-w-[28.5rem] text-left md:mx-0">
             {ESTIMATE_HIGHLIGHTS.map((item) => (
               <li
                 key={item}
-                className="mt-[1em] flex items-start gap-3 text-[#dfc6ce]"
+                className="mt-[1em] flex items-start gap-3 text-white/75"
               >
                 <CircleCheck
                   aria-hidden="true"
                   className="mt-[0.15em] size-[1.2em] flex-none text-[#B5A99A]"
                 />
-                <Typography as="span" variant="body-15" className="text-inherit">
+                <Typography
+                  as="span"
+                  variant="body-15"
+                  className="font-light text-[clamp(0.75rem,0.1116vw+0.7277rem,0.875rem)] leading-[1.25rem] tracking-normal text-inherit"
+                >
                   {item}
                 </Typography>
               </li>
@@ -130,7 +135,7 @@ export default function ModularEstimateForm() {
           aria-label="Free estimate"
           noValidate
           onSubmit={handleSubmit}
-          className="bg-[#fcfaf7] p-6 text-[#292a27] md:p-[2.1vw]"
+          className="w-full max-w-[41.5rem] bg-[#fcfbf8] p-6 text-[#292a27] md:flex md:min-h-[35.7rem] md:flex-col md:justify-between md:p-[2.5rem]"
         >
           <label className={LABEL_CLASS}>
             Full Name <span className="text-red-600">*</span>
@@ -244,7 +249,7 @@ export default function ModularEstimateForm() {
               aria-invalid={Boolean(errors.message)}
               className={cn(
                 INPUT_CLASS,
-                "min-h-28 resize-y",
+                "min-h-[6.5rem] resize-y",
                 errors.message && "border-red-600"
               )}
             />
@@ -262,7 +267,11 @@ export default function ModularEstimateForm() {
               "w-full cursor-pointer bg-[#292a27] text-[0.9em]"
             )}
           >
-            <Typography as="span" variant="body-xl" className="text-inherit">
+            <Typography
+              as="span"
+              variant="body-15"
+              className="font-medium text-[0.9375rem] text-inherit"
+            >
               Submit Enquiry →
             </Typography>
           </button>

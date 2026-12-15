@@ -17,7 +17,7 @@ export default function AboutStatItem({
   return (
     <div
       className={cn(
-        "flex w-36 shrink-0 flex-col sm:w-40 lg:w-auto lg:min-w-30",
+        "flex w-36 shrink-0 flex-col sm:w-40 lg:w-full",
         className
       )}
     >

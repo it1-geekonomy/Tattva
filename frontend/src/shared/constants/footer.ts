@@ -33,14 +33,14 @@ export const SOCIAL_ICONS = [
     href: "https://www.instagram.com/tattva_lifespaces/?hl=en",
   },
   {
-    label: "LinkedIn",
-    src: "/images/footer/linkedin1.svg",
-    href: "https://www.linkedin.com/",
-  },
-  {
     label: "Facebook",
     src: "/images/footer/facebook1.svg",
     href: "https://www.facebook.com/",
+  },
+  {
+    label: "LinkedIn",
+    src: "/images/footer/linkedin1.svg",
+    href: "https://www.linkedin.com/",
   },
 ] as const;
 

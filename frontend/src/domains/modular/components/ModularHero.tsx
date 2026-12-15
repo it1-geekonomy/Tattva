@@ -1,5 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
+  ArrowRight,
   CircleCheck,
   Layers,
   PanelsLeftBottom,
@@ -36,14 +38,14 @@ export default function ModularHero() {
           <Typography
             as="span"
             variant="meta-12"
-            className="mb-[clamp(0.875rem,1.17vw,1.4069rem)] block text-white uppercase"
+            className="mb-[clamp(0.875rem,1.17vw,1.4069rem)] block text-[clamp(0.6875rem,0.25vw+0.587rem,0.811875rem)] leading-[1.1085] tracking-[0.09rem] text-white uppercase"
           >
             Modular Interiors
           </Typography>
           <Typography
             as="h1"
             variant="hero"
-            className="font-semibold leading-[1.2] tracking-normal text-inherit uppercase"
+            className="font-semibold text-[clamp(1.75rem,3.7786vw+0.994rem,4.395rem)] leading-[1.2841] tracking-normal text-inherit uppercase"
           >
             Designed around
             <br />
@@ -52,37 +54,50 @@ export default function ModularHero() {
           <Typography
             as="p"
             variant="h3"
-            className="my-4 mb-6 max-w-2xl leading-[1.6] text-white md:my-[clamp(1.5rem,2vw,2rem)] md:mb-[clamp(3rem,4vw,4rem)]"
+            className="my-4 mb-6 max-w-[42.1225rem] text-[clamp(0.875rem,0.4893vw+0.777rem,1.2175rem)] leading-[1.6] tracking-normal text-white md:my-[clamp(1.5rem,2vw,2rem)] md:mb-[clamp(3rem,4vw,4rem)]"
           >
             Thoughtfully crafted modular interiors that bring together
             functionality, refined aesthetics and everyday comfort.
           </Typography>
           <div className="flex flex-wrap justify-center gap-3 md:justify-start">
-            <a
+            <Link
               className={cn(
                 MODULAR_BUTTON,
-                "min-h-9 px-[1.05em] py-[0.65em]"
+                "relative min-h-11 min-w-[12.5rem] justify-center px-[1.5em] py-[0.8em]"
               )}
-              href="#estimate"
+              href="/modular/contact-us"
             >
-              <Typography as="span" variant="body-xl" className="text-inherit">
-                Get Free Estimate →
+              <Typography
+                as="span"
+                variant="body-15"
+                className="-translate-x-[0.375rem] text-center font-medium text-[clamp(0.8125rem,0.13vw+0.78rem,0.9375rem)] text-inherit"
+              >
+                Contact Us
               </Typography>
-            </a>
+              <ArrowRight
+                aria-hidden="true"
+                className="absolute top-1/2 right-[1rem] size-[1.125rem] -translate-y-1/2 shrink-0"
+                strokeWidth={1.75}
+              />
+            </Link>
             <a
               className={cn(
                 MODULAR_OUTLINE,
-                "min-h-9 px-[1.05em] py-[0.65em]"
+                "min-h-11 min-w-[12.5rem] justify-center px-[1.5em] py-[0.8em]"
               )}
               href="#services"
             >
-              <Typography as="span" variant="body-xl" className="text-inherit">
+              <Typography
+                as="span"
+                variant="body-15"
+                className="font-medium text-[clamp(0.8125rem,0.13vw+0.78rem,0.9375rem)] text-inherit"
+              >
                 Explore Our Solutions
               </Typography>
             </a>
           </div>
         </div>
-        <aside className="relative z-10 mx-auto w-full max-w-sm shrink-0 bg-[#faf9f7] px-6 py-6 text-center text-[#292a27] md:mx-0 md:w-[37%] md:max-w-md md:text-left lg:w-[27%] xl:px-8 xl:py-8">
+        <aside className="relative z-10 mx-auto w-full max-w-sm shrink-0 bg-white/95 px-6 py-6 text-center text-[#292a27] backdrop-blur-[1.65rem] md:mx-0 md:w-[37%] md:max-w-[26.375rem] md:text-left lg:mt-[1.5rem] lg:min-h-[18.425rem] lg:w-[26.375rem] xl:px-8 xl:py-8">
           <Typography
             as="span"
             variant="label-12"

@@ -13,7 +13,7 @@ export default function AboutStatRow({ stat, className }: AboutStatRowProps) {
   return (
     <div
       className={cn(
-        "flex w-full min-w-0 flex-row items-start gap-4 sm:gap-6 lg:items-center lg:gap-10 xl:gap-16",
+        "flex w-full min-w-0 flex-row items-start gap-4 sm:gap-6 lg:grid lg:grid-cols-[minmax(14rem,0.42fr)_minmax(0,1fr)] lg:items-start lg:gap-10 xl:gap-16",
         className
       )}
     >

@@ -14,10 +14,10 @@ import {
 
 /**
  * Home FAQ — two columns on desktop (intro + accordion), stacked on mobile.
- * Only one item open at a time; all closed by default.
+ * Only one item open at a time; first item open by default.
  */
 export default function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
 
   return (
     <section

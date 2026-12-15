@@ -18,7 +18,7 @@ export default function AboutBodyText({
       variant="caption"
       as="p"
       className={cn(
-        "w-full font-medium leading-relaxed lg:text-xl lg:leading-relaxed",
+        "w-full font-normal leading-relaxed lg:text-lg lg:leading-relaxed",
         ABOUT_FLUID.muted,
         ABOUT_FLUID.bodyMaxW,
         className

@@ -32,8 +32,8 @@ export default function HeroPanelCard({
       data-hero-panel={index}
       className={cn(
         "cursor-pointer",
-        hovered && "z-20",
-        className
+        className,
+        hovered && "z-20"
       )}
       onMouseEnter={() => onHoverChange?.(index)}
       onMouseLeave={() => onHoverChange?.(null)}
