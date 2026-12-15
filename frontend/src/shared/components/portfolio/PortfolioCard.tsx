@@ -57,9 +57,9 @@ export default function PortfolioCard({
 
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 sm:size-14.5 items-center justify-center rounded-md bg-[#F5F2EC] text-[#721325] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#F5F2EC] text-[#721325] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:size-11 lg:size-12 xl:size-14.5"
           >
-            <ArrowUpRight className="size-4 sm:size-5" strokeWidth={1.75} />
+            <ArrowUpRight className="size-4 xl:size-6" strokeWidth={1.75} />
           </span>
         </div>
       </Link>

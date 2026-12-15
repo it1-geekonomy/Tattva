@@ -25,7 +25,10 @@ const PREMIUM_DYNAMIC = [
   /^\/featured-projects\/[^/]+$/,
 ] as const;
 
-const MODULAR_DYNAMIC = [/^\/portfolio\/[^/]+$/] as const;
+const MODULAR_DYNAMIC = [
+  /^\/portfolio\/[^/]+$/, 
+  /^\/services\/[^/]+$/,
+] as const;
 
 export function isPremiumPath(pathname: string): boolean {
   if (pathname === "/") return true;

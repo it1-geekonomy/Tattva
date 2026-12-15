@@ -1,3 +1,5 @@
+import type { ServicesProcessProps } from "../components/ServicesProcess";
+
 export const steps = [
     {
       number: "01",
@@ -18,3 +20,7 @@ export const steps = [
         "Your approved design moves into manufacturing and installation. Our in-house team coordinates each stage through to the final quality checks.",
     },
   ];
+
+export const SERVICE_DETAIL_PROCESS: ServicesProcessProps = {
+  className: "bg-[#F5F2EF]",
+};

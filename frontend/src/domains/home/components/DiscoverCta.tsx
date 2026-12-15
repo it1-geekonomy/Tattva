@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export default function DiscoverCta({ className }: { className?: string }) {
   return (
     <Link
-      href="#projects"
+      href="/featured-projects"
       className={cn(
         "min-w-60 bg-[image:var(--tattva-cta-gradient)] text-white focus-visible:outline-tattva-ink",
         HERO_CTA_BASE,

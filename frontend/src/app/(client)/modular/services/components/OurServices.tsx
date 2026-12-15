@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import Typography from "@/lib/Typography";
 import { services } from "../const/ourservices";
 
@@ -38,17 +39,19 @@ export default function OurServices() {
       </div>
 
       <div className="grid grid-cols-1 gap-1 bg-white md:grid-cols-2">
-        {services.map(({ title, description, image, alt }) => (
-          <article
-            key={title}
-            className="relative isolate flex min-h-64 min-w-0 items-end overflow-hidden bg-tattva-ink lg:aspect-2/1"
+        {services.map(({ title, description, image, alt, href }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-label={title}
+            className="group relative isolate flex min-h-64 min-w-0 items-end overflow-hidden bg-tattva-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white lg:aspect-2/1"
           >
             <Image
               src={image}
               alt={alt}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
+              className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105"
             />
             <div className="relative z-10 min-w-0 w-full flex-1 px-6 py-8 text-right wrap-break-word lg:px-16 lg:py-12">
               <Typography
@@ -62,7 +65,7 @@ export default function OurServices() {
                 {description}
               </Typography>
             </div>
-          </article>
+          </Link>
         ))}
       </div>
     </section>
