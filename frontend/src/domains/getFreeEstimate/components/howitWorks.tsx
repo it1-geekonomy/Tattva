@@ -103,7 +103,7 @@ export default function HowItWorks() {
       className="w-full bg-[#F6F3EE] px-[clamp(20px,6.04vw,116px)] py-[clamp(40px,5vw,96px)]"
     >
       <div className="flex flex-col gap-[clamp(28px,3.5vw,56px)] lg:flex-row lg:items-center lg:gap-[clamp(24px,3vw,56px)]">
-        <div className="flex flex-col gap-[clamp(8px,0.9vw,16px)] text-center lg:w-[clamp(200px,20vw,380px)] lg:shrink-0 lg:text-left">
+        <div className="flex flex-col gap-[clamp(12px,1.2vw,18px)] lg:gap-[clamp(28px,4vw,38px)] text-center lg:w-[clamp(200px,20vw,380px)] lg:shrink-0 lg:text-left">
           <Typography
             variant="display-mobile"
             as="h2"

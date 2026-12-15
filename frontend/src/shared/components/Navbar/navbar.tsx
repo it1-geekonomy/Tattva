@@ -1,15 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  type MouseEvent,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { usePathname } from "next/navigation";
+import { type ReactNode, useEffect, useState } from "react";
 import Typography from "@/lib/Typography";
 import { BrandLogo } from "@/shared/components/Brand";
 import { type Category } from "@/shared/constants/category";
@@ -19,9 +12,6 @@ import {
   NAV_LINKS,
 } from "@/shared/constants/navbar";
 import { CategoryToggle } from "./categorytoggle";
-
-// Must match the closing duration (duration-360) of the drawer below.
-const DRAWER_CLOSE_MS = 360;
 
 const NAVBAR_CONFIG = {
   Premium: {
@@ -66,27 +56,19 @@ export default function Navbar({
 }: {
   category?: Category;
 }) {
-  const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const navigateTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  );
   const theme = NAVBAR_CONFIG[category];
 
-  // Close the drawer first, then navigate once the close animation is done.
-  const navigateAfterClose = useCallback(
-    (href: string) => {
-      setOpen(false);
-      clearTimeout(navigateTimer.current);
-      navigateTimer.current = setTimeout(() => {
-        router.push(href);
-      }, DRAWER_CLOSE_MS);
-    },
-    [router],
-  );
+  // Safety net: always close the drawer when the route or hash changes.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
-    return () => clearTimeout(navigateTimer.current);
+    const closeOnHashChange = () => setOpen(false);
+    window.addEventListener("hashchange", closeOnHashChange);
+    return () => window.removeEventListener("hashchange", closeOnHashChange);
   }, []);
 
   useEffect(() => {
@@ -207,7 +189,7 @@ export default function Navbar({
               >
                 <MobileNavItem
                   href={href}
-                  onNavigate={navigateAfterClose}
+                  onNavigate={() => setOpen(false)}
                   className={`block ${theme.mobileLinkClass}`}
                 >
                   <span
@@ -263,7 +245,7 @@ export default function Navbar({
 }
 
 // Renders a Link when href is set, otherwise plain text (page not built yet).
-// A normal click closes the drawer first and navigates after it has closed.
+// The link navigates normally; the drawer closes on the same click.
 function MobileNavItem({
   href,
   onNavigate,
@@ -271,7 +253,7 @@ function MobileNavItem({
   children,
 }: {
   href: string | null;
-  onNavigate: (href: string) => void;
+  onNavigate: () => void;
   className: string;
   children: ReactNode;
 }) {
@@ -279,24 +261,8 @@ function MobileNavItem({
     return <span className={`${className} cursor-default`}>{children}</span>;
   }
 
-  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    // Let the browser handle new-tab / new-window clicks normally.
-    if (
-      event.defaultPrevented ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.button !== 0
-    ) {
-      return;
-    }
-    event.preventDefault();
-    onNavigate(href);
-  };
-
   return (
-    <Link href={href} onClick={handleClick} className={className}>
+    <Link href={href} onClick={onNavigate} className={className}>
       {children}
     </Link>
   );
