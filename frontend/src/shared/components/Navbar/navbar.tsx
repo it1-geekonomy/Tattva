@@ -21,7 +21,7 @@ const NAVBAR_CONFIG = {
     toggleVariant: "light" as const,
     headerClass: "sticky top-0 z-50 w-full bg-white",
     navBgClass: "bg-white",
-    linkTextClass: "text-[#353535]",
+    linkTextClass: "font-medium text-[#353535]",
     linkHoverClass: "transition-colors",
     barColorClass: "bg-[#3A2E31]",
     drawerBgClass: "bg-white",
@@ -39,7 +39,7 @@ const NAVBAR_CONFIG = {
     headerClass:
       "fixed inset-x-0 top-0 z-50 w-full border-b border-white/10 bg-black/20 backdrop-blur-[3.2869rem]",
     navBgClass: "",
-    linkTextClass: "text-white transition-colors",
+    linkTextClass: "font-normal text-white transition-colors",
     linkHoverClass: "transition-opacity hover:opacity-80",
     barColorClass: "bg-white",
     drawerBgClass: "bg-black",
@@ -94,11 +94,11 @@ export default function Navbar({
   return (
     <header className={theme.headerClass}>
       <nav
-        className={`relative z-50 flex h-[3.875rem] w-full items-center justify-between gap-1 px-8 lg:grid lg:h-17 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-6 lg:px-4 xl:h-22 xl:px-[6.25vw] ${theme.navBgClass}`}
+        className={`relative z-50 flex h-[3.875rem] w-full items-center justify-between gap-1 px-8 lg:grid lg:h-17 lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:px-4 xl:h-22 xl:px-[6.25vw] ${theme.navBgClass}`}
       >
         <BrandLogo dark={theme.brandDark} />
 
-        <ul className="hidden items-center lg:flex lg:justify-self-center lg:gap-3 xl:gap-4 min-[85rem]:gap-5 2xl:gap-10">
+        <ul className="hidden items-center lg:flex lg:-translate-x-[1.5rem] lg:justify-self-center lg:gap-3 xl:gap-4 min-[85rem]:gap-5 2xl:gap-[2.33rem]">
           {theme.links.map(({ label, href }) => (
             <li key={label} className="whitespace-nowrap">
               {href ? (
@@ -107,18 +107,18 @@ export default function Navbar({
                   className={`whitespace-nowrap ${theme.linkHoverClass}`}
                 >
                   <Typography
-                    variant="body-lg"
+                    variant="body-18"
                     as="span"
-                    className={`whitespace-nowrap font-medium ${theme.linkTextClass}`}
+                    className={`whitespace-nowrap text-[clamp(0.875rem,0.22vw+0.8rem,1.125rem)] leading-none tracking-[0.03em] ${theme.linkTextClass}`}
                   >
                     {label}
                   </Typography>
                 </Link>
               ) : (
                 <Typography
-                  variant="body-lg"
+                  variant="body-18"
                   as="span"
-                  className={`whitespace-nowrap font-medium ${theme.linkTextClass}`}
+                  className={`whitespace-nowrap text-[clamp(0.875rem,0.22vw+0.8rem,1.125rem)] leading-none tracking-[0.03em] ${theme.linkTextClass}`}
                 >
                   {label}
                 </Typography>
