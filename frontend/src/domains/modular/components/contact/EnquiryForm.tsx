@@ -67,10 +67,10 @@ export default function EnquiryForm() {
       noValidate
       onSubmit={handleSubmit}
       onChange={clearError}
-      className="flex w-full flex-col gap-6 border border-[#DEDAD1] bg-[#FFFFFF] p-5 sm:p-6 xl:p-10"
+      className="flex w-full flex-col gap-6 border border-[#DEDAD1] bg-[#FFFFFF] p-5 sm:p-6 lg:h-full xl:p-10 2xl:h-auto 2xl:gap-3 2xl:p-11"
     >
       <div className="flex flex-col gap-2.5">
-        <Typography variant="body-lg" className="text-left font-semibold text-[#AC2A4E] uppercase">
+        <Typography variant="body-lg" className="text-left font-semibold text-[#AC2A4E] uppercase tracking-[0.13rem]">
           {eyebrow}
         </Typography>
         <Typography variant="display-2xl" as="h2" className="text-left font-medium text-[#0D0D0D]">
@@ -78,63 +78,66 @@ export default function EnquiryForm() {
         </Typography>
       </div>
 
-      <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-5 lg:grid-cols-1 xl:grid-cols-2">
-        <TextField
-          id="name"
-          label={fields.name.label}
-          placeholder={fields.name.placeholder}
-          autoComplete="name"
-          onChange={handleNameChange}
+      {/* Fields: ~43px between rows at 1536px+ (Figma ~43px, snapped to 44px). */}
+      <div className="flex flex-col gap-6 2xl:gap-11">
+        <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-5 2xl:gap-y-11">
+          <TextField
+            id="name"
+            label={fields.name.label}
+            placeholder={fields.name.placeholder}
+            autoComplete="name"
+            onChange={handleNameChange}
+            required
+            error={errors.name}
+          />
+          <TextField
+            id="email"
+            type="email"
+            label={fields.email.label}
+            placeholder={fields.email.placeholder}
+            autoComplete="email"
+            required
+            error={errors.email}
+          />
+          <TextField
+            id="phone"
+            type="tel"
+            inputMode="numeric"
+            maxLength={PHONE_LENGTH}
+            label={fields.phone.label}
+            placeholder={fields.phone.placeholder}
+            autoComplete="tel-national"
+            onChange={handlePhoneChange}
+            error={errors.phone}
+          />
+          <TextField id="subject" label={fields.subject.label} placeholder={fields.subject.placeholder} />
+        </div>
+
+        <SelectField
+          id="projectType"
+          label={fields.projectType.label}
+          placeholder={fields.projectType.placeholder}
+          options={projectTypes}
+        />
+
+        <TextareaField
+          id="message"
+          label={fields.message.label}
+          placeholder={fields.message.placeholder}
           required
-          error={errors.name}
+          error={errors.message}
         />
-        <TextField
-          id="email"
-          type="email"
-          label={fields.email.label}
-          placeholder={fields.email.placeholder}
-          autoComplete="email"
-          required
-          error={errors.email}
-        />
-        <TextField
-          id="phone"
-          type="tel"
-          inputMode="numeric"
-          maxLength={PHONE_LENGTH}
-          label={fields.phone.label}
-          placeholder={fields.phone.placeholder}
-          autoComplete="tel-national"
-          onChange={handlePhoneChange}
-          error={errors.phone}
-        />
-        <TextField id="subject" label={fields.subject.label} placeholder={fields.subject.placeholder} />
       </div>
-
-      <SelectField
-        id="projectType"
-        label={fields.projectType.label}
-        placeholder={fields.projectType.placeholder}
-        options={projectTypes}
-      />
-
-      <TextareaField
-        id="message"
-        label={fields.message.label}
-        placeholder={fields.message.placeholder}
-        required
-        error={errors.message}
-      />
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <button
           type="submit"
-          className="inline-flex h-10 w-full max-w-50 cursor-pointer items-center justify-center gap-8 self-center bg-[#292B25] px-5 py-2.5 transition-opacity hover:opacity-90 sm:w-auto sm:max-w-none sm:self-auto lg:h-12"
+          className="inline-flex h-10 w-full max-w-50 cursor-pointer items-center justify-center gap-8 self-center bg-[#292B25] px-5 py-2.5 transition-opacity hover:opacity-90 sm:w-auto sm:max-w-none sm:self-auto lg:h-12 2xl:h-auto 2xl:px-8 2xl:py-5"
         >
-          <Typography variant="body-sm" as="span" className="text-center font-semibold text-[#FFFFFF]">
+          <Typography variant="body-xl" as="span" className="text-center font-semibold text-[#FFFFFF]">
             {submitLabel}
           </Typography>
-          <ArrowRight aria-hidden="true" strokeWidth={1.5} className="size-5 text-[#FFFFFF]" />
+          <ArrowRight aria-hidden="true" strokeWidth={1.5} className="size-5 text-[#FFFFFF] 2xl:size-6" />
         </button>
         {isSubmitted && (
           <Typography variant="caption" as="span" role="status" className="text-left font-medium text-[#626B49]">

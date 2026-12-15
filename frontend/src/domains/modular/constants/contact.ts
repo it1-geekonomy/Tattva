@@ -71,6 +71,8 @@ export const CONTACT_FAQ = {
   eyebrow: "Good to Know",
   heading: "Frequently Asked Questions",
   description: "A few things to know before starting your enquiry.",
+  /** First question is open on load, as in Figma. */
+  defaultOpenId: "first-enquiry",
   // TODO: answers 2–4 are placeholders; Figma only shows the first answer.
   items: [
     {

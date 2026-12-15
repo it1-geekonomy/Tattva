@@ -6,7 +6,7 @@ export default function TestimonialsSection() {
   const { eyebrow, heading } = TESTIMONIALS_SECTION;
 
   return (
-    <section className="w-full bg-[#FFFFFF] pt-10 lg:pt-16">
+    <section className="w-full bg-[#FFFFFF] pt-10 lg:pt-16 2xl:pt-20">
       <div className="w-full px-3 pb-0 lg:px-[6.25vw]">
         <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <Typography

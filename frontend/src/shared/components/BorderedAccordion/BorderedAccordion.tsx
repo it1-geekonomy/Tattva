@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import Typography from "@/lib/Typography";
 
@@ -14,15 +14,53 @@ interface BorderedAccordionProps {
   items: AccordionItem[];
   /** Item open on first render; leave out to start all closed. */
   defaultOpenId?: string;
+  /**
+   * Reserve room for the tallest answer so opening/closing never changes the
+   * list height (content below the accordion stays still).
+   */
+  keepHeight?: boolean;
 }
 
 /** Boxed FAQ list: one item open at a time, smooth open/close, keyboard friendly. */
-export default function BorderedAccordion({ items, defaultOpenId }: BorderedAccordionProps) {
+export default function BorderedAccordion({ items, defaultOpenId, keepHeight = false }: BorderedAccordionProps) {
   const [openId, setOpenId] = useState<string | null>(defaultOpenId ?? null);
+  const [minHeight, setMinHeight] = useState<number>();
+  const listRef = useRef<HTMLUListElement>(null);
   const baseId = useId();
 
+  // Height = all questions closed + the tallest answer. It doesn't depend on
+  // which item is open, so it is re-measured only when the width changes.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!keepHeight || !list) return;
+
+    const measure = () => {
+      const rows = Array.from(list.children) as HTMLElement[];
+      const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+      let closedHeight = gap * (rows.length - 1);
+      let tallestAnswer = 0;
+      for (const row of rows) {
+        const question = row.querySelector("button");
+        const answer = row.querySelector<HTMLElement>("[data-answer]");
+        closedHeight += (question?.offsetHeight ?? 0) + (row.offsetHeight - row.clientHeight);
+        tallestAnswer = Math.max(tallestAnswer, answer?.scrollHeight ?? 0);
+      }
+      setMinHeight(Math.ceil(closedHeight + tallestAnswer));
+    };
+
+    measure();
+    let lastWidth = list.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (list.offsetWidth === lastWidth) return;
+      lastWidth = list.offsetWidth;
+      measure();
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [keepHeight, items]);
+
   return (
-    <ul className="flex w-full flex-col gap-2.5">
+    <ul ref={listRef} className="flex w-full flex-col gap-2.5" style={keepHeight ? { minHeight } : undefined}>
       {items.map((item) => {
         const isOpen = openId === item.id;
         const buttonId = `${baseId}-${item.id}-button`;
@@ -56,7 +94,7 @@ export default function BorderedAccordion({ items, defaultOpenId }: BorderedAcco
                 isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
               }`}
             >
-              <div className="overflow-hidden">
+              <div data-answer className="overflow-hidden">
                 <Typography
                   variant="h3"
                   as="p"

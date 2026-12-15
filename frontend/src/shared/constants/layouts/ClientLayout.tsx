@@ -1,8 +1,4 @@
-/**
- * Shared chrome for the marketing site. Route bodies live in
- * `app/(client)/premium/*` and `app/(client)/modular/*`; middleware rewrites
- * public URLs (e.g. `/about`) to the correct tree from the Premium/Modular cookie.
- */
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import {
@@ -15,6 +11,14 @@ import {
   HOME_CATEGORY_COOKIE,
   parseHomeCategory,
 } from "@/shared/constants/category";
+
+export const metadata: Metadata = {
+  icons: {
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png",
+  },
+};
 
 async function CategoryChrome({ slot }: { slot: "navbar" | "footer" }) {
   const cookieStore = await cookies();

@@ -22,7 +22,7 @@ export default async function ProjectDetailContent({ params }: { params: Promise
     <>
       <section className="w-full bg-[#FFFFFF] pt-6 lg:pt-24">
         <div className="w-full px-3 lg:px-[6.25vw]">
-          <SectionIntro heading={detail.overviewHeading} description={detail.overview} divider headingTone="ink" centerOnMobile />
+          <SectionIntro heading={detail.overviewHeading} description={detail.overview} divider headingTone="ink" centerOnMobile descriptionLeft />
         </div>
       </section>
 
@@ -46,7 +46,7 @@ export default async function ProjectDetailContent({ params }: { params: Promise
 
       <section className="w-full bg-[#FFFFFF] pt-6 lg:pt-28">
         <div className="w-full px-3 lg:px-[6.25vw]">
-          <ContentBlock {...detail.philosophy} centerOnMobile />
+          <ContentBlock {...detail.philosophy} centerOnMobile bodyLeft />
         </div>
       </section>
 
