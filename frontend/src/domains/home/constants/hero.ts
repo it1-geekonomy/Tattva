@@ -67,9 +67,12 @@ export const GRID_LINE_CLASSES = [
 export const CONTENT_TOP = 228;
 export const CONTENT_HEIGHT = 600.08;
 
-/** Copy + CTA on the desktop stage. */
+/**
+ * Copy + CTA on the desktop stage.
+ * md (768–1023px): sits higher (bottom-[22rem]); lg+: original position.
+ */
 export const HERO_COPY_CLASS =
-  "absolute bottom-[14.944375rem] left-[7.5rem] z-20 flex flex-col items-start gap-9";
+  "absolute bottom-[22rem] left-[7.5rem] z-20 flex flex-col items-start gap-9 lg:bottom-[14.944375rem]";
 
 /** Desktop wordmark layers. */
 export const HERO_WORDMARK = {
@@ -79,9 +82,9 @@ export const HERO_WORDMARK = {
     "inline-block -ml-[10.7825rem] whitespace-nowrap text-[13.47725rem] leading-[18.4375rem] tracking-normal text-white",
 } as const;
 
-/** Desktop stage shell — CSS vars come from the section `style` (required). */
+/** Desktop stage shell (md and up) — CSS vars come from the section `style` (required). */
 export const HERO_FRAME_CLASS =
-  "relative z-[2] mx-auto hidden w-full overflow-hidden lg:block [container-type:inline-size] [aspect-ratio:var(--hero-stage-w-num,1920)/var(--hero-content-h,600)]";
+  "relative z-[2] mx-auto hidden w-full overflow-hidden md:block [container-type:inline-size] [aspect-ratio:var(--hero-stage-w-num,1920)/var(--hero-content-h,600)]";
 
 export const HERO_STAGE_CLASS =
   "absolute top-0 left-0 origin-top-left will-change-transform w-[var(--hero-stage-w,120rem)] h-[var(--hero-stage-h,65.6875rem)] [transform:translateY(calc(var(--hero-content-top,14.25rem)*-100cqw/var(--hero-stage-w,120rem)))_scale(calc(100cqw/var(--hero-stage-w,120rem)))]";
@@ -94,11 +97,12 @@ export const HERO_STAGE_CLASS =
 export const FLUID = {
   /**
    * Equal breathing room (width-based % — change BOTH % values together).
-   * Top adds 6rem only to clear sticky nav under lg:-mt-24.
+   * Top adds 6rem only to clear sticky nav under md:-mt-24.
    */
-  sectionPadTop: "lg:pt-[calc(6rem+8%)]",
-  sectionPadBottom: "lg:pb-[8%]",
-  mobilePadTop: "pt-[calc(4.75rem+2.75rem)] sm:pt-[calc(4.75rem+3rem)]",
+  sectionPadTop: "md:pt-[calc(6rem+8%)]",
+  sectionPadBottom: "md:pb-[8%]",
+  // 4.75rem = header clearance only (section is pulled up by -mt-19)
+  mobilePadTop: "pt-[4.75rem] sm:pt-[5rem]",
   mobilePadBottom: "pb-8 sm:pb-10",
   mobilePadX: "px-4 sm:px-6",
   mobileGap: "gap-5 sm:gap-6",
@@ -107,8 +111,7 @@ export const FLUID = {
 /** next/image `sizes` for hero panels. */
 export const HERO_IMAGE_SIZES = {
   desktop: "16.25rem",
-  masonry:
-    "(max-width: 48rem) 45vw, (max-width: 64rem) 48vw, 16.25rem",
+  masonry: "(max-width: 48rem) 25vw, 16.25rem",
 } as const;
 
 /** Center copy/CTA once the mobile column is wide enough. */
@@ -123,8 +126,8 @@ export const HERO_CTA_BASE =
   "inline-flex h-14 items-center justify-center px-2 py-2 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-85";
 
 /**
- * Mobile masonry — same aspect within each diagonal pair:
- * tall = top-left + bottom-right; short = top-right + bottom-left.
+ * Legacy 2-column masonry aspects — no longer used by HomeBanner
+ * (mobile now uses 4 staggered columns). Safe to delete.
  */
 export const MOBILE_PANEL_ASPECT = {
   tall: "aspect-[5/8]",
@@ -132,9 +135,8 @@ export const MOBILE_PANEL_ASPECT = {
 } as const;
 
 /**
- * Mobile wordmark — SemiBold 600 / ~115.55 / lh 100% / tracking 0.
- * Equal air above/below ≈ 3rem (CTA → wordmark → masonry).
+ * Mobile wordmark (below 768px only) — SemiBold 600 / lh 100% / tracking 0.
+ * mt-2 above, mb-2 below (reduced gap between "Tattva" and the heading).
  */
-/** Mobile wordmark — equal 3rem air above/below. */
 export const MOBILE_WORDMARK_CLASS =
-  "my-12 block w-full whitespace-nowrap font-semibold leading-none tracking-normal select-none [font-variant-ligatures:none] text-[clamp(4rem,29.6vw,7.221875rem)]";
+  "mt-2 mb-2 block w-full whitespace-nowrap font-semibold leading-none tracking-normal select-none [font-variant-ligatures:none] text-[clamp(4rem,29.6vw,7.221875rem)]";
