@@ -12,7 +12,7 @@ export default function FinerDetails() {
   return (
     <section
       aria-labelledby="finer-details-heading"
-      className="bg-white px-3 py-8 sm:px-6 sm:py-12 lg:px-[6.25vw] lg:py-24"
+      className="bg-white px-5 py-8 sm:px-6 sm:py-12 lg:px-[10.25vw] lg:py-24"
     >
       <Typography
         as="p"

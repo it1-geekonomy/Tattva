@@ -53,7 +53,7 @@ export default function ProjectNarrative({
   return (
     <section
       aria-labelledby={headingId}
-      className="w-full bg-[#FAF7F2] px-3 py-6 text-center sm:px-6 sm:py-12 md:text-left lg:px-[6.25vw] lg:py-24"
+      className="w-full bg-[#F5F2EF] px-3 py-6 text-center sm:px-6 sm:py-12 md:text-left lg:px-[6.25vw] lg:py-24"
     >
       <ProjectSplitCopy headingId={headingId} {...props} />
     </section>

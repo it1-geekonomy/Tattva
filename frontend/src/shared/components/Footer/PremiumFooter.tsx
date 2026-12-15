@@ -17,13 +17,13 @@ export default function PremiumFooter() {
             <Typography
               variant="display-mobile"
               as="h2"
-              className="max-w-[12em] pb-3 text-center font-medium text-white md:text-left xl:pb-6"
+              className="max-w-[12em] pb-3 text-center font-medium text-white md:text-left xl:pb-6 2xl:pb-10"
             >
               Architecture with intention starts here
             </Typography>
             <Link
               href="/contact-us"
-              className="inline-flex items-center justify-center bg-[#67182E] px-5 py-3 transition-colors hover:bg-[#81213d] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-6 sm:py-4 lg:px-7 lg:py-5"
+              className="inline-flex items-center justify-center bg-[#67182E] px-5 py-2 transition-colors hover:bg-[#81213d] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-6 sm:py-3 lg:px-7 lg:py-4"
             >
               <Typography
                 variant="body-xl"
@@ -44,11 +44,11 @@ export default function PremiumFooter() {
                 <Typography
                   variant="h3"
                   as="p"
-                  className="pb-2 text-[clamp(18px,0.2564vw+19.0769px,22px)] uppercase text-white underline decoration-gray-400 decoration-[0.06em] underline-offset-1"
+                  className="pb-2 text-[clamp(18px,0.2564vw+19.0769px,22px)] uppercase text-white/90 underline decoration-gray-400 decoration-[0.06em] underline-offset-1 2xl:pb-4"
                 >
                   {title}
                 </Typography>
-                <ul className="space-y-1">
+                <ul className="space-y-1 2xl:space-y-3">
                   {links.map(({ label, href }) => (
                     <li key={href}>
                       <Link
@@ -58,7 +58,7 @@ export default function PremiumFooter() {
                         <Typography
                           variant="h3"
                           as="span"
-                          className="font-normal text-white"
+                          className="font-normal text-white/90"
                         >
                           {label}
                         </Typography>
@@ -73,7 +73,7 @@ export default function PremiumFooter() {
               <Typography
                 variant="h3"
                 as="p"
-                className="pb-2 text-[clamp(18px,0.2564vw+19.0769px,22px)] uppercase text-white underline decoration-gray-400 decoration-[0.06em] underline-offset-1"
+                className="pb-2 text-[clamp(18px,0.2564vw+19.0769px,22px)] uppercase text-white/90 underline decoration-gray-400 decoration-[0.06em] underline-offset-1 2xl:pb-4"
               >
                 Connect Us
               </Typography>
@@ -81,7 +81,7 @@ export default function PremiumFooter() {
                 <Typography
                   variant="h3"
                   as="p"
-                  className="w-full font-normal text-white md:max-w-[11em]"
+                  className="w-full font-normal text-white/90 md:max-w-[11em]"
                 >
                   Tattva Lifespaces GF, 287/C, 10th Main, Jayanagar 5th Block,
                   Bengaluru, Karnataka - 560041, India.
@@ -90,7 +90,7 @@ export default function PremiumFooter() {
                   href="tel:+918046607760"
                   className="inline-block pt-2 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
-                  <Typography variant="h3" as="span" className="text-white">
+                  <Typography variant="h3" as="span" className="text-white/90">
                     +91-80-4660-7760
                   </Typography>
                 </a>
@@ -101,7 +101,7 @@ export default function PremiumFooter() {
                   <Typography
                     variant="h3"
                     as="span"
-                    className="wrap-anywhere text-white"
+                    className="wrap-anywhere text-white/90"
                   >
                     info@tattvalifespaces.com
                   </Typography>
