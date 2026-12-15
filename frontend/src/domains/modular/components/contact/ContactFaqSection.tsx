@@ -5,7 +5,7 @@ import BorderedAccordion from "@/shared/components/BorderedAccordion/BorderedAcc
 import { CONTACT_FAQ } from "@/domains/modular/constants/contact";
 
 export default function ContactFaqSection() {
-  const { eyebrow, heading, description, items } = CONTACT_FAQ;
+  const { eyebrow, heading, description, items, defaultOpenId } = CONTACT_FAQ;
 
   return (
     <section className="w-full bg-[#FFFFFF] pt-6 lg:pt-24">
@@ -23,7 +23,7 @@ export default function ContactFaqSection() {
           </Typography>
         </div>
         <div className="lg:col-span-7">
-          <BorderedAccordion items={items} />
+          <BorderedAccordion items={items} defaultOpenId={defaultOpenId} keepHeight />
         </div>
       </div>
     </section>
