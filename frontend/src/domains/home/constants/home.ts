@@ -70,7 +70,7 @@ export const PROJECTS_SECTION = {
   description:
     "At Tattva Lifespaces, every project reflects our commitment to quality, creativity and precision. From distinctive architectural developments to thoughtfully designed interiors, we transform ideas into spaces built to inspire.",
   cardLabel: "Featured Projects",
-  cta: { label: "View All Projects", href: "/projects" },
+  cta: { label: "View All Projects", href: "/featured-projects" },
 } as const;
 
 // TODO: projects 1 and 2 still carry placeholder copy from the Figma file.
