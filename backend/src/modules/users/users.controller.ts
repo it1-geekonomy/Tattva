@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -19,6 +20,7 @@ import {
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -53,11 +55,11 @@ export class UsersController {
   @ApiUnauthorizedResponse({
     description: 'Missing, invalid, or expired bearer token',
   })
-  async findAll() {
-    const data = await this.usersService.findAll();
+  async findAll(@Query() query: PaginationQueryDto) {
+    const result = await this.usersService.findAll(query);
     return {
       statusCode: HttpStatus.OK,
-      data,
+      ...result,
     };
   }
 
@@ -67,11 +69,11 @@ export class UsersController {
   @ApiUnauthorizedResponse({
     description: 'Missing, invalid, or expired bearer token',
   })
-  async findDeleted() {
-    const data = await this.usersService.findDeleted();
+  async findDeleted(@Query() query: PaginationQueryDto) {
+    const result = await this.usersService.findDeleted(query);
     return {
       statusCode: HttpStatus.OK,
-      data,
+      ...result,
     };
   }
 

@@ -15,6 +15,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import {
+  AnyFilesInterceptor,
   FileFieldsInterceptor,
   FileInterceptor,
 } from '@nestjs/platform-express';
@@ -86,17 +87,34 @@ export class BlogsController {
   @Post()
   @ApiBearerAuth()
   @Roles(UserRole.ADMIN)
-  @UseInterceptors(FileFieldsInterceptor(BLOG_UPLOAD_FIELDS))
+  @UseInterceptors(AnyFilesInterceptor())
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Create blog post (admin)' })
+  @ApiOperation({ summary: 'Create blog post with optional blocks (admin)' })
   @ApiBody({ type: CreateBlogMultipartDto })
   @ApiCreatedResponse({ description: 'Blog created successfully' })
   @ApiConflictResponse({ description: 'Blog slug already exists' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
   async create(
     @Body() dto: CreateBlogDto,
-    @UploadedFiles() files?: BlogUploadFiles,
+    @UploadedFiles() uploadedFiles?: Array<CdnFile & { fieldname?: string }>,
   ) {
+    const files: BlogUploadFiles = {
+      cardImage: uploadedFiles?.filter((f) => f.fieldname === 'cardImage'),
+      heroImage: uploadedFiles?.filter((f) => f.fieldname === 'heroImage'),
+      blockImages: new Map(
+        (uploadedFiles ?? [])
+          .map((f) => {
+            const match =
+              typeof f.fieldname === 'string'
+                ? /^blockImage_(\d+)$/.exec(f.fieldname)
+                : null;
+            return match ? ([Number(match[1]), f] as const) : null;
+          })
+          .filter(
+            (entry): entry is readonly [number, CdnFile] => entry !== null,
+          ),
+      ),
+    };
     const data = await this.blogsService.create(dto, files);
     return { statusCode: HttpStatus.CREATED, data };
   }

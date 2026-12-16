@@ -56,9 +56,17 @@ export const collectionGroups: CmsCollectionGroup[] = [
       {
         id: "premium-projects",
         siteType: "premium",
-        title: "Projects",
-        description: "Projects shown on the Premium website.",
+        title: "Our Work",
+        description: "Our Work and Homepage projects shown on the Premium website.",
         href: "/control/premium/projects",
+        icon: FolderKanban,
+      },
+      {
+        id: "premium-featured-projects",
+        siteType: "premium",
+        title: "Featured Projects",
+        description: "Featured projects and case studies for the Premium website.",
+        href: "/control/premium/featured-projects",
         icon: FolderKanban,
       },
       {
@@ -120,8 +128,8 @@ export const collectionGroups: CmsCollectionGroup[] = [
       {
         id: "modular-projects",
         siteType: "modular",
-        title: "Projects",
-        description: "Projects shown on the Modular website.",
+        title: "Portfolio",
+        description: "Portfolio and Homepage projects shown on the Modular website.",
         href: "/control/modular/projects",
         icon: FolderKanban,
       },

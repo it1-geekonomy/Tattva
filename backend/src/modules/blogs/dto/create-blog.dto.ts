@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
+import { plainToInstance, Transform, Type } from 'class-transformer';
 import {
+  IsArray,
   IsDateString,
   IsEnum,
   IsInt,
@@ -12,8 +13,10 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateNested,
 } from 'class-validator';
 import { ContentStatus } from '../../../common/enums/content-status.enum';
+import { CreateBlogBlockDto } from './create-blog-block.dto';
 
 export class CreateBlogDto {
   @ApiProperty({
@@ -98,4 +101,32 @@ export class CreateBlogDto {
   @IsOptional()
   @IsEnum(ContentStatus)
   status?: ContentStatus;
+
+  @ApiPropertyOptional({
+    type: [CreateBlogBlockDto],
+    description:
+      'Optional initial content blocks (array or JSON string in multipart/form-data)',
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (!trimmed) return undefined;
+      try {
+        const parsed: unknown = JSON.parse(trimmed);
+        return Array.isArray(parsed)
+          ? plainToInstance(CreateBlogBlockDto, parsed)
+          : parsed;
+      } catch {
+        return value;
+      }
+    }
+    return Array.isArray(value)
+      ? plainToInstance(CreateBlogBlockDto, value)
+      : value;
+  })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateBlogBlockDto)
+  blocks?: CreateBlogBlockDto[];
 }
