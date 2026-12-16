@@ -27,12 +27,18 @@ export class PricingPackagesService {
   );
 }
 
-findAll() {
-  return this.prisma.pricingPackage.findMany({
-    where: { status: true },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-  });
-}
+  findAllPublic() {
+    return this.prisma.pricingPackage.findMany({
+      where: { status: true },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+  }
+
+  findAll() {
+    return this.prisma.pricingPackage.findMany({
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+  }
 
 async update(id: string, dto: UpdatePricingPackageDto) {
   return this.prisma.pricingPackage.update({

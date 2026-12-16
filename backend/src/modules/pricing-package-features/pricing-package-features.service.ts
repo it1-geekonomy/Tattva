@@ -160,10 +160,12 @@ export class PricingPackageFeaturesService {
           id: feature.id,
           featureName: feature.featureName,
           displayOrder: feature.displayOrder,
-          packageValues: feature.packageFeatures.map((mapping) => ({
-            packageId: mapping.packageId,
-            featureValue: mapping.featureValue,
-          })),
+          packageValues: feature.packageFeatures
+            .filter((mapping) => mapping.package?.status !== false)
+            .map((mapping) => ({
+              packageId: mapping.packageId,
+              featureValue: mapping.featureValue,
+            })),
         });
         categories.set(feature.categoryName, categoryFeatures);
       }

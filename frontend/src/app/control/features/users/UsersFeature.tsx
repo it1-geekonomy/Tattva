@@ -55,6 +55,12 @@ function mapUserRecord(user: unknown): UserRecord {
   };
 }
 
+type UserRoleOption = "ADMIN" | "CONTENT_MANAGER";
+
+function formatRole(role: string): string {
+  return role === "CONTENT_MANAGER" ? "Content Manager" : "Admin";
+}
+
 function formatDate(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
@@ -93,6 +99,7 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
   const [editingUser, setEditingUser] = useState<UserRecord | null>(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState<UserRoleOption>("ADMIN");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -144,6 +151,7 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
       setEditingUser(null);
       setFullName("");
       setEmail("");
+      setRole("ADMIN");
       setPassword("");
       return;
     }
@@ -158,6 +166,9 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
             setEditingUser(loaded);
             setFullName(loaded.fullName);
             setEmail(loaded.email);
+            setRole(
+              loaded.role === "CONTENT_MANAGER" ? "CONTENT_MANAGER" : "ADMIN",
+            );
             setPassword("");
           }
         })
@@ -185,6 +196,7 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
     setEditingUser(null);
     setFullName("");
     setEmail("");
+    setRole("ADMIN");
     setPassword("");
     setErrorMessage("");
     setSuccessMessage("");
@@ -214,13 +226,14 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
       ? {
           fullName,
           email,
+          role,
           ...(password ? { password } : {}),
         }
       : {
           fullName,
           email,
           password,
-          role: "ADMIN",
+          role,
         };
 
     try {
@@ -432,7 +445,24 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
                 value={email}
               />
             </label>
-            <label className="text-sm font-medium text-[#383234] sm:col-span-2">
+            <label className="text-sm font-medium text-[#383234]">
+              Role
+              <select
+                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm outline-none focus:border-[#ac2a4e] focus:ring-2 focus:ring-[#ac2a4e]/10"
+                onChange={(event) =>
+                  setRole(
+                    event.target.value === "CONTENT_MANAGER"
+                      ? "CONTENT_MANAGER"
+                      : "ADMIN",
+                  )
+                }
+                value={role}
+              >
+                <option value="ADMIN">Admin</option>
+                <option value="CONTENT_MANAGER">Content Manager</option>
+              </select>
+            </label>
+            <label className="text-sm font-medium text-[#383234]">
               {editingUser ? "New password (optional)" : "Password"}
               <span className="relative mt-2 block">
                 <KeyRound
@@ -630,7 +660,7 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
                         <td className="px-5 py-4">{user.email}</td>
                         <td className="px-5 py-4">
                           <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 text-xs font-medium text-[#921f40]">
-                            {user.role}
+                            {formatRole(user.role)}
                           </span>
                         </td>
                         <td className="px-5 py-4 text-[#82797b]">
