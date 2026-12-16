@@ -64,33 +64,45 @@ export const steps: ProcessStep[] = [
 export const services = [
   {
     name: "Modular Kitchens",
+    href: "/services/modular-kitchen",
     copy: "Designed around the way you cook, gather and live.",
     asset: "service-modular-kitchens.jpg",
+    alt: "Modular kitchen with grey cabinets and patterned backsplash",
   },
   {
     name: "Wardrobes",
+    href: "/services/wardrobes",
     copy: "Smart internal layouts. A refined, seamless finish.",
     asset: "service-wardrobes.jpg",
+    alt: "White walk-in wardrobe with fitted shelves and drawers",
   },
   {
     name: "Living & Entertainment",
+    href: "/services/living-and-entertainment",
     copy: "Media walls and display units made for everyday living.",
     asset: "service-living-tv.jpg",
+    alt: "Living room with a wooden media wall and illuminated display shelves",
   },
   {
     name: "Dining & Display",
+    href: "/services/dining-and-display",
     copy: "Thoughtful crockery storage and beautifully lit displays.",
     asset: "service-crockery-dining.jpg",
+    alt: "Dining room with a wooden table and illuminated crockery cabinets",
   },
   {
     name: "Storage Solutions",
+    href: "/services/storage-solutions",
     copy: "Make the most of every corner, without the clutter.",
     asset: "service-storage-solutions.jpg",
+    alt: "Built-in storage cabinet beside a home shrine and bookshelf",
   },
   {
     name: "Custom Interiors",
+    href: "/services/custom-interiors",
     copy: "One considered vision, from one room to the next.",
     asset: "service-full-home.jpg",
+    alt: "Coordinated modern kitchen and living space with custom cabinetry",
   },
 ] as const;
 
