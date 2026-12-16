@@ -402,7 +402,7 @@ function PremiumProjectsContent() {
         eyebrow="Premium website"
         onAdd={openCreateForm}
         showAddButton={listMode === "active" && !isFormOpen}
-        title="Projects"
+        title="Our Work"
       />
 
       {!isFormOpen ? (
@@ -684,7 +684,7 @@ function PremiumProjectsContent() {
           <div className="flex items-center justify-between border-b border-[#f0ebeb] px-5 py-4">
             <div>
               <h2 className="font-semibold text-[#332e30]">
-                {listMode === "trash" ? "Trash" : "Projects"}
+                {listMode === "trash" ? "Trash" : "Our Work"}
               </h2>
               <p className="mt-1 text-xs text-[#8b8285]">
                 {total} {listMode === "trash" ? "deleted " : ""}project
