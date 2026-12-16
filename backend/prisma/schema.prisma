@@ -441,6 +441,10 @@ model ModularProject {
   overviewHeading     String?               @map("overview_heading") @db.VarChar(255)
   overviewParagraphs  Json                  @default("[]") @map("overview_paragraphs") @db.JsonB
   overviewFacts       Json                  @default("[]") @map("overview_facts") @db.JsonB
+  galleryEyebrow      String?               @map("gallery_eyebrow") @db.VarChar(100)
+  galleryHeading      String?               @map("gallery_heading") @db.VarChar(255)
+  galleryCaption      String?               @map("gallery_caption") @db.VarChar(255)
+  galleryMainImageUrl String?               @map("gallery_main_image_url")
   galleryImages       Json                  @default("[]") @map("gallery_images") @db.JsonB
   narrativeEyebrow    String?               @map("narrative_eyebrow") @db.VarChar(100)
   narrativeHeading    String?               @map("narrative_heading") @db.VarChar(255)
@@ -479,4 +483,32 @@ model ModularProjectSpace {
 
   @@unique([projectId, displayOrder], map: "modular_project_spaces_project_id_display_order_key")
   @@map("modular_project_spaces")
+}
+
+model FeaturedProject {
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title             String        @db.VarChar(255)
+  slug              String        @unique @db.VarChar(255)
+  location          String        @db.VarChar(255)
+  cardImageUrl      String        @map("card_image_url")
+  overviewHeading   String?       @map("overview_heading") @db.VarChar(255)
+  overview          String?
+  projectType       String?       @map("project_type") @db.VarChar(100)
+  builtUpArea       String?       @map("built_up_area") @db.VarChar(100)
+  year              String?       @db.VarChar(20)
+  scope             String?       @db.VarChar(150)
+  mainImageUrl      String?       @map("main_image_url")
+  galleryImages     Json          @default("[]") @map("gallery_images") @db.JsonB
+  philosophyEyebrow String?       @map("philosophy_eyebrow") @db.VarChar(100)
+  philosophyHeading String?       @map("philosophy_heading") @db.VarChar(255)
+  philosophyBody    Json          @default("[]") @map("philosophy_body") @db.JsonB
+  displayOrder      Int           @default(1) @map("display_order")
+  status            ContentStatus @default(draft)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt         DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([status, displayOrder], map: "idx_featured_projects_status_order")
+  @@index([deletedAt], map: "idx_featured_projects_deleted_at")
+  @@map("featured_projects")
 }

@@ -42,6 +42,9 @@ function mapUploadFiles(
   return {
     cardImage: uploadedFiles?.filter((f) => f.fieldname === 'cardImage'),
     detailsImage: uploadedFiles?.filter((f) => f.fieldname === 'detailsImage'),
+    galleryMainImage: uploadedFiles?.filter(
+      (f) => f.fieldname === 'galleryMainImage',
+    ),
     galleryImages: uploadedFiles?.filter(
       (f) => f.fieldname === 'galleryImages',
     ),

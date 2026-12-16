@@ -18,4 +18,5 @@ export const ApiTagsConst = {
   MODULAR_SERVICES: 'modular-services',
   PREMIUM_PROJECTS: 'premium-projects',
   MODULAR_PROJECTS: 'modular-projects',
+  FEATURED_PROJECTS: 'featured-projects',
 } as const;

@@ -28,6 +28,7 @@ const SPACE_CDN_FOLDER = 'modular-projects/spaces';
 export interface ModularProjectUploadFiles {
   cardImage?: CdnFile[];
   detailsImage?: CdnFile[];
+  galleryMainImage?: CdnFile[];
   galleryImages?: CdnFile[];
   spaceImages?: Map<number, CdnFile>;
 }
@@ -59,6 +60,7 @@ export class ModularProjectsService {
       'image',
     );
     let detailsUrl: string | null = null;
+    let galleryMainUrl: string | null = null;
     const galleryUrls: string[] = [];
     const spaceUrls = new Map<number, string>();
 
@@ -67,6 +69,13 @@ export class ModularProjectsService {
         detailsUrl = await this.cdnService.upload(
           files.detailsImage[0],
           CDN_FOLDER,
+          'image',
+        );
+      }
+      if (files.galleryMainImage?.[0]) {
+        galleryMainUrl = await this.cdnService.upload(
+          files.galleryMainImage[0],
+          `${CDN_FOLDER}/gallery`,
           'image',
         );
       }
@@ -98,6 +107,10 @@ export class ModularProjectsService {
             label: f.label.trim(),
             value: f.value.trim(),
           })),
+          galleryEyebrow: dto.galleryEyebrow?.trim() || null,
+          galleryHeading: dto.galleryHeading?.trim() || null,
+          galleryCaption: dto.galleryCaption?.trim() || null,
+          galleryMainImageUrl: galleryMainUrl,
           galleryImages: galleryUrls,
           narrativeEyebrow: dto.narrativeEyebrow?.trim() || null,
           narrativeHeading: dto.narrativeHeading?.trim() || null,
@@ -131,6 +144,7 @@ export class ModularProjectsService {
       await this.cleanupUrls([
         cardUrl,
         detailsUrl,
+        galleryMainUrl,
         ...galleryUrls,
         ...Array.from(spaceUrls.values()),
       ]);
@@ -249,6 +263,7 @@ export class ModularProjectsService {
       ? await this.cdnService.upload(files.cardImage[0], CDN_FOLDER, 'image')
       : undefined;
     let newDetailsUrl: string | undefined;
+    let newGalleryMainUrl: string | undefined;
     const newGalleryUrls: string[] = [];
     const newSpaceUrls = new Map<number, string>();
 
@@ -257,6 +272,13 @@ export class ModularProjectsService {
         newDetailsUrl = await this.cdnService.upload(
           files.detailsImage[0],
           CDN_FOLDER,
+          'image',
+        );
+      }
+      if (files?.galleryMainImage?.[0]) {
+        newGalleryMainUrl = await this.cdnService.upload(
+          files.galleryMainImage[0],
+          `${CDN_FOLDER}/gallery`,
           'image',
         );
       }
@@ -311,6 +333,15 @@ export class ModularProjectsService {
               value: f.value.trim(),
             })),
           }),
+          ...(dto.galleryEyebrow !== undefined && {
+            galleryEyebrow: dto.galleryEyebrow.trim() || null,
+          }),
+          ...(dto.galleryHeading !== undefined && {
+            galleryHeading: dto.galleryHeading.trim() || null,
+          }),
+          ...(dto.galleryCaption !== undefined && {
+            galleryCaption: dto.galleryCaption.trim() || null,
+          }),
           ...(dto.narrativeEyebrow !== undefined && {
             narrativeEyebrow: dto.narrativeEyebrow.trim() || null,
           }),
@@ -351,6 +382,11 @@ export class ModularProjectsService {
             : dto.removeDetailsImage
               ? { detailsImageUrl: null }
               : {}),
+          ...(newGalleryMainUrl
+            ? { galleryMainImageUrl: newGalleryMainUrl }
+            : dto.removeGalleryMainImage
+              ? { galleryMainImageUrl: null }
+              : {}),
           ...(nextGallery !== undefined && { galleryImages: nextGallery }),
           ...(spaces !== undefined && {
             spaces: {
@@ -372,6 +408,9 @@ export class ModularProjectsService {
       if (newCardUrl) oldToDelete.push(existing.cardImageUrl);
       if (newDetailsUrl || dto.removeDetailsImage) {
         oldToDelete.push(existing.detailsImageUrl);
+      }
+      if (newGalleryMainUrl || dto.removeGalleryMainImage) {
+        oldToDelete.push(existing.galleryMainImageUrl);
       }
       if (nextGallery !== undefined) {
         const kept = new Set(nextGallery);
@@ -395,6 +434,7 @@ export class ModularProjectsService {
       await this.cleanupUrls([
         newCardUrl,
         newDetailsUrl,
+        newGalleryMainUrl,
         ...newGalleryUrls,
         ...Array.from(newSpaceUrls.values()),
       ]);

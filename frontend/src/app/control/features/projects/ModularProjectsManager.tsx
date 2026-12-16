@@ -64,6 +64,10 @@ type ModularProject = {
   overviewHeading: string;
   overviewParagraphs: string[];
   overviewFacts: ModularFact[];
+  galleryEyebrow: string;
+  galleryHeading: string;
+  galleryCaption: string;
+  galleryMainImageUrl: string | null;
   galleryImages: string[];
   narrativeEyebrow: string;
   narrativeHeading: string;
@@ -89,6 +93,9 @@ type ModularProjectForm = {
   overviewEyebrow: string;
   overviewHeading: string;
   overviewParagraphs: string;
+  galleryEyebrow: string;
+  galleryHeading: string;
+  galleryCaption: string;
   narrativeEyebrow: string;
   narrativeHeading: string;
   narrativeParagraphs: string;
@@ -111,6 +118,9 @@ const emptyForm: ModularProjectForm = {
   overviewEyebrow: "PROJECT OVERVIEW",
   overviewHeading: "",
   overviewParagraphs: "",
+  galleryEyebrow: "THE GALLERY",
+  galleryHeading: "A closer look",
+  galleryCaption: "",
   narrativeEyebrow: "DESIGN PHILOSOPHY",
   narrativeHeading: "",
   narrativeParagraphs: "",
@@ -173,6 +183,13 @@ function mapModularProject(entry: Record<string, unknown>): ModularProject {
       label: str(f.label),
       value: str(f.value),
     })),
+    galleryEyebrow: str(entry.galleryEyebrow),
+    galleryHeading: str(entry.galleryHeading),
+    galleryCaption: str(entry.galleryCaption),
+    galleryMainImageUrl:
+      typeof entry.galleryMainImageUrl === "string"
+        ? entry.galleryMainImageUrl
+        : null,
     galleryImages: strArray(entry.galleryImages),
     narrativeEyebrow: str(entry.narrativeEyebrow),
     narrativeHeading: str(entry.narrativeHeading),
@@ -216,6 +233,9 @@ function toForm(item: ModularProject): ModularProjectForm {
     overviewEyebrow: item.overviewEyebrow || "PROJECT OVERVIEW",
     overviewHeading: item.overviewHeading,
     overviewParagraphs: item.overviewParagraphs.join("\n\n"),
+    galleryEyebrow: item.galleryEyebrow || "THE GALLERY",
+    galleryHeading: item.galleryHeading || "A closer look",
+    galleryCaption: item.galleryCaption,
     narrativeEyebrow: item.narrativeEyebrow || "DESIGN PHILOSOPHY",
     narrativeHeading: item.narrativeHeading,
     narrativeParagraphs: item.narrativeParagraphs.join("\n\n"),
@@ -267,6 +287,8 @@ function ModularProjectsContent() {
   const [removeCardImage, setRemoveCardImage] = useState(false);
   const [detailsImage, setDetailsImage] = useState<File | null>(null);
   const [removeDetailsImage, setRemoveDetailsImage] = useState(false);
+  const [galleryMainImage, setGalleryMainImage] = useState<File | null>(null);
+  const [removeGalleryMainImage, setRemoveGalleryMainImage] = useState(false);
   const [existingGalleryImages, setExistingGalleryImages] = useState<string[]>(
     [],
   );
@@ -280,6 +302,8 @@ function ModularProjectsContent() {
     setRemoveCardImage(false);
     setDetailsImage(null);
     setRemoveDetailsImage(false);
+    setGalleryMainImage(null);
+    setRemoveGalleryMainImage(false);
     setExistingGalleryImages(item?.galleryImages ?? []);
     setNewGalleryFiles([]);
     setOverviewFacts(item?.overviewFacts ?? []);
@@ -407,6 +431,9 @@ function ModularProjectsContent() {
     const optional = [
       ["overviewEyebrow", form.overviewEyebrow],
       ["overviewHeading", form.overviewHeading],
+      ["galleryEyebrow", form.galleryEyebrow],
+      ["galleryHeading", form.galleryHeading],
+      ["galleryCaption", form.galleryCaption],
       ["narrativeEyebrow", form.narrativeEyebrow],
       ["narrativeHeading", form.narrativeHeading],
       ["detailsEyebrow", form.detailsEyebrow],
@@ -472,6 +499,11 @@ function ModularProjectsContent() {
       body.set("detailsImage", detailsImage);
     } else if (editingItem && removeDetailsImage) {
       body.set("removeDetailsImage", "true");
+    }
+    if (galleryMainImage) {
+      body.set("galleryMainImage", galleryMainImage);
+    } else if (editingItem && removeGalleryMainImage) {
+      body.set("removeGalleryMainImage", "true");
     }
     if (editingItem) {
       body.set("existingGalleryImages", JSON.stringify(existingGalleryImages));
@@ -546,13 +578,13 @@ function ModularProjectsContent() {
   return (
     <>
       <CmsCollectionHeader
-        addLabel="Add project"
+        addLabel="Add portfolio"
         description="Manage Portfolio and Homepage projects shown on the Modular website."
         eyebrow="Modular website"
         eyebrowColorClass="text-[#58715e]"
         onAdd={openCreateForm}
         showAddButton={listMode === "active" && !isFormOpen}
-        title="Projects"
+        title="Portfolio"
       />
 
       {!isFormOpen ? (
@@ -790,15 +822,63 @@ function ModularProjectsContent() {
               ))}
             </div>
 
-            <MultiImageUploadField
-              className="sm:col-span-2"
-              existingUrls={existingGalleryImages}
-              files={newGalleryFiles}
-              label="Gallery images (up to 12)"
-              maxFiles={12}
-              onExistingUrlsChange={setExistingGalleryImages}
-              onFilesChange={setNewGalleryFiles}
-            />
+            <div className="space-y-4 rounded-md border border-[#ece6e6] bg-[#faf8f8] p-4 sm:col-span-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#58715e]">
+                Gallery section (1 big + 4 small)
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="text-sm font-medium text-[#383234]">
+                  Gallery eyebrow
+                  <input
+                    className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
+                    maxLength={100}
+                    onChange={(e) =>
+                      setForm((c) => ({ ...c, galleryEyebrow: e.target.value }))
+                    }
+                    value={form.galleryEyebrow}
+                  />
+                </label>
+                <label className="text-sm font-medium text-[#383234]">
+                  Gallery heading
+                  <input
+                    className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
+                    maxLength={255}
+                    onChange={(e) =>
+                      setForm((c) => ({ ...c, galleryHeading: e.target.value }))
+                    }
+                    value={form.galleryHeading}
+                  />
+                </label>
+                <label className="text-sm font-medium text-[#383234] sm:col-span-2">
+                  Gallery caption (optional)
+                  <input
+                    className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
+                    maxLength={255}
+                    onChange={(e) =>
+                      setForm((c) => ({ ...c, galleryCaption: e.target.value }))
+                    }
+                    placeholder="e.g. Project views and illustrative references for individual spaces."
+                    value={form.galleryCaption}
+                  />
+                </label>
+              </div>
+              <ImageUploadField
+                existingUrl={editingItem?.galleryMainImageUrl ?? null}
+                file={galleryMainImage}
+                isRemoved={removeGalleryMainImage}
+                label="Main gallery image (big left image)"
+                onFileChange={setGalleryMainImage}
+                onRemoveExistingChange={setRemoveGalleryMainImage}
+              />
+              <MultiImageUploadField
+                existingUrls={existingGalleryImages}
+                files={newGalleryFiles}
+                label="Gallery grid images (4 small images on right)"
+                maxFiles={4}
+                onExistingUrlsChange={setExistingGalleryImages}
+                onFilesChange={setNewGalleryFiles}
+              />
+            </div>
 
             <div className="grid gap-4 rounded-md border border-[#ece6e6] bg-[#faf8f8] p-4 sm:col-span-2 sm:grid-cols-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#58715e] sm:col-span-2">
@@ -1120,7 +1200,7 @@ function ModularProjectsContent() {
           <div className="flex items-center justify-between border-b border-[#f0ebeb] px-5 py-4">
             <div>
               <h2 className="font-semibold text-[#332e30]">
-                {listMode === "trash" ? "Trash" : "Projects"}
+                {listMode === "trash" ? "Trash" : "Portfolio"}
               </h2>
               <p className="mt-1 text-xs text-[#8b8285]">
                 {total} {listMode === "trash" ? "deleted " : ""}project
@@ -1332,17 +1412,44 @@ function ModularProjectsContent() {
                 ) : null}
               </section>
 
-              {previewItem.galleryImages.length > 0 ? (
+              {previewItem.galleryMainImageUrl ||
+              previewItem.galleryImages.length > 0 ? (
                 <section className="bg-[#F5F2EF] px-6 py-8 sm:px-8">
-                  <div className="grid gap-4 sm:grid-cols-3">
-                    {previewItem.galleryImages.map((url, idx) => (
+                  {previewItem.galleryEyebrow ? (
+                    <p className="pb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#AC2A4E]">
+                      {previewItem.galleryEyebrow}
+                    </p>
+                  ) : null}
+                  {previewItem.galleryHeading ? (
+                    <h4 className="pb-2 text-2xl font-semibold text-[#292725]">
+                      {previewItem.galleryHeading}
+                    </h4>
+                  ) : null}
+                  {previewItem.galleryCaption ? (
+                    <p className="pb-5 text-xs text-[#716a6c]">
+                      {previewItem.galleryCaption}
+                    </p>
+                  ) : null}
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    {previewItem.galleryMainImageUrl ? (
                       <img
-                        alt={`${previewItem.title} ${idx + 1}`}
-                        className="aspect-[4/3] w-full object-cover"
-                        key={url}
-                        src={url}
+                        alt={`${previewItem.title} main`}
+                        className="aspect-[4/3] size-full object-cover lg:aspect-auto lg:h-full"
+                        src={previewItem.galleryMainImageUrl}
                       />
-                    ))}
+                    ) : null}
+                    {previewItem.galleryImages.length > 0 ? (
+                      <div className="grid grid-cols-2 gap-4">
+                        {previewItem.galleryImages.slice(0, 4).map((url, idx) => (
+                          <img
+                            alt={`${previewItem.title} ${idx + 1}`}
+                            className="aspect-[4/3] w-full object-cover"
+                            key={url}
+                            src={url}
+                          />
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                 </section>
               ) : null}

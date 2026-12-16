@@ -10,6 +10,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { BlogCategoriesModule } from './modules/blog-categories/blog-categories.module';
 import { BlogsModule } from './modules/blogs/blogs.module';
 import { FaqsModule } from './modules/faqs/faqs.module';
+import { FeaturedProjectsModule } from './modules/featured-projects/featured-projects.module';
 import { HomeBannersModule } from './modules/home-banners/home-banners.module';
 import { HomeStatsModule } from './modules/home-stats/home-stats.module';
 import { LeadsContactModule } from './modules/leads-contact/leads-contact.module';
@@ -57,6 +58,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ModularServicesModule,
     PremiumProjectsModule,
     ModularProjectsModule,
+    FeaturedProjectsModule,
   ],
   controllers: [AppController],
   providers: [

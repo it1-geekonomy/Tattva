@@ -158,6 +158,27 @@ export class CreateModularProjectDto {
   @Type(() => ModularOverviewFactDto)
   overviewFacts?: ModularOverviewFactDto[];
 
+  @ApiPropertyOptional({ example: 'THE GALLERY', maxLength: 100 })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(100)
+  galleryEyebrow?: string;
+
+  @ApiPropertyOptional({ example: 'A closer look', maxLength: 255 })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(255)
+  galleryHeading?: string;
+
+  @ApiPropertyOptional({ maxLength: 255 })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(255)
+  galleryCaption?: string;
+
   @ApiPropertyOptional({ maxLength: 100 })
   @IsOptional()
   @Transform(trim)

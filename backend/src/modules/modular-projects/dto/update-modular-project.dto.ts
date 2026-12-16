@@ -25,6 +25,12 @@ export class UpdateModularProjectDto extends PartialType(
   @IsBoolean()
   removeDetailsImage?: boolean;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  removeGalleryMainImage?: boolean;
+
   @ApiPropertyOptional({ type: [String] })
   @IsOptional()
   @Transform(({ value }) => parseStringArray(value))
