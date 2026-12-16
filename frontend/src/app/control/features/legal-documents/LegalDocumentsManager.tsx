@@ -17,7 +17,7 @@ import {
   useCmsRouteParams,
   useDebouncedValue,
 } from "../../components/CmsCollectionShell";
-import { RichTextEditor } from "./RichTextEditor";
+import { RichTextEditor } from "../../components/RichTextEditor";
 import { adminApi, isRecord } from "../../lib/admin-api";
 
 type LegalDocumentType = "terms_and_conditions" | "privacy_policy";

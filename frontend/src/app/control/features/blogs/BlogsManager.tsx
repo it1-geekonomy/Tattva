@@ -10,6 +10,7 @@ import {
 import { FileText, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
 import { ImageUploadField } from "../../components/ImageUploadField";
+import { RichTextEditor } from "../../components/RichTextEditor";
 import { BlogCategoriesSection } from "./BlogCategoriesSection";
 import {
   BlogBlocksSection,
@@ -412,6 +413,23 @@ function BlogsManagerContent() {
     setErrorMessage("");
     setSuccessMessage("");
 
+    const hasPlainText = (value: string) =>
+      value
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&nbsp;/gi, " ")
+        .trim().length > 0;
+
+    if (!hasPlainText(form.introContent)) {
+      setErrorMessage("Intro content cannot be empty.");
+      setIsSaving(false);
+      return;
+    }
+    if (!editingBlog && draftBlocks.some((block) => !hasPlainText(block.content))) {
+      setErrorMessage("Each content block must have content.");
+      setIsSaving(false);
+      return;
+    }
+
     const body = new FormData();
     body.set("title", form.title.trim());
     if (form.slug.trim()) body.set("slug", form.slug.trim());
@@ -804,17 +822,19 @@ function BlogsManagerContent() {
                 value={form.shortDescription}
               />
             </label>
-            <label className="text-sm font-medium text-[#383234] sm:col-span-2">
-              Intro content
-              <textarea
-                className="mt-2 min-h-32 w-full rounded-md border border-[#e7e1e2] px-3 py-2 text-sm leading-6"
-                onChange={(e) =>
-                  setForm((c) => ({ ...c, introContent: e.target.value }))
+            <div className="sm:col-span-2">
+              <p className="mb-2 text-sm font-medium text-[#383234]">
+                Intro content
+              </p>
+              <RichTextEditor
+                ariaLabel="Intro content"
+                compact
+                content={form.introContent}
+                onChange={(html) =>
+                  setForm((c) => ({ ...c, introContent: html }))
                 }
-                required
-                value={form.introContent}
               />
-            </label>
+            </div>
             <ImageUploadField
               existingUrl={editingBlog?.cardImageUrl ?? null}
               file={cardImage}
@@ -938,23 +958,25 @@ function BlogsManagerContent() {
                         value={block.shortDescription}
                       />
                     </label>
-                    <label className="text-sm font-medium text-[#383234] sm:col-span-2">
-                      Content
-                      <textarea
-                        className="mt-2 min-h-24 w-full rounded-md border border-[#e7e1e2] bg-white px-3 py-2 text-sm leading-6"
-                        onChange={(e) =>
+                    <div className="sm:col-span-2">
+                      <p className="mb-2 text-sm font-medium text-[#383234]">
+                        Content
+                      </p>
+                      <RichTextEditor
+                        ariaLabel={`Block ${index + 1} content`}
+                        compact
+                        content={block.content}
+                        onChange={(html) =>
                           setDraftBlocks((current) =>
                             current.map((item, itemIdx) =>
                               itemIdx === index
-                                ? { ...item, content: e.target.value }
+                                ? { ...item, content: html }
                                 : item,
                             ),
                           )
                         }
-                        required
-                        value={block.content}
                       />
-                    </label>
+                    </div>
                     <ImageUploadField
                       file={block.imageFile}
                       label="Block image (optional)"
