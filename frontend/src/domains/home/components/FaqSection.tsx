@@ -14,10 +14,10 @@ import {
 
 /**
  * Home FAQ — two columns on desktop (intro + accordion), stacked on mobile.
- * Only one item open at a time; all closed by default.
+ * Only one item open at a time; first item open by default.
  */
 export default function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
 
   return (
     <section
@@ -52,12 +52,9 @@ export default function FaqSection() {
           </Typography>
 
           <Typography
-            variant="body-lg"
+            variant="body-lg-relaxed"
             as="p"
-            className={cn(
-              "max-w-md font-normal leading-relaxed",
-              FAQ_FLUID.muted,
-            )}
+            className={cn("max-w-md", FAQ_FLUID.muted)}
           >
             {FAQ_DESCRIPTION}
           </Typography>

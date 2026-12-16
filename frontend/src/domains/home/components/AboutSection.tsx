@@ -44,20 +44,21 @@ export default function AboutSection() {
         <div className={cn("flex flex-col", ABOUT_FLUID.blockGap)}>
           <AboutRevealParagraph text={ABOUT_STATEMENT} />
 
-          <div className="flex flex-col gap-10 sm:gap-12 lg:flex-row lg:items-end lg:justify-between lg:gap-10 xl:gap-16">
-            <div
-              className={cn(
-                "flex min-w-0 flex-1 flex-col",
-                ABOUT_FLUID.rowsGap
-              )}
-            >
-              {ABOUT_STATS.map((stat) => (
-                <AboutStatRow key={stat.label} stat={stat} />
-              ))}
-            </div>
+          <div className="flex flex-col gap-10 sm:gap-12 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-10 lg:gap-y-16 xl:gap-x-16 xl:gap-y-20">
+            {ABOUT_STATS.map((stat, index) => (
+              <AboutStatRow
+                key={stat.label}
+                stat={stat}
+                className={
+                  index === 0
+                    ? "lg:col-start-1 lg:row-start-1"
+                    : "lg:col-start-1 lg:row-start-2"
+                }
+              />
+            ))}
 
-            {/* Centered below stats on mobile/tablet; right of stats from lg up */}
-            <KnowMoreCta className="mx-auto h-12 w-full max-w-xs min-w-0 shrink-0 self-center sm:h-14 sm:w-auto sm:min-w-48 lg:mx-0 lg:self-auto" />
+            {/* Centered below stats on mobile/tablet; aligned with second stat row on lg+ */}
+            <KnowMoreCta className="mx-auto h-12 w-full max-w-xs min-w-0 shrink-0 self-center sm:h-14 sm:w-auto sm:min-w-48 lg:col-start-2 lg:row-start-2 lg:mx-0 lg:self-center" />
           </div>
         </div>
       </div>

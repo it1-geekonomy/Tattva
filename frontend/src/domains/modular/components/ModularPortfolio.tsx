@@ -6,7 +6,6 @@ import {
   MODULAR_NOTE,
   MODULAR_SPLIT,
   MODULAR_THREE,
-  MODULAR_WRAP,
 } from "../constants/styles";
 
 export default function ModularPortfolio() {
@@ -15,7 +14,7 @@ export default function ModularPortfolio() {
       id="portfolio"
       className="py-9 md:py-[5vw]"
     >
-      <div className={MODULAR_WRAP}>
+      <div className="mx-auto w-[90%] md:w-[87.5%]">
         <div className={cn(MODULAR_SPLIT, "items-center text-center md:items-end md:text-left")}>
           <div>
             <Typography
@@ -74,8 +73,8 @@ export default function ModularPortfolio() {
                     </Typography>
                     <Typography
                       as="h3"
-                      variant="body-18"
-                      className="font-bold leading-[1.5556] tracking-[-0.02em] text-inherit"
+                      variant="body-18-bold"
+                      className="text-inherit"
                     >
                       {name}
                     </Typography>

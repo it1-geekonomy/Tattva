@@ -17,27 +17,21 @@ export default function AboutStatItem({
   return (
     <div
       className={cn(
-        "flex w-36 shrink-0 flex-col sm:w-40 lg:w-auto lg:min-w-30",
+        "flex w-36 shrink-0 flex-col sm:w-40 lg:w-full",
         className
       )}
     >
       <Typography
-        variant="body-lg"
+        variant="body-lg-medium"
         as="span"
-        className={cn(
-          "font-medium leading-snug sm:leading-relaxed",
-          ABOUT_FLUID.ink
-        )}
+        className={cn(ABOUT_FLUID.ink)}
       >
         {label}
       </Typography>
       <Typography
-        variant="stat"
+        variant="stat-medium"
         as="span"
-        className={cn(
-          "-mt-0.5 font-medium leading-tight sm:-mt-1 sm:leading-relaxed",
-          ABOUT_FLUID.ink
-        )}
+        className={cn("-mt-0.5 sm:-mt-1", ABOUT_FLUID.ink)}
       >
         {value}
       </Typography>

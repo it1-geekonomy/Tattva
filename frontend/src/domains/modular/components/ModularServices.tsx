@@ -10,7 +10,7 @@ export default function ModularServices() {
       id="services"
       className="bg-[#f6f3ee] py-9 md:py-[5vw]"
     >
-      <div className="mx-auto w-[90%] md:w-[87.5%] max-w-screen-2xl">
+      <div className="mx-auto w-[90%] md:w-[87.5%]">
         <div className={cn(MODULAR_SPLIT, "items-center text-center md:mb-[5vw] md:items-center md:text-left")}>
           <div>
             <Typography
@@ -22,8 +22,8 @@ export default function ModularServices() {
             </Typography>
             <Typography
               as="h2"
-              variant="heading-56"
-              className="leading-[1.12] text-[#292a27]"
+              variant="heading-56-tight"
+              className="text-[#292a27]"
             >
               Interiors Made for
               <br className="hidden md:inline" /> The Way You Live
@@ -41,8 +41,8 @@ export default function ModularServices() {
             >
               <Typography
                 as="span"
-                variant="label-14"
-                className="leading-none text-inherit uppercase"
+                variant="label-14-upper"
+                className="text-inherit"
               >
                 Book a design consultation →
               </Typography>
@@ -50,7 +50,7 @@ export default function ModularServices() {
           </div>
         </div>
 
-      <div className="grid grid-cols-1 gap-[0.15rem] sm:grid-cols-2 sm:gap-[0.125rem]">
+      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-1.5">
         {services.map(({ name, copy, asset }) => (
           <article
             key={name}
@@ -69,15 +69,15 @@ export default function ModularServices() {
             <div className="relative z-10 px-3 py-[0.65rem] sm:px-[2vw] sm:py-[1.3vw]">
               <Typography
                 as="h3"
-                variant="title-24"
-                className="text-base leading-[1.2] text-inherit sm:text-inherit"
+                variant="title-24-regular"
+                className="text-inherit"
               >
                 {name}
               </Typography>
               <Typography
                 as="p"
-                variant="body-16"
-                className="mt-[0.1rem] text-xs leading-[1.25] text-white sm:mt-[0.8em] sm:text-inherit"
+                variant="body-14-light"
+                className="mt-[0.1rem] text-white sm:mt-[1.08em]"
               >
                 {copy}
               </Typography>

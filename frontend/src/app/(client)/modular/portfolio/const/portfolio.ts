@@ -42,7 +42,7 @@ export const PANEL_VARIANTS = {
 };
 
 export const PORTFOLIO_CATEGORIES = [
-  "All Projects",
+  "All Portfolio",
   "Living Room",
   "Kitchen",
   "Bedroom",
@@ -69,7 +69,7 @@ export interface PortfolioProject {
   title: string;
   location: string;
   scope: string;
-  category: Exclude<PortfolioCategory, "All Projects">;
+  category: Exclude<PortfolioCategory, "All Portfolio">;
   image: string;
   alt: string;
   href: string;
