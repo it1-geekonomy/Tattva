@@ -22,7 +22,7 @@ export default function ProjectOverview({
   return (
     <section
       aria-labelledby="project-overview-heading"
-      className="w-full bg-[#FAF7F2] px-3 py-6 text-center sm:px-6 sm:py-12 md:text-left lg:px-[6.25vw] lg:py-24"
+      className="w-full bg-[#F5F2EF] px-3 py-6 text-center sm:px-6 sm:py-12 md:text-left lg:px-[6.25vw] lg:py-24"
     >
       <div className="flex w-full flex-col gap-4 sm:gap-6 lg:gap-11">
         <div className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-5 lg:items-start lg:gap-x-18">

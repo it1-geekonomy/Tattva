@@ -53,7 +53,8 @@ export type TypographyVariant =
   | "eyebrow-12"
   | "meta-12"
   | "tag-12"
-  | "caption-12";
+  | "caption-12"
+  | "caption-8";
 
 export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode;
@@ -261,6 +262,10 @@ const variantStyles: Record<TypographyVariant, string> = {
   // 9px -> 12px
   "caption-12":
     "font-sans font-normal text-[clamp(0.5625rem,0.1875vw+0.525rem,0.75rem)] leading-[1.6667] tracking-normal normal-case",
+
+  // 7px -> 8px
+  "caption-8":
+    "font-sans font-normal text-[clamp(0.4375rem,0.125vw+0.35rem,0.5rem)] leading-[1.5] tracking-normal normal-case",
 };
 
 const Typography: React.FC<TypographyProps> = ({
