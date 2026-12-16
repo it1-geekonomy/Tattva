@@ -90,7 +90,8 @@ export type TypographyVariant =
   | "caption-relaxed"
   | "stat-medium"
   | "body-lg-medium"
-  | "body-lg-relaxed";
+  | "body-lg-relaxed"
+  | "caption-8";
 
 export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode;
@@ -409,6 +410,10 @@ const variantStyles: Record<TypographyVariant, string> = {
 
   "body-lg-relaxed":
     "font-sans font-normal text-[clamp(0.6875rem,0.3125vw+0.625rem,1rem)] leading-relaxed tracking-normal normal-case",
+
+  // 7px -> 8px
+  "caption-8":
+    "font-sans font-normal text-[clamp(0.4375rem,0.125vw+0.35rem,0.5rem)] leading-[1.5] tracking-normal normal-case",
 };
 
 const Typography: React.FC<TypographyProps> = ({

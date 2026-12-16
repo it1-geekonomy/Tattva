@@ -40,7 +40,7 @@ export default function PortfolioProjects() {
       page: number;
       direction: Direction;
     }>({
-      category: "All Projects",
+      category: "All Portfolio",
       page: 0,
       direction: 0,
     });
@@ -54,7 +54,7 @@ export default function PortfolioProjects() {
   const sectionRef = useRef<HTMLElement>(null);
 
   const filteredProjects =
-    activeCategory === "All Projects"
+    activeCategory === "All Portfolio"
       ? PORTFOLIO_PROJECTS
       : PORTFOLIO_PROJECTS.filter(
           (project) => project.category === activeCategory,
@@ -84,12 +84,12 @@ export default function PortfolioProjects() {
     <section
       ref={sectionRef}
       aria-label="Modular portfolio projects"
-      className="scroll-mt-15 bg-[#FAF7F2] px-3 py-6 sm:px-6 sm:py-12 lg:scroll-mt-17 lg:px-[6.25vw] lg:py-24 xl:scroll-mt-22"
+      className="scroll-mt-15 bg-[#F5F2EC] px-3 py-6 sm:px-6 sm:py-12 lg:scroll-mt-17 lg:px-[6.25vw] lg:py-20 xl:scroll-mt-22"
     >
       <div
         role="tablist"
         aria-label="Filter projects by space"
-        className="flex flex-wrap items-center justify-center gap-2 pb-5 sm:gap-3 sm:pb-10 lg:gap-4 lg:pb-16"
+        className="flex flex-wrap items-center justify-center gap-2 pb-5 sm:gap-3 sm:pb-10 lg:gap-6 lg:pb-16"
       >
         {PORTFOLIO_CATEGORIES.map((category) => {
           const isActive = activeCategory === category;
@@ -102,7 +102,7 @@ export default function PortfolioProjects() {
               aria-selected={isActive}
               onClick={() => setView({ category, page: 0, direction: 0 })}
               className={cn(
-                "cursor-pointer border px-6 py-2.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#721325]",
+                "cursor-pointer rounded-sm border px-6 py-2.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#721325]",
                 isActive
                   ? "border-[#721325] bg-[#721325] text-white"
                   : "border-[#CDCDCD] bg-transparent text-[#1C140E] hover:border-[#721325] hover:text-[#721325]",
