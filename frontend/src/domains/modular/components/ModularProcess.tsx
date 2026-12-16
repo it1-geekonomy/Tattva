@@ -23,7 +23,7 @@ export default function ModularProcess() {
       id="process"
       className="mt-0 bg-[#67182e] py-14 text-white md:py-[6.65vw]"
     >
-      <div className="mx-auto w-[90%] md:w-[74%]">
+      <div className="mx-auto w-[90%] text-center md:w-[74%] md:text-left">
         <Typography
           as="span"
           variant="label-12"
@@ -71,7 +71,7 @@ export default function ModularProcess() {
               <Typography
                 as="p"
                 variant="caption-13-relaxed"
-                className="mx-auto mt-[0.7em] max-w-[10.375rem] text-white/60"
+                className="mt-[0.7em] max-w-[10.375rem] text-white/60 md:mx-auto"
               >
                 {description}
               </Typography>
