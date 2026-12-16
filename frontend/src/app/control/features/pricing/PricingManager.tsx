@@ -1,8 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import {
+  PaginationFooter,
+  useCmsRouteParams,
+} from "../../components/CmsCollectionShell";
 import { adminApi, isRecord } from "../../lib/admin-api";
 
 type PackageItem = {
@@ -46,17 +56,44 @@ const emptyPackage: PackageForm = {
   status: true,
 };
 
+const PACKAGES_PAGE_SIZE = 10;
+
 export function PricingManager() {
+  return (
+    <ControlWorkspace>
+      {() => (
+        <Suspense fallback={null}>
+          <PricingContent />
+        </Suspense>
+      )}
+    </ControlWorkspace>
+  );
+}
+
+function PricingContent() {
+  const { action, editId, setQueryParams } = useCmsRouteParams();
+  const isPackageFormOpen =
+    action === "create" || (action === "edit" && Boolean(editId));
+
   const [packages, setPackages] = useState<PackageItem[]>([]);
+  const [page, setPage] = useState(1);
   const [categories, setCategories] = useState<CategoryForm[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const [isPackageFormOpen, setIsPackageFormOpen] = useState(false);
   const [isComparisonFormOpen, setIsComparisonFormOpen] = useState(false);
   const [editingPackageId, setEditingPackageId] = useState<string | null>(null);
   const [packageForm, setPackageForm] = useState<PackageForm>(emptyPackage);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(packages.length / PACKAGES_PAGE_SIZE),
+  );
+  const paginatedPackages = packages.slice(
+    (page - 1) * PACKAGES_PAGE_SIZE,
+    page * PACKAGES_PAGE_SIZE,
+  );
 
   const loadPricing = useCallback(async () => {
     setIsLoading(true);
@@ -145,29 +182,63 @@ export function PricingManager() {
     void loadPricing();
   }, [loadPricing]);
 
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [page, totalPages]);
+
+  useEffect(() => {
+    if (action === "create") {
+      setEditingPackageId(null);
+      setPackageForm(emptyPackage);
+      setIsComparisonFormOpen(false);
+      return;
+    }
+    if (action === "edit" && editId) {
+      if (editingPackageId === editId) return;
+      const found = packages.find((item) => item.id === editId);
+      if (found) {
+        setEditingPackageId(found.id);
+        setPackageForm({
+          name: found.name,
+          bhkType: found.bhkType,
+          description: found.description,
+          startingPrice: String(found.startingPrice),
+          isPopular: found.isPopular,
+          packageHighlights:
+            found.packageHighlights.length > 0
+              ? found.packageHighlights
+              : [""],
+          status: found.status,
+        });
+        setIsComparisonFormOpen(false);
+      }
+    } else if (editingPackageId) {
+      setEditingPackageId(null);
+    }
+  }, [action, editId, editingPackageId, packages]);
+
   function openCreatePackage() {
     setEditingPackageId(null);
     setPackageForm(emptyPackage);
     setIsComparisonFormOpen(false);
-    setIsPackageFormOpen(true);
     setErrorMessage("");
     setSuccessMessage("");
+    setQueryParams({ action: "create", id: null });
   }
 
   function openEditPackage(item: PackageItem) {
-    setEditingPackageId(item.id);
-    setPackageForm({
-      name: item.name,
-      bhkType: item.bhkType,
-      description: item.description,
-      startingPrice: String(item.startingPrice),
-      isPopular: item.isPopular,
-      packageHighlights:
-        item.packageHighlights.length > 0 ? item.packageHighlights : [""],
-      status: item.status,
-    });
+    setEditingPackageId(null);
     setIsComparisonFormOpen(false);
-    setIsPackageFormOpen(true);
+    setErrorMessage("");
+    setSuccessMessage("");
+    setQueryParams({ action: "edit", id: item.id });
+  }
+
+  function closePackageForm() {
+    setEditingPackageId(null);
+    setQueryParams({ action: null, id: null });
   }
 
   function addHighlight() {
@@ -229,7 +300,8 @@ export function PricingManager() {
         });
       }
 
-      setIsPackageFormOpen(false);
+      setEditingPackageId(null);
+      setQueryParams({ action: null, id: null });
       setSuccessMessage(
         editingPackageId
           ? "Pricing package updated successfully."
@@ -278,7 +350,7 @@ export function PricingManager() {
         },
       ]);
     }
-    setIsPackageFormOpen(false);
+    setQueryParams({ action: null, id: null });
     setIsComparisonFormOpen(true);
     setErrorMessage("");
     setSuccessMessage("");
@@ -436,10 +508,8 @@ export function PricingManager() {
   }
 
   return (
-    <ControlWorkspace>
-      {() => (
-        <>
-          <header className="flex flex-wrap items-start justify-between gap-5">
+    <>
+      <header className="flex flex-wrap items-start justify-between gap-5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#58715e]">
                 Modular website
@@ -542,7 +612,7 @@ export function PricingManager() {
                   </div>
                 </div>
                 <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
-                  <button className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto" onClick={() => setIsPackageFormOpen(false)} type="button">Cancel</button>
+                  <button className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto" onClick={closePackageForm} type="button">Cancel</button>
                   <button className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto" disabled={isSaving} type="submit">
                     {isSaving ? "Saving..." : editingPackageId ? "Save changes" : "Create package"}
                   </button>
@@ -664,7 +734,7 @@ export function PricingManager() {
                           </tr>
                         </thead>
                         <tbody>
-                          {packages.length ? packages.map((item) => (
+                          {paginatedPackages.length ? paginatedPackages.map((item) => (
                             <tr className="border-b border-[#f1eded] last:border-b-0" key={item.id}>
                               <td className="px-4 py-4 text-sm font-medium text-[#383234]">{item.name}</td>
                               <td className="px-4 py-4 text-sm text-[#716a6c]">{item.bhkType}</td>
@@ -694,6 +764,12 @@ export function PricingManager() {
                         </tbody>
                       </table>
                     </div>
+                    <PaginationFooter
+                      isLoading={isLoading}
+                      onPageChange={setPage}
+                      page={page}
+                      totalPages={totalPages}
+                    />
                   </div>
                 </section>
               ) : (
@@ -734,14 +810,18 @@ export function PricingManager() {
                         </tbody>
                       </table>
                     </div>
+                    <PaginationFooter
+                      isLoading={isLoading}
+                      onPageChange={setPage}
+                      page={page}
+                      totalPages={totalPages}
+                    />
                   </div>
                 </section>
               ) : null}
             </>
           )}
         </>
-      )}
-    </ControlWorkspace>
   );
 }
 

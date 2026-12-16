@@ -252,37 +252,33 @@ function PremiumServicesContent() {
     }
     if (action === "edit" && editId) {
       if (editingItem?.id === editId) return;
-      const found = services.find((item) => item.id === editId);
-      if (found) {
-        setEditingItem(found);
-        setIsSlugManual(true);
-        setForm(toForm(found));
-        resetFiles();
-        return;
-      }
-      if (!isLoading) {
-        void adminApi(`/premium-services/${encodeURIComponent(editId)}`)
-          .then((res) => {
-            if (isRecord(res) && isRecord(res.data)) {
-              const loaded = mapPremiumService(res.data);
-              setEditingItem(loaded);
-              setIsSlugManual(true);
-              setForm(toForm(loaded));
-              resetFiles();
-            }
-          })
-          .catch((error: unknown) => {
-            setErrorMessage(
-              error instanceof Error
-                ? error.message
-                : "Could not load premium service.",
-            );
-          });
-      }
+      let cancelled = false;
+      void adminApi(`/premium-services/${encodeURIComponent(editId)}`)
+        .then((res) => {
+          if (cancelled) return;
+          if (isRecord(res) && isRecord(res.data)) {
+            const loaded = mapPremiumService(res.data);
+            setEditingItem(loaded);
+            setIsSlugManual(true);
+            setForm(toForm(loaded));
+            resetFiles();
+          }
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : "Could not load premium service.",
+          );
+        });
+      return () => {
+        cancelled = true;
+      };
     } else if (editingItem) {
       setEditingItem(null);
     }
-  }, [action, editId, editingItem, isLoading, resetFiles, services, total]);
+  }, [action, editId, editingItem, resetFiles, total]);
 
   function openCreateForm() {
     setEditingItem(null);
@@ -295,13 +291,25 @@ function PremiumServicesContent() {
   }
 
   function openEditForm(item: PremiumService) {
-    setEditingItem(item);
-    setIsSlugManual(true);
-    setForm(toForm(item));
-    resetFiles();
+    setEditingItem(null);
     setErrorMessage("");
     setSuccessMessage("");
     setQueryParams({ action: "edit", id: item.id });
+  }
+
+  async function openPreview(id: string) {
+    try {
+      const res = await adminApi(`/premium-services/${encodeURIComponent(id)}`);
+      if (isRecord(res) && isRecord(res.data)) {
+        setPreviewItem(mapPremiumService(res.data));
+      }
+    } catch (error: unknown) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Could not load premium service.",
+      );
+    }
   }
 
   function closeForm() {
@@ -802,7 +810,7 @@ function PremiumServicesContent() {
                                 <button
                                   aria-label={`Preview ${item.title}`}
                                   className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                                  onClick={() => setPreviewItem(item)}
+                                  onClick={() => void openPreview(item.id)}
                                   title="Preview"
                                   type="button"
                                 >

@@ -271,85 +271,58 @@ function BlogsManagerContent() {
     }
     if (action === "edit" && editId) {
       if (editingBlog?.id === editId) return;
-      const found = blogs.find((item) => item.id === editId);
-      if (found) {
-        setEditingBlog(found);
-        setIsSlugManuallyEdited(true);
-        setForm({
-          title: found.title,
-          slug: found.slug,
-          categoryId: found.categoryId,
-          blogDate: found.blogDate || todayIso(),
-          readTimeMinutes:
-            found.readTimeMinutes !== null
-              ? String(found.readTimeMinutes)
-              : "",
-          shortDescription: found.shortDescription,
-          introContent: found.introContent,
-          status: found.status,
-        });
-        setCardImage(null);
-        setHeroImage(null);
-        void loadBlogBlocks(found.id);
-        return;
-      }
-      if (!isLoading) {
-        void adminApi(`/blogs/${encodeURIComponent(editId)}`)
-          .then((res) => {
-            if (isRecord(res) && isRecord(res.data)) {
-              const loaded = mapBlog(res.data);
-              setEditingBlog(loaded);
-              setIsSlugManuallyEdited(true);
-              setForm({
-                title: loaded.title,
-                slug: loaded.slug,
-                categoryId: loaded.categoryId,
-                blogDate: loaded.blogDate || todayIso(),
-                readTimeMinutes:
-                  loaded.readTimeMinutes !== null
-                    ? String(loaded.readTimeMinutes)
-                    : "",
-                shortDescription: loaded.shortDescription,
-                introContent: loaded.introContent,
-                status: loaded.status,
-              });
-              setCardImage(null);
-              setHeroImage(null);
-              const rawBlocks = Array.isArray(res.data.contentBlocks)
-                ? res.data.contentBlocks
-                : Array.isArray(res.data.blocks)
-                  ? res.data.blocks
-                  : null;
-              if (rawBlocks) {
-                setBlocks(
-                  rawBlocks
-                    .filter(isRecord)
-                    .map(mapBlogBlock)
-                    .sort((a, b) => a.displayOrder - b.displayOrder),
-                );
-              }
+      let cancelled = false;
+      void adminApi(`/blogs/${encodeURIComponent(editId)}`)
+        .then((res) => {
+          if (cancelled) return;
+          if (isRecord(res) && isRecord(res.data)) {
+            const loaded = mapBlog(res.data);
+            setEditingBlog(loaded);
+            setIsSlugManuallyEdited(true);
+            setForm({
+              title: loaded.title,
+              slug: loaded.slug,
+              categoryId: loaded.categoryId,
+              blogDate: loaded.blogDate || todayIso(),
+              readTimeMinutes:
+                loaded.readTimeMinutes !== null
+                  ? String(loaded.readTimeMinutes)
+                  : "",
+              shortDescription: loaded.shortDescription,
+              introContent: loaded.introContent,
+              status: loaded.status,
+            });
+            setCardImage(null);
+            setHeroImage(null);
+            const rawBlocks = Array.isArray(res.data.contentBlocks)
+              ? res.data.contentBlocks
+              : Array.isArray(res.data.blocks)
+                ? res.data.blocks
+                : null;
+            if (rawBlocks) {
+              setBlocks(
+                rawBlocks
+                  .filter(isRecord)
+                  .map(mapBlogBlock)
+                  .sort((a, b) => a.displayOrder - b.displayOrder),
+              );
             }
-          })
-          .catch((error: unknown) => {
-            setErrorMessage(
-              error instanceof Error ? error.message : "Could not load blog.",
-            );
-          });
-      }
+          }
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
+          setErrorMessage(
+            error instanceof Error ? error.message : "Could not load blog.",
+          );
+        });
+      return () => {
+        cancelled = true;
+      };
     } else if (editingBlog) {
       setEditingBlog(null);
       setBlocks([]);
     }
-  }, [
-    action,
-    activeTab,
-    blogs,
-    categories,
-    editId,
-    editingBlog,
-    isLoading,
-    loadBlogBlocks,
-  ]);
+  }, [action, activeTab, categories, editId, editingBlog]);
 
   function openCreateForm() {
     setEditingBlog(null);
@@ -368,26 +341,11 @@ function BlogsManagerContent() {
   }
 
   function openEditForm(item: BlogPost) {
-    setEditingBlog(item);
-    setIsSlugManuallyEdited(true);
+    setEditingBlog(null);
     setBlocks([]);
-    setForm({
-      title: item.title,
-      slug: item.slug,
-      categoryId: item.categoryId,
-      blogDate: item.blogDate || todayIso(),
-      readTimeMinutes:
-        item.readTimeMinutes !== null ? String(item.readTimeMinutes) : "",
-      shortDescription: item.shortDescription,
-      introContent: item.introContent,
-      status: item.status,
-    });
-    setCardImage(null);
-    setHeroImage(null);
     setErrorMessage("");
     setSuccessMessage("");
     setQueryParams({ action: "edit", id: item.id });
-    void loadBlogBlocks(item.id);
   }
 
   function closeForm() {

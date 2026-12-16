@@ -132,7 +132,23 @@ export class PremiumProjectsService {
   async findAll(
     query: QueryPremiumProjectsDto,
     onlyDeleted = false,
-  ): Promise<PaginatedResult<PrismaPremiumProject>> {
+  ): Promise<
+    PaginatedResult<
+      Pick<
+        PrismaPremiumProject,
+        | 'id'
+        | 'title'
+        | 'slug'
+        | 'category'
+        | 'showOnHome'
+        | 'status'
+        | 'displayOrder'
+        | 'createdAt'
+        | 'updatedAt'
+        | 'deletedAt'
+      >
+    >
+  > {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
     const search = query.search?.trim();
@@ -155,6 +171,18 @@ export class PremiumProjectsService {
     const [data, total] = await this.prisma.$transaction([
       this.prisma.premiumProject.findMany({
         where,
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          category: true,
+          showOnHome: true,
+          status: true,
+          displayOrder: true,
+          createdAt: true,
+          updatedAt: true,
+          deletedAt: true,
+        },
         orderBy: onlyDeleted
           ? [{ deletedAt: 'desc' }]
           : [{ displayOrder: 'asc' }, { createdAt: 'desc' }],
@@ -169,7 +197,23 @@ export class PremiumProjectsService {
 
   findDeleted(
     query: PaginationQueryDto,
-  ): Promise<PaginatedResult<PrismaPremiumProject>> {
+  ): Promise<
+    PaginatedResult<
+      Pick<
+        PrismaPremiumProject,
+        | 'id'
+        | 'title'
+        | 'slug'
+        | 'category'
+        | 'showOnHome'
+        | 'status'
+        | 'displayOrder'
+        | 'createdAt'
+        | 'updatedAt'
+        | 'deletedAt'
+      >
+    >
+  > {
     return this.findAll(query, true);
   }
 

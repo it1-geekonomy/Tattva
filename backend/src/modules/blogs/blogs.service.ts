@@ -225,7 +225,25 @@ export class BlogsService {
     return { ...blog, relatedBlogs };
   }
 
-  async findAll(query: QueryBlogsDto): Promise<PaginatedResult<PrismaBlog>> {
+  async findAll(query: QueryBlogsDto): Promise<
+    PaginatedResult<
+      Pick<
+        PrismaBlog,
+        | 'id'
+        | 'title'
+        | 'slug'
+        | 'categoryId'
+        | 'blogDate'
+        | 'status'
+        | 'createdAt'
+        | 'updatedAt'
+        | 'deletedAt'
+      > & {
+        category: { id: string; name: string };
+        _count: { contentBlocks: number };
+      }
+    >
+  > {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const search = query.search?.trim();
@@ -252,8 +270,17 @@ export class BlogsService {
     const [data, total] = await this.prisma.$transaction([
       this.prisma.blog.findMany({
         where,
-        include: {
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          categoryId: true,
           category: CATEGORY_SELECT,
+          blogDate: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+          deletedAt: true,
           _count: { select: { contentBlocks: true } },
         },
         orderBy,
@@ -266,7 +293,25 @@ export class BlogsService {
     return buildPaginatedResult(data, total, page, limit);
   }
 
-  findDeleted(query: PaginationQueryDto): Promise<PaginatedResult<PrismaBlog>> {
+  findDeleted(query: PaginationQueryDto): Promise<
+    PaginatedResult<
+      Pick<
+        PrismaBlog,
+        | 'id'
+        | 'title'
+        | 'slug'
+        | 'categoryId'
+        | 'blogDate'
+        | 'status'
+        | 'createdAt'
+        | 'updatedAt'
+        | 'deletedAt'
+      > & {
+        category: { id: string; name: string };
+        _count: { contentBlocks: number };
+      }
+    >
+  > {
     return this.findAll({ ...query, onlyDeleted: true });
   }
 

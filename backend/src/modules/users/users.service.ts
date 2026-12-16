@@ -6,7 +6,9 @@ import {
 } from '@nestjs/common';
 import { UserRole as PrismaUserRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
+import { buildPaginatedResult } from '../../common/interfaces/paginated.interface';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -71,22 +73,37 @@ export class UsersService {
     });
   }
 
-  async findAll() {
-    const users = await this.prisma.user.findMany({
-      where: { deletedAt: null },
-      orderBy: { createdAt: 'desc' },
-    });
+  async findAll(query: PaginationQueryDto = {}, onlyDeleted = false) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const where = onlyDeleted
+      ? { deletedAt: { not: null } }
+      : { deletedAt: null };
 
-    return users.map(({ passwordHash: _passwordHash, ...safe }) => safe);
+    const [users, total] = await this.prisma.$transaction([
+      this.prisma.user.findMany({
+        where,
+        select: {
+          id: true,
+          fullName: true,
+          role: true,
+          email: true,
+          createdAt: true,
+          updatedAt: true,
+          deletedAt: true,
+        },
+        orderBy: onlyDeleted ? { deletedAt: 'desc' } : { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+
+    return buildPaginatedResult(users, total, page, limit);
   }
 
-  async findDeleted() {
-    const users = await this.prisma.user.findMany({
-      where: { deletedAt: { not: null } },
-      orderBy: { deletedAt: 'desc' },
-    });
-
-    return users.map(({ passwordHash: _passwordHash, ...safe }) => safe);
+  findDeleted(query: PaginationQueryDto = {}) {
+    return this.findAll(query, true);
   }
 
   async findOneSafe(id: string) {

@@ -355,37 +355,33 @@ function ModularProjectsContent() {
     }
     if (action === "edit" && editId) {
       if (editingItem?.id === editId) return;
-      const found = projects.find((item) => item.id === editId);
-      if (found) {
-        setEditingItem(found);
-        setIsSlugManual(true);
-        setForm(toForm(found));
-        resetState(found);
-        return;
-      }
-      if (!isLoading) {
-        void adminApi(`/modular-projects/${encodeURIComponent(editId)}`)
-          .then((res) => {
-            if (isRecord(res) && isRecord(res.data)) {
-              const loaded = mapModularProject(res.data);
-              setEditingItem(loaded);
-              setIsSlugManual(true);
-              setForm(toForm(loaded));
-              resetState(loaded);
-            }
-          })
-          .catch((error: unknown) => {
-            setErrorMessage(
-              error instanceof Error
-                ? error.message
-                : "Could not load modular project.",
-            );
-          });
-      }
+      let cancelled = false;
+      void adminApi(`/modular-projects/${encodeURIComponent(editId)}`)
+        .then((res) => {
+          if (cancelled) return;
+          if (isRecord(res) && isRecord(res.data)) {
+            const loaded = mapModularProject(res.data);
+            setEditingItem(loaded);
+            setIsSlugManual(true);
+            setForm(toForm(loaded));
+            resetState(loaded);
+          }
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : "Could not load modular project.",
+          );
+        });
+      return () => {
+        cancelled = true;
+      };
     } else if (editingItem) {
       setEditingItem(null);
     }
-  }, [action, editId, editingItem, isLoading, projects, resetState, total]);
+  }, [action, editId, editingItem, resetState, total]);
 
   function openCreateForm() {
     setEditingItem(null);
@@ -398,13 +394,25 @@ function ModularProjectsContent() {
   }
 
   function openEditForm(item: ModularProject) {
-    setEditingItem(item);
-    setIsSlugManual(true);
-    setForm(toForm(item));
-    resetState(item);
+    setEditingItem(null);
     setErrorMessage("");
     setSuccessMessage("");
     setQueryParams({ action: "edit", id: item.id });
+  }
+
+  async function openPreview(id: string) {
+    try {
+      const res = await adminApi(`/modular-projects/${encodeURIComponent(id)}`);
+      if (isRecord(res) && isRecord(res.data)) {
+        setPreviewItem(mapModularProject(res.data));
+      }
+    } catch (error: unknown) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Could not load modular project.",
+      );
+    }
   }
 
   function closeForm() {
@@ -1297,7 +1305,7 @@ function ModularProjectsContent() {
                                 <button
                                   aria-label={`Preview ${item.title}`}
                                   className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                                  onClick={() => setPreviewItem(item)}
+                                  onClick={() => void openPreview(item.id)}
                                   title="Preview"
                                   type="button"
                                 >

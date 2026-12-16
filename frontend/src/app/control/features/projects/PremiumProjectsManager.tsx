@@ -235,37 +235,33 @@ function PremiumProjectsContent() {
     }
     if (action === "edit" && editId) {
       if (editingItem?.id === editId) return;
-      const found = projects.find((item) => item.id === editId);
-      if (found) {
-        setEditingItem(found);
-        setIsSlugManual(true);
-        setForm(toForm(found));
-        resetFiles(found);
-        return;
-      }
-      if (!isLoading) {
-        void adminApi(`/premium-projects/${encodeURIComponent(editId)}`)
-          .then((res) => {
-            if (isRecord(res) && isRecord(res.data)) {
-              const loaded = mapPremiumProject(res.data);
-              setEditingItem(loaded);
-              setIsSlugManual(true);
-              setForm(toForm(loaded));
-              resetFiles(loaded);
-            }
-          })
-          .catch((error: unknown) => {
-            setErrorMessage(
-              error instanceof Error
-                ? error.message
-                : "Could not load premium project.",
-            );
-          });
-      }
+      let cancelled = false;
+      void adminApi(`/premium-projects/${encodeURIComponent(editId)}`)
+        .then((res) => {
+          if (cancelled) return;
+          if (isRecord(res) && isRecord(res.data)) {
+            const loaded = mapPremiumProject(res.data);
+            setEditingItem(loaded);
+            setIsSlugManual(true);
+            setForm(toForm(loaded));
+            resetFiles(loaded);
+          }
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : "Could not load premium project.",
+          );
+        });
+      return () => {
+        cancelled = true;
+      };
     } else if (editingItem) {
       setEditingItem(null);
     }
-  }, [action, editId, editingItem, isLoading, projects, resetFiles, total]);
+  }, [action, editId, editingItem, resetFiles, total]);
 
   function openCreateForm() {
     setEditingItem(null);
@@ -278,13 +274,25 @@ function PremiumProjectsContent() {
   }
 
   function openEditForm(item: PremiumProject) {
-    setEditingItem(item);
-    setIsSlugManual(true);
-    setForm(toForm(item));
-    resetFiles(item);
+    setEditingItem(null);
     setErrorMessage("");
     setSuccessMessage("");
     setQueryParams({ action: "edit", id: item.id });
+  }
+
+  async function openPreview(id: string) {
+    try {
+      const res = await adminApi(`/premium-projects/${encodeURIComponent(id)}`);
+      if (isRecord(res) && isRecord(res.data)) {
+        setPreviewItem(mapPremiumProject(res.data));
+      }
+    } catch (error: unknown) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Could not load premium project.",
+      );
+    }
   }
 
   function closeForm() {
@@ -782,7 +790,7 @@ function PremiumProjectsContent() {
                                 <button
                                   aria-label={`Preview ${item.title}`}
                                   className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                                  onClick={() => setPreviewItem(item)}
+                                  onClick={() => void openPreview(item.id)}
                                   title="Preview"
                                   type="button"
                                 >

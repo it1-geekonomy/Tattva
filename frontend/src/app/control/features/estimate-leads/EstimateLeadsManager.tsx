@@ -143,51 +143,40 @@ function EstimateLeadsManagerContent() {
     }
     if (action === "edit" && editId) {
       if (editingLead?.id === editId) return;
-      const found = leads.find((item) => item.id === editId);
-      if (found) {
-        setEditingLead(found);
-        setForm({
-          formType: found.formType,
-          fullName: found.fullName,
-          email: found.email,
-          phone: found.phone,
-          projectType: found.projectType,
-          projectLocation: found.projectLocation,
-          propertyType: found.propertyType,
-          message: found.message,
+      let cancelled = false;
+      void adminApi(`/leads-estimate/${encodeURIComponent(editId)}`)
+        .then((res) => {
+          if (cancelled) return;
+          if (isRecord(res) && isRecord(res.data)) {
+            const loaded = mapLead(res.data);
+            setEditingLead(loaded);
+            setForm({
+              formType: loaded.formType,
+              fullName: loaded.fullName,
+              email: loaded.email,
+              phone: loaded.phone,
+              projectType: loaded.projectType,
+              projectLocation: loaded.projectLocation,
+              propertyType: loaded.propertyType,
+              message: loaded.message,
+            });
+          }
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : "Could not load estimate lead.",
+          );
         });
-        return;
-      }
-      if (!isLoading) {
-        void adminApi(`/leads-estimate/${encodeURIComponent(editId)}`)
-          .then((res) => {
-            if (isRecord(res) && isRecord(res.data)) {
-              const loaded = mapLead(res.data);
-              setEditingLead(loaded);
-              setForm({
-                formType: loaded.formType,
-                fullName: loaded.fullName,
-                email: loaded.email,
-                phone: loaded.phone,
-                projectType: loaded.projectType,
-                projectLocation: loaded.projectLocation,
-                propertyType: loaded.propertyType,
-                message: loaded.message,
-              });
-            }
-          })
-          .catch((error: unknown) => {
-            setErrorMessage(
-              error instanceof Error
-                ? error.message
-                : "Could not load estimate lead.",
-            );
-          });
-      }
+      return () => {
+        cancelled = true;
+      };
     } else if (editingLead) {
       setEditingLead(null);
     }
-  }, [action, editId, editingLead, isLoading, leads]);
+  }, [action, editId, editingLead]);
 
   function openCreateForm() {
     setEditingLead(null);
@@ -198,17 +187,7 @@ function EstimateLeadsManagerContent() {
   }
 
   function openEditForm(item: EstimateLead) {
-    setEditingLead(item);
-    setForm({
-      formType: item.formType,
-      fullName: item.fullName,
-      email: item.email,
-      phone: item.phone,
-      projectType: item.projectType,
-      projectLocation: item.projectLocation,
-      propertyType: item.propertyType,
-      message: item.message,
-    });
+    setEditingLead(null);
     setErrorMessage("");
     setSuccessMessage("");
     setQueryParams({ action: "edit", id: item.id });

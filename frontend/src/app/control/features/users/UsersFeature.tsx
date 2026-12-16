@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
 import {
   KeyRound,
   Pencil,
@@ -11,6 +17,11 @@ import {
   X,
 } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import {
+  PaginationFooter,
+  parsePaginatedPayload,
+  useCmsRouteParams,
+} from "../../components/CmsCollectionShell";
 import { adminApi, isRecord, type AdminUser } from "../../lib/admin-api";
 
 type UserRecord = AdminUser & {
@@ -18,36 +29,27 @@ type UserRecord = AdminUser & {
   deletedAt: string | null;
 };
 
-type UserListMode = "active" | "trash";
-
-function parseUsers(payload: unknown): UserRecord[] {
-  const users = isRecord(payload) ? payload.data : undefined;
-  if (!Array.isArray(users)) {
-    throw new Error("The users API returned an unexpected response.");
+function mapUserRecord(user: unknown): UserRecord {
+  if (
+    !isRecord(user) ||
+    typeof user.id !== "string" ||
+    typeof user.fullName !== "string" ||
+    typeof user.email !== "string" ||
+    typeof user.role !== "string" ||
+    typeof user.createdAt !== "string" ||
+    (typeof user.deletedAt !== "string" && user.deletedAt !== null)
+  ) {
+    throw new Error("The users API returned an incomplete user record.");
   }
 
-  return users.map((user) => {
-    if (
-      !isRecord(user) ||
-      typeof user.id !== "string" ||
-      typeof user.fullName !== "string" ||
-      typeof user.email !== "string" ||
-      typeof user.role !== "string" ||
-      typeof user.createdAt !== "string" ||
-      (typeof user.deletedAt !== "string" && user.deletedAt !== null)
-    ) {
-      throw new Error("The users API returned an incomplete user record.");
-    }
-
-    return {
-      id: user.id,
-      fullName: user.fullName,
-      email: user.email,
-      role: user.role,
-      createdAt: user.createdAt,
-      deletedAt: user.deletedAt,
-    };
-  });
+  return {
+    id: user.id,
+    fullName: user.fullName,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+    deletedAt: user.deletedAt,
+  };
 }
 
 function formatDate(value: string): string {
@@ -64,18 +66,27 @@ function formatDate(value: string): string {
 export function UsersFeature() {
   return (
     <ControlWorkspace>
-      {(currentAdmin) => <UsersManager currentAdmin={currentAdmin} />}
+      {(currentAdmin) => (
+        <Suspense fallback={null}>
+          <UsersManager currentAdmin={currentAdmin} />
+        </Suspense>
+      )}
     </ControlWorkspace>
   );
 }
 
 function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
+  const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
+  const isFormOpen =
+    action === "create" || (action === "edit" && Boolean(editId));
+
   const [users, setUsers] = useState<UserRecord[]>([]);
-  const [listMode, setListMode] = useState<UserListMode>("active");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [restoringUserId, setRestoringUserId] = useState<string | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserRecord | null>(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -85,15 +96,25 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
 
   const fetchUsers = useCallback(
     async () =>
-      parseUsers(
-        await adminApi(listMode === "trash" ? "/users/deleted" : "/users"),
+      parsePaginatedPayload(
+        await adminApi(
+          listMode === "trash"
+            ? `/users/deleted?page=${page}&limit=10`
+            : `/users?page=${page}&limit=10`,
+        ),
+        "users",
+        mapUserRecord,
       ),
-    [listMode],
+    [listMode, page],
   );
 
   const loadUsers = useCallback(async () => {
+    setIsLoading(true);
     try {
-      setUsers(await fetchUsers());
+      const loaded = await fetchUsers();
+      setUsers(loaded.items);
+      setTotal(loaded.total);
+      setTotalPages(loaded.totalPages);
       setErrorMessage("");
     } catch (error) {
       setErrorMessage(
@@ -105,34 +126,48 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
   }, [fetchUsers]);
 
   useEffect(() => {
-    let active = true;
-    void fetchUsers()
-      .then((loadedUsers) => {
-        if (active) {
-          setUsers(loadedUsers);
-          setErrorMessage("");
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) {
+    void loadUsers();
+  }, [loadUsers]);
+
+  useEffect(() => {
+    if (action === "create") {
+      setEditingUser(null);
+      setFullName("");
+      setEmail("");
+      setPassword("");
+      return;
+    }
+    if (action === "edit" && editId) {
+      if (editingUser?.id === editId) return;
+      let cancelled = false;
+      void adminApi(`/users/${encodeURIComponent(editId)}`)
+        .then((res) => {
+          if (cancelled) return;
+          if (isRecord(res) && isRecord(res.data)) {
+            const loaded = mapUserRecord(res.data);
+            setEditingUser(loaded);
+            setFullName(loaded.fullName);
+            setEmail(loaded.email);
+            setPassword("");
+          }
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
           setErrorMessage(
             error instanceof Error
               ? error.message
-              : "Could not load CMS users.",
+              : "Could not load CMS user.",
           );
-        }
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [fetchUsers]);
+        });
+      return () => {
+        cancelled = true;
+      };
+    } else if (editingUser) {
+      setEditingUser(null);
+    }
+  }, [action, editId, editingUser]);
 
   async function refreshUsers() {
-    setIsLoading(true);
     await loadUsers();
   }
 
@@ -143,23 +178,20 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
     setPassword("");
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "create", id: null });
   }
 
   function openEditForm(user: UserRecord) {
-    setEditingUser(user);
-    setFullName(user.fullName);
-    setEmail(user.email);
-    setPassword("");
+    setEditingUser(null);
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "edit", id: user.id });
   }
 
   function closeForm() {
-    setIsFormOpen(false);
     setEditingUser(null);
     setPassword("");
+    setQueryParams({ action: null, id: null });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -285,9 +317,8 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
               : "text-[#716a6c] hover:bg-[#faf8f8]"
           }`}
           onClick={() => {
-            setIsFormOpen(false);
-            setListMode("active");
-            setIsLoading(true);
+            setPage(1);
+            setQueryParams({ tab: null, action: null, id: null });
           }}
           type="button"
         >
@@ -301,9 +332,8 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
               : "text-[#716a6c] hover:bg-[#faf8f8]"
           }`}
           onClick={() => {
-            setIsFormOpen(false);
-            setListMode("trash");
-            setIsLoading(true);
+            setPage(1);
+            setQueryParams({ tab: "trash", action: null, id: null });
           }}
           type="button"
         >
@@ -441,8 +471,8 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
           <div>
             <h2 className="font-semibold text-[#332e30]">Users</h2>
             <p className="mt-1 text-xs text-[#8b8285]">
-              {users.length} {listMode === "trash" ? "deleted " : ""}
-              administrator{users.length === 1 ? "" : "s"}
+              {total} {listMode === "trash" ? "deleted " : ""}
+              administrator{total === 1 ? "" : "s"}
             </p>
           </div>
           <UserRound className="size-5 text-[#8b8285]" />
@@ -646,6 +676,12 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
                 </tbody>
               </table>
             </div>
+            <PaginationFooter
+              isLoading={isLoading}
+              onPageChange={setPage}
+              page={page}
+              totalPages={totalPages}
+            />
           </>
         )}
       </section>

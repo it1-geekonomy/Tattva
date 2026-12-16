@@ -69,6 +69,15 @@ export class LegalDocumentsService {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.legalDocument.findMany({
         where,
+        select: {
+          id: true,
+          type: true,
+          title: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+          deletedAt: true,
+        },
         orderBy,
         skip: (page - 1) * limit,
         take: limit,

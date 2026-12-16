@@ -133,6 +133,16 @@ describe('LeadsEstimateService', () => {
         ],
       },
       orderBy: [{ createdAt: 'desc' }],
+      select: {
+        id: true,
+        formType: true,
+        fullName: true,
+        email: true,
+        phone: true,
+        projectType: true,
+        projectLocation: true,
+        createdAt: true,
+      },
       skip: 5,
       take: 5,
     });

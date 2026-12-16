@@ -1,8 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
 import { FileText, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import {
+  PaginationFooter,
+  parsePaginatedPayload,
+  useCmsRouteParams,
+} from "../../components/CmsCollectionShell";
 import { RichTextEditor } from "./RichTextEditor";
 import { adminApi, isRecord } from "../../lib/admin-api";
 
@@ -25,38 +36,39 @@ type LegalDocumentsManagerProps = {
   pageTitle: string;
 };
 
+function parseDocumentRecord(document: unknown): LegalDocument {
+  if (
+    !isRecord(document) ||
+    typeof document.id !== "string" ||
+    typeof document.title !== "string" ||
+    (document.status !== "draft" &&
+      document.status !== "published" &&
+      document.status !== "archived") ||
+    typeof document.updatedAt !== "string" ||
+    (typeof document.deletedAt !== "string" && document.deletedAt !== null)
+  ) {
+    throw new Error(
+      "The legal documents API returned an incomplete document record.",
+    );
+  }
+
+  return {
+    id: document.id,
+    title: document.title,
+    content: typeof document.content === "string" ? document.content : "",
+    status: document.status,
+    updatedAt: document.updatedAt,
+    deletedAt: document.deletedAt,
+  };
+}
+
 function parseDocuments(payload: unknown): LegalDocument[] {
   const documents = isRecord(payload) ? payload.data : undefined;
   if (!Array.isArray(documents)) {
     throw new Error("The legal documents API returned an unexpected response.");
   }
 
-  return documents.map((document) => {
-    if (
-      !isRecord(document) ||
-      typeof document.id !== "string" ||
-      typeof document.title !== "string" ||
-      typeof document.content !== "string" ||
-      (document.status !== "draft" &&
-        document.status !== "published" &&
-        document.status !== "archived") ||
-      typeof document.updatedAt !== "string" ||
-      (typeof document.deletedAt !== "string" && document.deletedAt !== null)
-    ) {
-      throw new Error(
-        "The legal documents API returned an incomplete document record.",
-      );
-    }
-
-    return {
-      id: document.id,
-      title: document.title,
-      content: document.content,
-      status: document.status,
-      updatedAt: document.updatedAt,
-      deletedAt: document.deletedAt,
-    };
-  });
+  return documents.map(parseDocumentRecord);
 }
 
 function formatDate(value: string): string {
@@ -77,10 +89,12 @@ export function LegalDocumentsManager({
   return (
     <ControlWorkspace>
       {() => (
-        <LegalDocumentsContent
-          documentType={documentType}
-          pageTitle={pageTitle}
-        />
+        <Suspense fallback={null}>
+          <LegalDocumentsContent
+            documentType={documentType}
+            pageTitle={pageTitle}
+          />
+        </Suspense>
       )}
     </ControlWorkspace>
   );
@@ -90,14 +104,19 @@ function LegalDocumentsContent({
   documentType,
   pageTitle,
 }: LegalDocumentsManagerProps) {
+  const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
+  const isFormOpen =
+    action === "create" || (action === "edit" && Boolean(editId));
+
   const [documents, setDocuments] = useState<LegalDocument[]>([]);
-  const [listMode, setListMode] = useState<DocumentListMode>("active");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [restoringDocumentId, setRestoringDocumentId] = useState<string | null>(
     null,
   );
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingDocument, setEditingDocument] = useState<LegalDocument | null>(
     null,
   );
@@ -109,20 +128,26 @@ function LegalDocumentsContent({
 
   const fetchDocuments = useCallback(async () => {
     const query = new URLSearchParams({
-      page: "1",
+      page: String(page),
       limit: "10",
       type: documentType,
     });
-    return parseDocuments(
+    return parsePaginatedPayload(
       await adminApi(
         `/legal-documents${listMode === "trash" ? "/deleted" : ""}?${query.toString()}`,
       ),
+      "legal documents",
+      parseDocumentRecord,
     );
-  }, [documentType, listMode]);
+  }, [documentType, listMode, page]);
 
   const loadDocuments = useCallback(async () => {
+    setIsLoading(true);
     try {
-      setDocuments(await fetchDocuments());
+      const loaded = await fetchDocuments();
+      setDocuments(loaded.items);
+      setTotal(loaded.total);
+      setTotalPages(loaded.totalPages);
       setErrorMessage("");
     } catch (error) {
       setErrorMessage(
@@ -136,34 +161,48 @@ function LegalDocumentsContent({
   }, [fetchDocuments]);
 
   useEffect(() => {
-    let active = true;
-    void fetchDocuments()
-      .then((loadedDocuments) => {
-        if (active) {
-          setDocuments(loadedDocuments);
-          setErrorMessage("");
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) {
+    void loadDocuments();
+  }, [loadDocuments]);
+
+  useEffect(() => {
+    if (action === "create") {
+      setEditingDocument(null);
+      setTitle(pageTitle);
+      setContent("");
+      setStatus("draft");
+      return;
+    }
+    if (action === "edit" && editId) {
+      if (editingDocument?.id === editId) return;
+      let cancelled = false;
+      void adminApi(`/legal-documents/${encodeURIComponent(editId)}`)
+        .then((payload) => {
+          if (cancelled) return;
+          if (isRecord(payload)) {
+            const loaded = parseDocumentRecord(payload.data);
+            setEditingDocument(loaded);
+            setTitle(loaded.title);
+            setContent(loaded.content);
+            setStatus(loaded.status);
+          }
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
           setErrorMessage(
             error instanceof Error
               ? error.message
               : "Could not load this legal document.",
           );
-        }
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [fetchDocuments]);
+        });
+      return () => {
+        cancelled = true;
+      };
+    } else if (editingDocument) {
+      setEditingDocument(null);
+    }
+  }, [action, editId, editingDocument, pageTitle]);
 
   async function refreshDocuments() {
-    setIsLoading(true);
     await loadDocuments();
   }
 
@@ -174,22 +213,19 @@ function LegalDocumentsContent({
     setStatus("draft");
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "create", id: null });
   }
 
   function openEditForm(document: LegalDocument) {
-    setEditingDocument(document);
-    setTitle(document.title);
-    setContent(document.content);
-    setStatus(document.status);
+    setEditingDocument(null);
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "edit", id: document.id });
   }
 
   function closeForm() {
-    setIsFormOpen(false);
     setEditingDocument(null);
+    setQueryParams({ action: null, id: null });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -325,9 +361,8 @@ function LegalDocumentsContent({
               : "text-[#716a6c] hover:bg-[#faf8f8]"
           }`}
           onClick={() => {
-            setIsFormOpen(false);
-            setListMode("active");
-            setIsLoading(true);
+            setPage(1);
+            setQueryParams({ tab: null, action: null, id: null });
           }}
           type="button"
         >
@@ -341,9 +376,8 @@ function LegalDocumentsContent({
               : "text-[#716a6c] hover:bg-[#faf8f8]"
           }`}
           onClick={() => {
-            setIsFormOpen(false);
-            setListMode("trash");
-            setIsLoading(true);
+            setPage(1);
+            setQueryParams({ tab: "trash", action: null, id: null });
           }}
           type="button"
         >
@@ -469,8 +503,8 @@ function LegalDocumentsContent({
               {listMode === "trash" ? "Trash" : pageTitle}
             </h2>
             <p className="mt-1 text-xs text-[#8b8285]">
-              {documents.length} {listMode === "trash" ? "deleted " : ""}
-              document{documents.length === 1 ? "" : "s"}
+              {total} {listMode === "trash" ? "deleted " : ""}
+              document{total === 1 ? "" : "s"}
             </p>
           </div>
           <FileText className="size-5 text-[#8b8285]" />
@@ -644,6 +678,12 @@ function LegalDocumentsContent({
                 </tbody>
               </table>
             </div>
+            <PaginationFooter
+              isLoading={isLoading}
+              onPageChange={setPage}
+              page={page}
+              totalPages={totalPages}
+            />
           </>
         )}
       </section>

@@ -9,6 +9,7 @@ import configuration from './config/configuration';
 import { AuthModule } from './modules/auth/auth.module';
 import { BlogCategoriesModule } from './modules/blog-categories/blog-categories.module';
 import { BlogsModule } from './modules/blogs/blogs.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { FaqsModule } from './modules/faqs/faqs.module';
 import { FeaturedProjectsModule } from './modules/featured-projects/featured-projects.module';
 import { HomeBannersModule } from './modules/home-banners/home-banners.module';
@@ -39,6 +40,7 @@ import { PrismaModule } from './prisma/prisma.module';
     PrismaModule,
     StorageModule,
     AuthModule,
+    DashboardModule,
     UsersModule,
     HomeBannersModule,
     HomeStatsModule,
