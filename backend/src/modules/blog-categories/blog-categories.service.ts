@@ -57,7 +57,7 @@ export class BlogCategoriesService {
       ...(query.onlyDeleted
         ? { deletedAt: { not: null } }
         : !query.includeDeleted && { deletedAt: null }),
-      ...(search && { name: { contains: search, mode: 'insensitive' } }),
+      ...(search && { name: { contains: search, mode: 'insensitive' } ,}),
     };
 
     const orderBy: Prisma.BlogCategoryOrderByWithRelationInput[] =

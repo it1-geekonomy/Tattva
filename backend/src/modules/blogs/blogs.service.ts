@@ -39,6 +39,7 @@ type UploadedBlogImages = Partial<Record<BlogImageUrlField, string>>;
 export interface BlogUploadFiles {
   cardImage?: CdnFile[];
   heroImage?: CdnFile[];
+  blockImages?: Map<number, CdnFile>;
 }
 
 const CATEGORY_SELECT = { select: { id: true, name: true } } as const;
@@ -74,32 +75,88 @@ export class BlogsService {
 
     await this.ensureActiveCategory(dto.categoryId);
     const slug = this.resolveSlug(dto.slug, dto.title);
+    const blocks = dto.blocks ?? [];
 
-    const { result } = await this.withUploadedImages(files, async (urls) => {
-      try {
-        return await this.prisma.blog.create({
-          data: {
-            title: dto.title.trim(),
-            slug,
-            categoryId: dto.categoryId,
-            blogDate: new Date(dto.blogDate),
-            readTimeMinutes: dto.readTimeMinutes ?? null,
-            shortDescription: dto.shortDescription?.trim() || null,
-            introContent: dto.introContent.trim(),
-            cardImageUrl: urls.cardImageUrl!,
-            heroImageUrl: urls.heroImageUrl ?? null,
-            status: (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus,
-          },
-          include: { category: CATEGORY_SELECT },
-        });
-      } catch (err) {
-        this.rethrowMappedError(err, 'A blog with this slug already exists.');
-        throw err;
+    const seenOrders = new Set<number>();
+    for (let index = 0; index < blocks.length; index++) {
+      const block = blocks[index];
+      const order = block.displayOrder ?? index + 1;
+      if (seenOrders.has(order)) {
+        throw new ConflictException(
+          `Duplicate displayOrder ${order} in content blocks.`,
+        );
       }
-    });
+      seenOrders.add(order);
+      if (block.imageCaption?.trim() && !files.blockImages?.get(index)) {
+        throw new BadRequestException(
+          'imageCaption cannot be set without an uploaded block image.',
+        );
+      }
+    }
 
-    this.logger.log(`Created blog with ID ${result.id}`);
-    return result;
+    const uploadedBlockUrls = new Map<number, string>();
+    try {
+      for (const [index, blockFile] of files.blockImages?.entries() ?? []) {
+        if (index >= 0 && index < blocks.length) {
+          const url = await this.cdnService.upload(
+            blockFile,
+            BLOCK_CDN_FOLDER,
+            'image',
+          );
+          uploadedBlockUrls.set(index, url);
+        }
+      }
+
+      const { result } = await this.withUploadedImages(files, async (urls) => {
+        try {
+          return await this.prisma.blog.create({
+            data: {
+              title: dto.title.trim(),
+              slug,
+              categoryId: dto.categoryId,
+              blogDate: new Date(dto.blogDate),
+              readTimeMinutes: dto.readTimeMinutes ?? null,
+              shortDescription: dto.shortDescription?.trim() || null,
+              introContent: dto.introContent.trim(),
+              cardImageUrl: urls.cardImageUrl!,
+              heroImageUrl: urls.heroImageUrl ?? null,
+              status: (dto.status ?? ContentStatus.DRAFT) as PrismaContentStatus,
+            ...(blocks.length > 0 && {
+              contentBlocks: {
+                create: blocks.map((block, index) => ({
+                  heading: block.heading.trim(),
+                  shortDescription: block.shortDescription?.trim() || null,
+                  imageUrl: uploadedBlockUrls.get(index) ?? null,
+                  imageCaption: block.imageCaption?.trim() || null,
+                  content: block.content.trim(),
+                  displayOrder: block.displayOrder ?? index + 1,
+                })),
+              },
+            }),
+          },
+          include: {
+            category: CATEGORY_SELECT,
+            ...(blocks.length > 0 && {
+              contentBlocks: { orderBy: { displayOrder: 'asc' } },
+            }),
+          },
+          });
+        } catch (err) {
+          this.rethrowMappedError(err, 'A blog with this slug already exists.');
+          throw err;
+        }
+      });
+
+      this.logger.log(`Created blog with ID ${result.id}`);
+      return result;
+    } catch (err) {
+      await Promise.all(
+        Array.from(uploadedBlockUrls.values()).map((url) =>
+          this.cdnService.delete(url),
+        ),
+      );
+      throw err;
+    }
   }
 
   async findAllPublic(

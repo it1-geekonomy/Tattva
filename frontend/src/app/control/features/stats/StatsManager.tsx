@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
 import { BarChart3, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
 import {
@@ -11,10 +17,10 @@ import {
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
+  useCmsRouteParams,
   type ContentStatus,
-  type ListMode,
 } from "../../components/CmsCollectionShell";
-import { adminApi } from "../../lib/admin-api";
+import { adminApi, isRecord } from "../../lib/admin-api";
 
 type StatType = "home" | "about";
 
@@ -65,20 +71,28 @@ function mapStat(entry: Record<string, unknown>): HomeStat {
 
 export function StatsManager() {
   return (
-    <ControlWorkspace>{() => <StatsManagerContent />}</ControlWorkspace>
+    <ControlWorkspace>
+      {() => (
+        <Suspense fallback={null}>
+          <StatsManagerContent />
+        </Suspense>
+      )}
+    </ControlWorkspace>
   );
 }
 
 function StatsManagerContent() {
+  const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
+  const isFormOpen =
+    action === "create" || (action === "edit" && Boolean(editId));
+
   const [items, setItems] = useState<HomeStat[]>([]);
-  const [listMode, setListMode] = useState<ListMode>("active");
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<HomeStat | null>(null);
   const [form, setForm] = useState<StatForm>(emptyForm);
   const [errorMessage, setErrorMessage] = useState("");
@@ -113,12 +127,60 @@ function StatsManagerContent() {
     void loadStats();
   }, [loadStats]);
 
+  useEffect(() => {
+    if (action === "create") {
+      setEditingItem(null);
+      setForm({ ...emptyForm, displayOrder: String(total + 1) });
+      return;
+    }
+    if (action === "edit" && editId) {
+      if (editingItem?.id === editId) return;
+      const found = items.find((item) => item.id === editId);
+      if (found) {
+        setEditingItem(found);
+        setForm({
+          type: found.type,
+          statValue: found.statValue,
+          label: found.label,
+          description: found.description,
+          displayOrder: String(found.displayOrder),
+          status: found.status,
+        });
+        return;
+      }
+      if (!isLoading) {
+        void adminApi(`/home-stats/${encodeURIComponent(editId)}`)
+          .then((res) => {
+            if (isRecord(res) && isRecord(res.data)) {
+              const loaded = mapStat(res.data);
+              setEditingItem(loaded);
+              setForm({
+                type: loaded.type,
+                statValue: loaded.statValue,
+                label: loaded.label,
+                description: loaded.description,
+                displayOrder: String(loaded.displayOrder),
+                status: loaded.status,
+              });
+            }
+          })
+          .catch((error: unknown) => {
+            setErrorMessage(
+              error instanceof Error ? error.message : "Could not load stat.",
+            );
+          });
+      }
+    } else if (editingItem) {
+      setEditingItem(null);
+    }
+  }, [action, editId, editingItem, isLoading, items, total]);
+
   function openCreateForm() {
     setEditingItem(null);
     setForm({ ...emptyForm, displayOrder: String(total + 1) });
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "create", id: null });
   }
 
   function openEditForm(item: HomeStat) {
@@ -133,7 +195,12 @@ function StatsManagerContent() {
     });
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "edit", id: item.id });
+  }
+
+  function closeForm() {
+    setEditingItem(null);
+    setQueryParams({ action: null, id: null });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -167,8 +234,7 @@ function StatsManagerContent() {
         });
         setSuccessMessage("Stat created successfully.");
       }
-      setIsFormOpen(false);
-      setEditingItem(null);
+      closeForm();
       await loadStats();
     } catch (error) {
       setErrorMessage(
@@ -227,9 +293,12 @@ function StatsManagerContent() {
           label="Stats list view"
           listMode={listMode}
           onChange={(mode) => {
-            setListMode(mode);
             setPage(1);
-            setIsFormOpen(false);
+            setQueryParams({
+              mode: mode === "trash" ? "trash" : null,
+              action: null,
+              id: null,
+            });
           }}
         />
       ) : null}
@@ -253,7 +322,7 @@ function StatsManagerContent() {
             <button
               aria-label="Close form"
               className="grid size-9 shrink-0 place-items-center rounded-md text-[#8b8285] hover:bg-[#f8f5f5]"
-              onClick={() => setIsFormOpen(false)}
+              onClick={closeForm}
               type="button"
             >
               <X className="size-4" />
@@ -349,7 +418,7 @@ function StatsManagerContent() {
             <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
               <button
                 className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
-                onClick={() => setIsFormOpen(false)}
+                onClick={closeForm}
                 type="button"
               >
                 Cancel

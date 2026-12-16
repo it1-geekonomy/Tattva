@@ -1,8 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
 import { Pencil, RotateCcw, Trash2, Users, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { ImageUploadField } from "../../components/ImageUploadField";
+import { TeamOverviewSection } from "./TeamOverviewSection";
 import {
   CmsCollectionHeader,
   EmptyListState,
@@ -11,10 +19,10 @@ import {
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
+  useCmsRouteParams,
   type ContentStatus,
-  type ListMode,
 } from "../../components/CmsCollectionShell";
-import { adminApi } from "../../lib/admin-api";
+import { adminApi, isRecord } from "../../lib/admin-api";
 
 type TeamMember = {
   id: string;
@@ -45,7 +53,12 @@ function mapTeamMember(entry: Record<string, unknown>): TeamMember {
     fullName: typeof entry.fullName === "string" ? entry.fullName : "",
     designation:
       typeof entry.designation === "string" ? entry.designation : "",
-    imageUrl: typeof entry.imageUrl === "string" ? entry.imageUrl : null,
+    imageUrl:
+      typeof entry.teamImageUrl === "string"
+        ? entry.teamImageUrl
+        : typeof entry.imageUrl === "string"
+          ? entry.imageUrl
+          : null,
     displayOrder:
       typeof entry.displayOrder === "number" ? entry.displayOrder : 1,
     status:
@@ -57,23 +70,38 @@ function mapTeamMember(entry: Record<string, unknown>): TeamMember {
 
 export function TeamsManager() {
   return (
-    <ControlWorkspace>{() => <TeamsManagerContent />}</ControlWorkspace>
+    <ControlWorkspace>
+      {() => (
+        <Suspense fallback={null}>
+          <TeamsManagerContent />
+        </Suspense>
+      )}
+    </ControlWorkspace>
   );
 }
 
 function TeamsManagerContent() {
+  const { action, editId, tab, listMode, setQueryParams } = useCmsRouteParams();
+  const activeTab: "members" | "overview" =
+    tab === "overview" ? "overview" : "members";
+  const isOverviewFormOpen =
+    activeTab === "overview" &&
+    (action === "create" || (action === "edit" && Boolean(editId)));
+  const isFormOpen =
+    activeTab === "members" &&
+    (action === "create" || (action === "edit" && Boolean(editId)));
+
   const [members, setMembers] = useState<TeamMember[]>([]);
-  const [listMode, setListMode] = useState<ListMode>("active");
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<TeamMember | null>(null);
   const [form, setForm] = useState<TeamForm>(emptyForm);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [removeExistingImage, setRemoveExistingImage] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -106,13 +134,67 @@ function TeamsManagerContent() {
     void loadMembers();
   }, [loadMembers]);
 
+  useEffect(() => {
+    if (activeTab !== "members") return;
+    if (action === "create") {
+      setEditingMember(null);
+      setForm({ ...emptyForm, displayOrder: String(total + 1) });
+      setSelectedFile(null);
+      setRemoveExistingImage(false);
+      return;
+    }
+    if (action === "edit" && editId) {
+      if (editingMember?.id === editId) return;
+      const found = members.find((item) => item.id === editId);
+      if (found) {
+        setEditingMember(found);
+        setForm({
+          fullName: found.fullName,
+          designation: found.designation,
+          displayOrder: String(found.displayOrder),
+          status: found.status,
+        });
+        setSelectedFile(null);
+        setRemoveExistingImage(false);
+        return;
+      }
+      if (!isLoading) {
+        void adminApi(`/teams/${encodeURIComponent(editId)}`)
+          .then((res) => {
+            if (isRecord(res) && isRecord(res.data)) {
+              const loaded = mapTeamMember(res.data);
+              setEditingMember(loaded);
+              setForm({
+                fullName: loaded.fullName,
+                designation: loaded.designation,
+                displayOrder: String(loaded.displayOrder),
+                status: loaded.status,
+              });
+              setSelectedFile(null);
+              setRemoveExistingImage(false);
+            }
+          })
+          .catch((error: unknown) => {
+            setErrorMessage(
+              error instanceof Error
+                ? error.message
+                : "Could not load team member.",
+            );
+          });
+      }
+    } else if (editingMember) {
+      setEditingMember(null);
+    }
+  }, [action, activeTab, editId, editingMember, isLoading, members, total]);
+
   function openCreateForm() {
     setEditingMember(null);
     setForm({ ...emptyForm, displayOrder: String(total + 1) });
     setSelectedFile(null);
+    setRemoveExistingImage(false);
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "create", id: null });
   }
 
   function openEditForm(member: TeamMember) {
@@ -124,9 +206,17 @@ function TeamsManagerContent() {
       status: member.status,
     });
     setSelectedFile(null);
+    setRemoveExistingImage(false);
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "edit", id: member.id });
+  }
+
+  function closeForm() {
+    setEditingMember(null);
+    setSelectedFile(null);
+    setRemoveExistingImage(false);
+    setQueryParams({ action: null, id: null });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -158,9 +248,7 @@ function TeamsManagerContent() {
         });
         setSuccessMessage("Team member created successfully.");
       }
-      setIsFormOpen(false);
-      setEditingMember(null);
-      setSelectedFile(null);
+      closeForm();
       await loadMembers();
     } catch (error) {
       setErrorMessage(
@@ -210,25 +298,97 @@ function TeamsManagerContent() {
   return (
     <>
       <CmsCollectionHeader
-        addLabel="Add team member"
-        description="Manage team profiles shown on the Premium website."
+        addLabel={
+          activeTab === "overview" ? "Add team overview" : "Add team member"
+        }
+        description="Manage team profiles and the full team overview shown on the Premium website."
         eyebrow="Premium website"
-        onAdd={openCreateForm}
-        showAddButton={listMode === "active" && !isFormOpen}
+        onAdd={() => {
+          if (activeTab === "overview") {
+            setQueryParams({ tab: "overview", action: "create", id: null });
+          } else {
+            openCreateForm();
+          }
+        }}
+        showAddButton={
+          activeTab === "overview"
+            ? !isOverviewFormOpen
+            : listMode === "active" && !isFormOpen
+        }
         title="Teams"
       />
 
-      {!isFormOpen ? (
-        <ListModeToggle
-          label="Teams list view"
-          listMode={listMode}
-          onChange={(mode) => {
-            setListMode(mode);
-            setPage(1);
-            setIsFormOpen(false);
-          }}
-        />
+      {!(activeTab === "overview" ? isOverviewFormOpen : isFormOpen) ? (
+        <div
+          aria-label="Teams section"
+          className="mt-6 flex flex-wrap items-center gap-3"
+        >
+          <div
+            className="inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+            role="tablist"
+          >
+            <button
+              aria-selected={activeTab === "members"}
+              className={`rounded px-4 py-2 text-sm font-medium ${
+                activeTab === "members"
+                  ? "bg-[#f8eef1] text-[#921f40]"
+                  : "text-[#716a6c] hover:bg-[#faf8f8]"
+              }`}
+              onClick={() => {
+                setQueryParams({
+                  tab: null,
+                  action: null,
+                  id: null,
+                  mode: null,
+                });
+              }}
+              role="tab"
+              type="button"
+            >
+              Team members
+            </button>
+            <button
+              aria-selected={activeTab === "overview"}
+              className={`rounded px-4 py-2 text-sm font-medium ${
+                activeTab === "overview"
+                  ? "bg-[#f8eef1] text-[#921f40]"
+                  : "text-[#716a6c] hover:bg-[#faf8f8]"
+              }`}
+              onClick={() => {
+                setQueryParams({
+                  tab: "overview",
+                  action: null,
+                  id: null,
+                  mode: null,
+                });
+              }}
+              role="tab"
+              type="button"
+            >
+              Team overview
+            </button>
+          </div>
+        </div>
       ) : null}
+
+      {activeTab === "overview" ? (
+        <TeamOverviewSection />
+      ) : (
+        <>
+          {!isFormOpen ? (
+            <ListModeToggle
+              label="Teams list view"
+              listMode={listMode}
+              onChange={(mode) => {
+                setPage(1);
+                setQueryParams({
+                  mode: mode === "trash" ? "trash" : null,
+                  action: null,
+                  id: null,
+                });
+              }}
+            />
+          ) : null}
 
       <StatusAlerts
         errorMessage={errorMessage}
@@ -249,7 +409,7 @@ function TeamsManagerContent() {
             <button
               aria-label="Close form"
               className="grid size-9 shrink-0 place-items-center rounded-md text-[#8b8285] hover:bg-[#f8f5f5]"
-              onClick={() => setIsFormOpen(false)}
+              onClick={closeForm}
               type="button"
             >
               <X className="size-4" />
@@ -286,20 +446,16 @@ function TeamsManagerContent() {
                 value={form.designation}
               />
             </label>
-            <label className="text-sm font-medium text-[#383234] sm:col-span-2">
-              Profile photo (optional)
-              <input
-                accept="image/avif,image/jpeg,image/png,image/webp"
-                className="mt-2 block w-full rounded-md border border-[#e7e1e2] bg-white px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-[#f8eef1] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#921f40]"
-                onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-                type="file"
-              />
-              {editingMember?.imageUrl ? (
-                <span className="mt-1 block break-all text-xs font-normal text-[#91888a]">
-                  Current image: {editingMember.imageUrl}
-                </span>
-              ) : null}
-            </label>
+            <ImageUploadField
+              className="sm:col-span-2"
+              existingUrl={editingMember?.imageUrl ?? null}
+              file={selectedFile}
+              isRemoved={removeExistingImage}
+              label="Profile photo"
+              onFileChange={setSelectedFile}
+              onRemoveExistingChange={setRemoveExistingImage}
+              required={!editingMember || removeExistingImage}
+            />
             <label className="text-sm font-medium text-[#383234]">
               Display order
               <input
@@ -333,7 +489,7 @@ function TeamsManagerContent() {
             <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
               <button
                 className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
-                onClick={() => setIsFormOpen(false)}
+                onClick={closeForm}
                 type="button"
               >
                 Cancel
@@ -478,6 +634,8 @@ function TeamsManagerContent() {
             </>
           )}
         </section>
+      )}
+        </>
       )}
     </>
   );

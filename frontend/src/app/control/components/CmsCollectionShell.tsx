@@ -1,11 +1,46 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { isRecord } from "../lib/admin-api";
 
 export type ContentStatus = "draft" | "published" | "archived";
 export type ListMode = "active" | "trash";
+
+export function useCmsRouteParams() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const rawAction = searchParams.get("action");
+  const action: "create" | "edit" | null =
+    rawAction === "create" || rawAction === "edit" ? rawAction : null;
+  const editId = searchParams.get("id");
+  const tab = searchParams.get("tab");
+  const listMode: ListMode =
+    searchParams.get("mode") === "trash" ? "trash" : "active";
+
+  const setQueryParams = useCallback(
+    (updates: Record<string, string | null>) => {
+      const next = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (value === null || value === "") {
+          next.delete(key);
+        } else {
+          next.set(key, value);
+        }
+      }
+      const query = next.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
+    },
+    [pathname, router, searchParams],
+  );
+
+  return { action, editId, tab, listMode, setQueryParams };
+}
 
 export type PaginatedResult<T> = {
   items: T[];

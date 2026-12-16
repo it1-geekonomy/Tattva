@@ -1,8 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { FileText, Pencil, RotateCcw, Trash2, X } from "lucide-react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
+import { FileText, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { ImageUploadField } from "../../components/ImageUploadField";
+import { BlogCategoriesSection } from "./BlogCategoriesSection";
+import {
+  BlogBlocksSection,
+  mapBlogBlock,
+  type BlogBlockItem,
+} from "./BlogBlocksSection";
 import {
   CmsCollectionHeader,
   EmptyListState,
@@ -11,8 +24,8 @@ import {
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
+  useCmsRouteParams,
   type ContentStatus,
-  type ListMode,
 } from "../../components/CmsCollectionShell";
 import { adminApi, isRecord } from "../../lib/admin-api";
 
@@ -31,6 +44,8 @@ type BlogPost = {
   readTimeMinutes: number | null;
   shortDescription: string;
   introContent: string;
+  cardImageUrl: string | null;
+  heroImageUrl: string | null;
   status: ContentStatus;
 };
 
@@ -45,7 +60,33 @@ type BlogForm = {
   status: ContentStatus;
 };
 
+type DraftBlockForm = {
+  heading: string;
+  shortDescription: string;
+  content: string;
+  imageCaption: string;
+  displayOrder: string;
+  imageFile: File | null;
+};
+
+const emptyDraftBlock = (order: number): DraftBlockForm => ({
+  heading: "",
+  shortDescription: "",
+  content: "",
+  imageCaption: "",
+  displayOrder: String(order),
+  imageFile: null,
+});
+
 const todayIso = () => new Date().toISOString().slice(0, 10);
+
+function slugifyTitle(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 const emptyForm: BlogForm = {
   title: "",
@@ -75,6 +116,10 @@ function mapBlog(entry: Record<string, unknown>): BlogPost {
       typeof entry.shortDescription === "string" ? entry.shortDescription : "",
     introContent:
       typeof entry.introContent === "string" ? entry.introContent : "",
+    cardImageUrl:
+      typeof entry.cardImageUrl === "string" ? entry.cardImageUrl : null,
+    heroImageUrl:
+      typeof entry.heroImageUrl === "string" ? entry.heroImageUrl : null,
     status:
       entry.status === "published" || entry.status === "archived"
         ? entry.status
@@ -84,25 +129,48 @@ function mapBlog(entry: Record<string, unknown>): BlogPost {
 
 export function BlogsManager() {
   return (
-    <ControlWorkspace>{() => <BlogsManagerContent />}</ControlWorkspace>
+    <ControlWorkspace>
+      {() => (
+        <Suspense fallback={null}>
+          <BlogsManagerContent />
+        </Suspense>
+      )}
+    </ControlWorkspace>
   );
 }
 
 function BlogsManagerContent() {
+  const { action, editId, tab, listMode, setQueryParams } =
+    useCmsRouteParams();
+  const activeTab: "blogs" | "categories" =
+    tab === "categories" ? "categories" : "blogs";
+  const isCategoryFormOpen =
+    activeTab === "categories" &&
+    (action === "create" || (action === "edit" && Boolean(editId)));
+  const isFormOpen =
+    activeTab === "blogs" &&
+    (action === "create" || (action === "edit" && Boolean(editId)));
+
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [categories, setCategories] = useState<BlogCategory[]>([]);
-  const [listMode, setListMode] = useState<ListMode>("active");
+  const [blocks, setBlocks] = useState<BlogBlockItem[]>([]);
+  const [draftBlocks, setDraftBlocks] = useState<DraftBlockForm[]>([]);
+  const [isQuickCategoryOpen, setIsQuickCategoryOpen] = useState(false);
+  const [quickCategoryName, setQuickCategoryName] = useState("");
+  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<BlogPost | null>(null);
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
   const [form, setForm] = useState<BlogForm>(emptyForm);
   const [cardImage, setCardImage] = useState<File | null>(null);
   const [heroImage, setHeroImage] = useState<File | null>(null);
+  const [removeCardImage, setRemoveCardImage] = useState(false);
+  const [removeHeroImage, setRemoveHeroImage] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -135,28 +203,158 @@ function BlogsManagerContent() {
     void loadBlogs();
   }, [loadBlogs]);
 
-  useEffect(() => {
-    void adminApi("/blog-categories?page=1&limit=10")
-      .then((res) => {
-        if (isRecord(res) && Array.isArray(res.data)) {
-          setCategories(
-            res.data
-              .filter(isRecord)
-              .map((cat) => ({
-                id: typeof cat.id === "string" ? cat.id : "",
-                name: typeof cat.name === "string" ? cat.name : "",
-              }))
-              .filter((cat) => cat.id && cat.name),
-          );
-        }
-      })
-      .catch(() => {
-        // Categories can still be entered/selected if available.
-      });
+  const loadCategories = useCallback(async () => {
+    try {
+      const res = await adminApi(
+        "/blog-categories?status=published&page=1&limit=100",
+      );
+      if (isRecord(res) && Array.isArray(res.data)) {
+        setCategories(
+          res.data
+            .filter(isRecord)
+            .map((cat) => ({
+              id: typeof cat.id === "string" ? cat.id : "",
+              name: typeof cat.name === "string" ? cat.name : "",
+            }))
+            .filter((cat) => cat.id && cat.name),
+        );
+      }
+    } catch {
+      // Categories can still be created inline or in the Blog categories tab.
+    }
   }, []);
+
+  useEffect(() => {
+    void loadCategories();
+  }, [loadCategories]);
+
+  const loadBlogBlocks = useCallback(async (blogId: string) => {
+    try {
+      const res = await adminApi(`/blogs/${encodeURIComponent(blogId)}`);
+      if (isRecord(res) && isRecord(res.data)) {
+        const rawBlocks = Array.isArray(res.data.contentBlocks)
+          ? res.data.contentBlocks
+          : Array.isArray(res.data.blocks)
+            ? res.data.blocks
+            : null;
+        if (rawBlocks) {
+          setBlocks(
+            rawBlocks
+              .filter(isRecord)
+              .map(mapBlogBlock)
+              .sort((a, b) => a.displayOrder - b.displayOrder),
+          );
+          return;
+        }
+      }
+      setBlocks([]);
+    } catch {
+      setBlocks([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab !== "blogs") return;
+    if (action === "create") {
+      setEditingBlog(null);
+      setIsSlugManuallyEdited(false);
+      setBlocks([]);
+      setDraftBlocks([]);
+      setForm({
+        ...emptyForm,
+        blogDate: todayIso(),
+        categoryId: categories[0]?.id ?? "",
+      });
+      setCardImage(null);
+      setHeroImage(null);
+      return;
+    }
+    if (action === "edit" && editId) {
+      if (editingBlog?.id === editId) return;
+      const found = blogs.find((item) => item.id === editId);
+      if (found) {
+        setEditingBlog(found);
+        setIsSlugManuallyEdited(true);
+        setForm({
+          title: found.title,
+          slug: found.slug,
+          categoryId: found.categoryId,
+          blogDate: found.blogDate || todayIso(),
+          readTimeMinutes:
+            found.readTimeMinutes !== null
+              ? String(found.readTimeMinutes)
+              : "",
+          shortDescription: found.shortDescription,
+          introContent: found.introContent,
+          status: found.status,
+        });
+        setCardImage(null);
+        setHeroImage(null);
+        void loadBlogBlocks(found.id);
+        return;
+      }
+      if (!isLoading) {
+        void adminApi(`/blogs/${encodeURIComponent(editId)}`)
+          .then((res) => {
+            if (isRecord(res) && isRecord(res.data)) {
+              const loaded = mapBlog(res.data);
+              setEditingBlog(loaded);
+              setIsSlugManuallyEdited(true);
+              setForm({
+                title: loaded.title,
+                slug: loaded.slug,
+                categoryId: loaded.categoryId,
+                blogDate: loaded.blogDate || todayIso(),
+                readTimeMinutes:
+                  loaded.readTimeMinutes !== null
+                    ? String(loaded.readTimeMinutes)
+                    : "",
+                shortDescription: loaded.shortDescription,
+                introContent: loaded.introContent,
+                status: loaded.status,
+              });
+              setCardImage(null);
+              setHeroImage(null);
+              const rawBlocks = Array.isArray(res.data.contentBlocks)
+                ? res.data.contentBlocks
+                : Array.isArray(res.data.blocks)
+                  ? res.data.blocks
+                  : null;
+              if (rawBlocks) {
+                setBlocks(
+                  rawBlocks
+                    .filter(isRecord)
+                    .map(mapBlogBlock)
+                    .sort((a, b) => a.displayOrder - b.displayOrder),
+                );
+              }
+            }
+          })
+          .catch((error: unknown) => {
+            setErrorMessage(
+              error instanceof Error ? error.message : "Could not load blog.",
+            );
+          });
+      }
+    } else if (editingBlog) {
+      setEditingBlog(null);
+      setBlocks([]);
+    }
+  }, [
+    action,
+    activeTab,
+    blogs,
+    categories,
+    editId,
+    editingBlog,
+    isLoading,
+    loadBlogBlocks,
+  ]);
 
   function openCreateForm() {
     setEditingBlog(null);
+    setIsSlugManuallyEdited(false);
+    setDraftBlocks([]);
     setForm({
       ...emptyForm,
       blogDate: todayIso(),
@@ -166,11 +364,13 @@ function BlogsManagerContent() {
     setHeroImage(null);
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "create", id: null });
   }
 
   function openEditForm(item: BlogPost) {
     setEditingBlog(item);
+    setIsSlugManuallyEdited(true);
+    setBlocks([]);
     setForm({
       title: item.title,
       slug: item.slug,
@@ -186,7 +386,48 @@ function BlogsManagerContent() {
     setHeroImage(null);
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "edit", id: item.id });
+    void loadBlogBlocks(item.id);
+  }
+
+  function closeForm() {
+    setEditingBlog(null);
+    setBlocks([]);
+    setDraftBlocks([]);
+    setCardImage(null);
+    setHeroImage(null);
+    setRemoveCardImage(false);
+    setRemoveHeroImage(false);
+    setIsQuickCategoryOpen(false);
+    setQuickCategoryName("");
+    setQueryParams({ action: null, id: null });
+  }
+
+  async function handleQuickCreateCategory() {
+    const name = quickCategoryName.trim();
+    if (!name) return;
+    setIsCreatingCategory(true);
+    setErrorMessage("");
+    try {
+      const res = await adminApi("/blog-categories", {
+        method: "POST",
+        body: JSON.stringify({ name, status: "published" }),
+      });
+      await loadCategories();
+      if (isRecord(res) && isRecord(res.data) && typeof res.data.id === "string") {
+        setForm((c) => ({ ...c, categoryId: res.data && isRecord(res.data) && typeof res.data.id === "string" ? res.data.id : c.categoryId }));
+      }
+      setQuickCategoryName("");
+      setIsQuickCategoryOpen(false);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Could not create blog category.",
+      );
+    } finally {
+      setIsCreatingCategory(false);
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -210,6 +451,29 @@ function BlogsManagerContent() {
     body.set("status", form.status);
     if (cardImage) body.set("cardImage", cardImage);
     if (heroImage) body.set("heroImage", heroImage);
+    if (!editingBlog && draftBlocks.length > 0) {
+      body.set(
+        "blocks",
+        JSON.stringify(
+          draftBlocks.map((block, index) => ({
+            heading: block.heading.trim(),
+            ...(block.shortDescription.trim()
+              ? { shortDescription: block.shortDescription.trim() }
+              : {}),
+            ...(block.imageCaption.trim()
+              ? { imageCaption: block.imageCaption.trim() }
+              : {}),
+            content: block.content.trim(),
+            displayOrder: Number(block.displayOrder) || index + 1,
+          })),
+        ),
+      );
+      draftBlocks.forEach((block, index) => {
+        if (block.imageFile) {
+          body.set(`blockImage_${index}`, block.imageFile);
+        }
+      });
+    }
 
     try {
       if (editingBlog) {
@@ -225,8 +489,7 @@ function BlogsManagerContent() {
         });
         setSuccessMessage("Blog created successfully.");
       }
-      setIsFormOpen(false);
-      setEditingBlog(null);
+      closeForm();
       await loadBlogs();
     } catch (error) {
       setErrorMessage(
@@ -272,26 +535,96 @@ function BlogsManagerContent() {
   return (
     <>
       <CmsCollectionHeader
-        addLabel="Add blog"
-        description="Manage articles published on the Modular website."
+        addLabel={activeTab === "categories" ? "Add category" : "Add blog"}
+        description="Manage blog categories, articles, and content blocks for the Modular website."
         eyebrow="Modular website"
         eyebrowColorClass="text-[#58715e]"
-        onAdd={openCreateForm}
-        showAddButton={listMode === "active" && !isFormOpen}
+        onAdd={() => {
+          if (activeTab === "categories") {
+            setQueryParams({ tab: "categories", action: "create", id: null });
+          } else {
+            openCreateForm();
+          }
+        }}
+        showAddButton={
+          activeTab === "categories"
+            ? !isCategoryFormOpen
+            : listMode === "active" && !isFormOpen
+        }
         title="Blogs"
       />
 
-      {!isFormOpen ? (
-        <ListModeToggle
-          label="Blogs list view"
-          listMode={listMode}
-          onChange={(mode) => {
-            setListMode(mode);
-            setPage(1);
-            setIsFormOpen(false);
-          }}
-        />
+      {!(activeTab === "categories" ? isCategoryFormOpen : isFormOpen) ? (
+        <div
+          aria-label="Blogs section"
+          className="mt-6 flex flex-wrap items-center gap-3"
+        >
+          <div
+            className="inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+            role="tablist"
+          >
+            <button
+              aria-selected={activeTab === "blogs"}
+              className={`rounded px-4 py-2 text-sm font-medium ${
+                activeTab === "blogs"
+                  ? "bg-[#f8eef1] text-[#921f40]"
+                  : "text-[#716a6c] hover:bg-[#faf8f8]"
+              }`}
+              onClick={() => {
+                setQueryParams({
+                  tab: null,
+                  action: null,
+                  id: null,
+                  mode: null,
+                });
+              }}
+              role="tab"
+              type="button"
+            >
+              Blogs
+            </button>
+            <button
+              aria-selected={activeTab === "categories"}
+              className={`rounded px-4 py-2 text-sm font-medium ${
+                activeTab === "categories"
+                  ? "bg-[#f8eef1] text-[#921f40]"
+                  : "text-[#716a6c] hover:bg-[#faf8f8]"
+              }`}
+              onClick={() => {
+                setQueryParams({
+                  tab: "categories",
+                  action: null,
+                  id: null,
+                  mode: null,
+                });
+              }}
+              role="tab"
+              type="button"
+            >
+              Blog categories
+            </button>
+          </div>
+        </div>
       ) : null}
+
+      {activeTab === "categories" ? (
+        <BlogCategoriesSection onCategoriesChanged={() => void loadCategories()} />
+      ) : (
+        <>
+          {!isFormOpen ? (
+            <ListModeToggle
+              label="Blogs list view"
+              listMode={listMode}
+              onChange={(mode) => {
+                setPage(1);
+                setQueryParams({
+                  mode: mode === "trash" ? "trash" : null,
+                  action: null,
+                  id: null,
+                });
+              }}
+            />
+          ) : null}
 
       <StatusAlerts
         errorMessage={errorMessage}
@@ -299,6 +632,7 @@ function BlogsManagerContent() {
       />
 
       {isFormOpen ? (
+        <>
         <section className="mt-6 rounded-lg border border-[#ece6e6] bg-white p-4 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -312,7 +646,7 @@ function BlogsManagerContent() {
             <button
               aria-label="Close form"
               className="grid size-9 shrink-0 place-items-center rounded-md text-[#8b8285] hover:bg-[#f8f5f5]"
-              onClick={() => setIsFormOpen(false)}
+              onClick={closeForm}
               type="button"
             >
               <X className="size-4" />
@@ -328,9 +662,17 @@ function BlogsManagerContent() {
               <input
                 className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
                 maxLength={255}
-                onChange={(e) =>
-                  setForm((c) => ({ ...c, title: e.target.value }))
-                }
+                onChange={(e) => {
+                  const nextTitle = e.target.value;
+                  setForm((c) => ({
+                    ...c,
+                    title: nextTitle,
+                    slug:
+                      !editingBlog && !isSlugManuallyEdited
+                        ? slugifyTitle(nextTitle)
+                        : c.slug,
+                  }));
+                }}
                 required
                 value={form.title}
               />
@@ -340,16 +682,46 @@ function BlogsManagerContent() {
               <input
                 className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
                 maxLength={255}
-                onChange={(e) =>
-                  setForm((c) => ({ ...c, slug: e.target.value }))
-                }
+                onChange={(e) => {
+                  const nextSlug = e.target.value;
+                  setIsSlugManuallyEdited(nextSlug.trim().length > 0);
+                  setForm((c) => ({ ...c, slug: nextSlug }));
+                }}
                 placeholder="auto-generated-from-title"
                 value={form.slug}
               />
             </label>
-            <label className="text-sm font-medium text-[#383234]">
-              Category
-              {categories.length > 0 ? (
+            <div className="text-sm font-medium text-[#383234]">
+              <div className="flex items-center justify-between gap-2">
+                <span>Category</span>
+                <button
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#921f40] hover:underline"
+                  onClick={() => setIsQuickCategoryOpen((prev) => !prev)}
+                  type="button"
+                >
+                  <Plus className="size-3.5" />
+                  {isQuickCategoryOpen ? "Cancel" : "New category"}
+                </button>
+              </div>
+              {isQuickCategoryOpen ? (
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    className="h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
+                    maxLength={100}
+                    onChange={(e) => setQuickCategoryName(e.target.value)}
+                    placeholder="e.g. Interior Architecture"
+                    value={quickCategoryName}
+                  />
+                  <button
+                    className="h-11 shrink-0 rounded-md bg-[#ac2a4e] px-4 text-xs font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60"
+                    disabled={isCreatingCategory || !quickCategoryName.trim()}
+                    onClick={() => void handleQuickCreateCategory()}
+                    type="button"
+                  >
+                    {isCreatingCategory ? "Adding..." : "Add"}
+                  </button>
+                </div>
+              ) : (
                 <select
                   className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
                   onChange={(e) =>
@@ -365,18 +737,8 @@ function BlogsManagerContent() {
                     </option>
                   ))}
                 </select>
-              ) : (
-                <input
-                  className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] px-3 text-sm"
-                  onChange={(e) =>
-                    setForm((c) => ({ ...c, categoryId: e.target.value }))
-                  }
-                  placeholder="Category UUID"
-                  required
-                  value={form.categoryId}
-                />
               )}
-            </label>
+            </div>
             <label className="text-sm font-medium text-[#383234]">
               Publication date
               <input
@@ -439,28 +801,183 @@ function BlogsManagerContent() {
                 value={form.introContent}
               />
             </label>
-            <label className="text-sm font-medium text-[#383234]">
-              Card image (optional)
-              <input
-                accept="image/avif,image/jpeg,image/png,image/webp"
-                className="mt-2 block w-full rounded-md border border-[#e7e1e2] bg-white px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-[#f8eef1] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#921f40]"
-                onChange={(e) => setCardImage(e.target.files?.[0] ?? null)}
-                type="file"
-              />
-            </label>
-            <label className="text-sm font-medium text-[#383234]">
-              Hero image (optional)
-              <input
-                accept="image/avif,image/jpeg,image/png,image/webp"
-                className="mt-2 block w-full rounded-md border border-[#e7e1e2] bg-white px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-[#f8eef1] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#921f40]"
-                onChange={(e) => setHeroImage(e.target.files?.[0] ?? null)}
-                type="file"
-              />
-            </label>
+            <ImageUploadField
+              existingUrl={editingBlog?.cardImageUrl ?? null}
+              file={cardImage}
+              isRemoved={removeCardImage}
+              label="Card image"
+              onFileChange={setCardImage}
+              onRemoveExistingChange={setRemoveCardImage}
+              required={!editingBlog || removeCardImage}
+            />
+            <ImageUploadField
+              existingUrl={editingBlog?.heroImageUrl ?? null}
+              file={heroImage}
+              isRemoved={removeHeroImage}
+              label="Hero image (optional)"
+              onFileChange={setHeroImage}
+              onRemoveExistingChange={setRemoveHeroImage}
+            />
+            {!editingBlog ? (
+              <div className="space-y-4 border-t border-[#f0ebeb] pt-5 sm:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#292526]">
+                      Content blocks ({draftBlocks.length})
+                    </h3>
+                    <p className="text-xs text-[#777173]">
+                      Add structured sections and images to create with this
+                      blog in one request.
+                    </p>
+                  </div>
+                  <button
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#e6dfe0] px-3 py-1.5 text-xs font-semibold text-[#921f40] hover:bg-[#f8eef1]"
+                    onClick={() =>
+                      setDraftBlocks((current) => [
+                        ...current,
+                        emptyDraftBlock(current.length + 1),
+                      ])
+                    }
+                    type="button"
+                  >
+                    <Plus className="size-3.5" />
+                    Add content block
+                  </button>
+                </div>
+
+                {draftBlocks.map((block, index) => (
+                  <fieldset
+                    className="grid gap-4 rounded-md border border-[#ece6e6] bg-[#faf8f8] p-4 sm:grid-cols-2"
+                    key={index}
+                  >
+                    <div className="flex items-center justify-between sm:col-span-2">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-[#921f40]">
+                        Block {index + 1}
+                      </span>
+                      <button
+                        aria-label={`Remove block ${index + 1}`}
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#a45a5a] hover:bg-red-50"
+                        onClick={() =>
+                          setDraftBlocks((current) =>
+                            current.filter((_, itemIdx) => itemIdx !== index),
+                          )
+                        }
+                        type="button"
+                      >
+                        <Trash2 className="size-3.5" />
+                        Remove
+                      </button>
+                    </div>
+                    <label className="text-sm font-medium text-[#383234]">
+                      Heading
+                      <input
+                        className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
+                        maxLength={255}
+                        onChange={(e) =>
+                          setDraftBlocks((current) =>
+                            current.map((item, itemIdx) =>
+                              itemIdx === index
+                                ? { ...item, heading: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        required
+                        value={block.heading}
+                      />
+                    </label>
+                    <label className="text-sm font-medium text-[#383234]">
+                      Display order
+                      <input
+                        className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
+                        min={1}
+                        onChange={(e) =>
+                          setDraftBlocks((current) =>
+                            current.map((item, itemIdx) =>
+                              itemIdx === index
+                                ? { ...item, displayOrder: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        required
+                        type="number"
+                        value={block.displayOrder}
+                      />
+                    </label>
+                    <label className="text-sm font-medium text-[#383234] sm:col-span-2">
+                      Short description (optional)
+                      <input
+                        className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
+                        onChange={(e) =>
+                          setDraftBlocks((current) =>
+                            current.map((item, itemIdx) =>
+                              itemIdx === index
+                                ? {
+                                    ...item,
+                                    shortDescription: e.target.value,
+                                  }
+                                : item,
+                            ),
+                          )
+                        }
+                        value={block.shortDescription}
+                      />
+                    </label>
+                    <label className="text-sm font-medium text-[#383234] sm:col-span-2">
+                      Content
+                      <textarea
+                        className="mt-2 min-h-24 w-full rounded-md border border-[#e7e1e2] bg-white px-3 py-2 text-sm leading-6"
+                        onChange={(e) =>
+                          setDraftBlocks((current) =>
+                            current.map((item, itemIdx) =>
+                              itemIdx === index
+                                ? { ...item, content: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        required
+                        value={block.content}
+                      />
+                    </label>
+                    <ImageUploadField
+                      file={block.imageFile}
+                      label="Block image (optional)"
+                      onFileChange={(file) =>
+                        setDraftBlocks((current) =>
+                          current.map((item, itemIdx) =>
+                            itemIdx === index
+                              ? { ...item, imageFile: file }
+                              : item,
+                          ),
+                        )
+                      }
+                    />
+                    <label className="text-sm font-medium text-[#383234]">
+                      Image caption (requires image)
+                      <input
+                        className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
+                        onChange={(e) =>
+                          setDraftBlocks((current) =>
+                            current.map((item, itemIdx) =>
+                              itemIdx === index
+                                ? { ...item, imageCaption: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        value={block.imageCaption}
+                      />
+                    </label>
+                  </fieldset>
+                ))}
+              </div>
+            ) : null}
             <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
               <button
                 className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
-                onClick={() => setIsFormOpen(false)}
+                onClick={closeForm}
                 type="button"
               >
                 Cancel
@@ -479,6 +996,14 @@ function BlogsManagerContent() {
             </div>
           </form>
         </section>
+        {editingBlog ? (
+          <BlogBlocksSection
+            blocks={blocks}
+            blogId={editingBlog.id}
+            onBlocksChange={setBlocks}
+          />
+        ) : null}
+        </>
       ) : (
         <section className="mt-6 overflow-hidden rounded-lg border border-[#ece6e6] bg-white">
           <div className="flex items-center justify-between border-b border-[#f0ebeb] px-5 py-4">
@@ -606,6 +1131,8 @@ function BlogsManagerContent() {
             </>
           )}
         </section>
+      )}
+        </>
       )}
     </>
   );

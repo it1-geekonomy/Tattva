@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
 import { Mail, Pencil, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
 import {
@@ -10,8 +16,9 @@ import {
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
+  useCmsRouteParams,
 } from "../../components/CmsCollectionShell";
-import { adminApi } from "../../lib/admin-api";
+import { adminApi, isRecord } from "../../lib/admin-api";
 
 type EstimateFormType = "normal" | "calculator";
 
@@ -71,18 +78,27 @@ function mapLead(entry: Record<string, unknown>): EstimateLead {
 
 export function EstimateLeadsManager() {
   return (
-    <ControlWorkspace>{() => <EstimateLeadsManagerContent />}</ControlWorkspace>
+    <ControlWorkspace>
+      {() => (
+        <Suspense fallback={null}>
+          <EstimateLeadsManagerContent />
+        </Suspense>
+      )}
+    </ControlWorkspace>
   );
 }
 
 function EstimateLeadsManagerContent() {
+  const { action, editId, setQueryParams } = useCmsRouteParams();
+  const isFormOpen =
+    action === "create" || (action === "edit" && Boolean(editId));
+
   const [leads, setLeads] = useState<EstimateLead[]>([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<EstimateLead | null>(null);
   const [form, setForm] = useState<EstimateLeadForm>(emptyForm);
   const [errorMessage, setErrorMessage] = useState("");
@@ -119,12 +135,66 @@ function EstimateLeadsManagerContent() {
     void loadLeads();
   }, [loadLeads]);
 
+  useEffect(() => {
+    if (action === "create") {
+      setEditingLead(null);
+      setForm({ ...emptyForm });
+      return;
+    }
+    if (action === "edit" && editId) {
+      if (editingLead?.id === editId) return;
+      const found = leads.find((item) => item.id === editId);
+      if (found) {
+        setEditingLead(found);
+        setForm({
+          formType: found.formType,
+          fullName: found.fullName,
+          email: found.email,
+          phone: found.phone,
+          projectType: found.projectType,
+          projectLocation: found.projectLocation,
+          propertyType: found.propertyType,
+          message: found.message,
+        });
+        return;
+      }
+      if (!isLoading) {
+        void adminApi(`/leads-estimate/${encodeURIComponent(editId)}`)
+          .then((res) => {
+            if (isRecord(res) && isRecord(res.data)) {
+              const loaded = mapLead(res.data);
+              setEditingLead(loaded);
+              setForm({
+                formType: loaded.formType,
+                fullName: loaded.fullName,
+                email: loaded.email,
+                phone: loaded.phone,
+                projectType: loaded.projectType,
+                projectLocation: loaded.projectLocation,
+                propertyType: loaded.propertyType,
+                message: loaded.message,
+              });
+            }
+          })
+          .catch((error: unknown) => {
+            setErrorMessage(
+              error instanceof Error
+                ? error.message
+                : "Could not load estimate lead.",
+            );
+          });
+      }
+    } else if (editingLead) {
+      setEditingLead(null);
+    }
+  }, [action, editId, editingLead, isLoading, leads]);
+
   function openCreateForm() {
     setEditingLead(null);
     setForm({ ...emptyForm });
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "create", id: null });
   }
 
   function openEditForm(item: EstimateLead) {
@@ -141,7 +211,12 @@ function EstimateLeadsManagerContent() {
     });
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "edit", id: item.id });
+  }
+
+  function closeForm() {
+    setEditingLead(null);
+    setQueryParams({ action: null, id: null });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -181,8 +256,7 @@ function EstimateLeadsManagerContent() {
         });
         setSuccessMessage("Estimate lead created successfully.");
       }
-      setIsFormOpen(false);
-      setEditingLead(null);
+      closeForm();
       await loadLeads();
     } catch (error) {
       setErrorMessage(
@@ -245,7 +319,7 @@ function EstimateLeadsManagerContent() {
             <button
               aria-label="Close form"
               className="grid size-9 shrink-0 place-items-center rounded-md text-[#8b8285] hover:bg-[#f8f5f5]"
-              onClick={() => setIsFormOpen(false)}
+              onClick={closeForm}
               type="button"
             >
               <X className="size-4" />
@@ -358,7 +432,7 @@ function EstimateLeadsManagerContent() {
             <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
               <button
                 className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
-                onClick={() => setIsFormOpen(false)}
+                onClick={closeForm}
                 type="button"
               >
                 Cancel

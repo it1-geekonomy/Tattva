@@ -1,9 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
-import { adminApi } from "../../lib/admin-api";
+import { useCmsRouteParams } from "../../components/CmsCollectionShell";
+import { adminApi, isRecord } from "../../lib/admin-api";
 import type { SiteType } from "../../lib/collections";
 import { FaqEditor } from "./FaqEditor";
 import { FaqList } from "./FaqList";
@@ -20,21 +27,27 @@ import {
 export function FaqsManager({ siteType }: { siteType: SiteType }) {
   return (
     <ControlWorkspace>
-      {() => <FaqsManagerContent siteType={siteType} />}
+      {() => (
+        <Suspense fallback={null}>
+          <FaqsManagerContent siteType={siteType} />
+        </Suspense>
+      )}
     </ControlWorkspace>
   );
 }
 
 function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
+  const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
+  const isFormOpen =
+    action === "create" || (action === "edit" && Boolean(editId));
+
   const [faqs, setFaqs] = useState<Faq[]>([]);
-  const [listMode, setListMode] = useState<ListMode>("active");
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingFaq, setEditingFaq] = useState<Faq | null>(null);
   const [form, setForm] = useState<FaqForm>(emptyFaqForm);
   const [createItems, setCreateItems] = useState<FaqCreateItemForm[]>([
@@ -106,13 +119,70 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
     }
   }
 
+  useEffect(() => {
+    if (action === "create") {
+      setEditingFaq(null);
+      setForm({ ...emptyFaqForm });
+      setCreateItems([emptyCreateItem(1)]);
+      return;
+    }
+    if (action === "edit" && editId) {
+      if (editingFaq?.id === editId) return;
+      const found = faqs.find((item) => item.id === editId);
+      if (found) {
+        setEditingFaq(found);
+        setForm({
+          question: found.question,
+          answer: found.answer,
+          displayOrder: String(found.displayOrder),
+          status: found.status,
+        });
+        return;
+      }
+      if (!isLoading) {
+        void adminApi(`/faqs/${encodeURIComponent(editId)}`)
+          .then((res) => {
+            if (isRecord(res) && isRecord(res.data)) {
+              const d = res.data;
+              const loaded: Faq = {
+                id: typeof d.id === "string" ? d.id : editId,
+                question: typeof d.question === "string" ? d.question : "",
+                answer: typeof d.answer === "string" ? d.answer : "",
+                displayOrder:
+                  typeof d.displayOrder === "number" ? d.displayOrder : 1,
+                status:
+                  d.status === "published" || d.status === "archived"
+                    ? d.status
+                    : "draft",
+                deletedAt: typeof d.deletedAt === "string" ? d.deletedAt : null,
+              };
+              setEditingFaq(loaded);
+              setForm({
+                question: loaded.question,
+                answer: loaded.answer,
+                displayOrder: String(loaded.displayOrder),
+                status: loaded.status,
+              });
+            }
+          })
+          .catch((error: unknown) => {
+            setErrorMessage(
+              error instanceof Error ? error.message : "Could not load FAQ.",
+            );
+          });
+      }
+    } else if (editingFaq) {
+      setEditingFaq(null);
+    }
+  }, [action, editId, editingFaq, faqs, isLoading]);
+
   function openCreateForm() {
     setEditingFaq(null);
     setForm({ ...emptyFaqForm });
     setCreateItems([emptyCreateItem(1)]);
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "create", id: null });
   }
 
   function openEditForm(faq: Faq) {
@@ -125,12 +195,12 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
     });
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "edit", id: faq.id });
   }
 
   function closeForm() {
-    setIsFormOpen(false);
     setEditingFaq(null);
+    setQueryParams({ action: null, id: null });
   }
 
   function updateField<K extends keyof FaqForm>(key: K, value: FaqForm[K]) {
@@ -302,10 +372,13 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
               }`}
               key={mode}
               onClick={() => {
-                setListMode(mode);
                 setPage(1);
                 setIsLoading(true);
-                setIsFormOpen(false);
+                setQueryParams({
+                  mode: mode === "trash" ? "trash" : null,
+                  action: null,
+                  id: null,
+                });
               }}
               type="button"
             >
