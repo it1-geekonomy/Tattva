@@ -22,10 +22,10 @@ export default function ProjectDetailsSplit({
   return (
     <section
       aria-labelledby="project-details-heading"
-      className="w-full bg-[#FAF7F2] px-3 py-6 text-center sm:px-6 sm:py-12 md:text-left lg:px-[6.25vw] lg:py-24"
+      className="w-full bg-[#F5F2EF] px-3 py-6 text-center sm:px-6 sm:py-12 md:text-left lg:px-[6.25vw] lg:py-24"
     >
       <div className="grid grid-cols-1 items-start gap-4 sm:gap-8 lg:grid-cols-2 lg:gap-11">
-        <div className="relative aspect-16/10 w-full min-w-0 overflow-hidden bg-[#E8E2DA]">
+        <div className="relative aspect-16/10 w-full min-w-0 overflow-hidden">
           <Image
             src={image.src}
             alt={image.alt}

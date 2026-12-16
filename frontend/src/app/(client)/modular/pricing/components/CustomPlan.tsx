@@ -8,7 +8,7 @@ export default function CustomPlan() {
   return (
     <section
       aria-labelledby="custom-plan-heading"
-      className="bg-white px-3 md:pt-8 pb-8 sm:px-6 sm:pb-12 lg:px-[6.25vw] lg:pb-24"
+      className="bg-white px-5 pb-8 sm:px-15 sm:pb-12 lg:px-[10.25vw] lg:pb-24"
     >
       <div className="border-t border-[#DBD6D3] pt-8 sm:pt-12 lg:pt-24">
         <div className="grid items-center gap-6 sm:gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16 xl:gap-24">
@@ -60,8 +60,8 @@ export default function CustomPlan() {
 
             <Typography
               as="p"
-              variant="caption-12"
-              className="pt-4 leading-[1.5] tracking-normal text-[#706C6B] uppercase sm:pt-8"
+              variant="caption-8"
+              className="pt-4 text-[#706C6B] uppercase sm:pt-8"
             >
               {CUSTOM_PLAN.tagline}
             </Typography>

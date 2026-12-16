@@ -13,6 +13,11 @@ import {
 } from "@/shared/constants/navbar";
 import { CategoryToggle } from "./categorytoggle";
 
+// WHY: the invisible bold ::after copy reserves the bold width, so
+// hovering/activating a link doesn't nudge its neighbours sideways.
+const BOLD_ON_HOVER =
+  "inline-grid hover:font-bold after:invisible after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-label)]";
+
 const NAVBAR_CONFIG = {
   Premium: {
     links: NAV_LINKS,
@@ -21,7 +26,8 @@ const NAVBAR_CONFIG = {
     toggleVariant: "light" as const,
     headerClass: "sticky top-0 z-50 w-full bg-white",
     navBgClass: "bg-white",
-    linkTextClass: "text-[#353535]",
+    linkTextClass: `font-medium text-[#353535] ${BOLD_ON_HOVER}`,
+    activeLinkClass: "font-bold",
     linkHoverClass: "transition-colors",
     barColorClass: "bg-[#3A2E31]",
     drawerBgClass: "bg-white",
@@ -37,10 +43,13 @@ const NAVBAR_CONFIG = {
     brandDark: true,
     toggleVariant: "dark" as const,
     headerClass:
-      "fixed inset-x-0 top-0 z-50 w-full border-b border-white/15 bg-[#1a1612]/55 backdrop-blur-md",
+      "fixed inset-x-0 top-0 z-50 w-full border-b border-white/10 bg-black/20 backdrop-blur-[3.2869rem]",
     navBgClass: "",
-    linkTextClass: "text-white transition-colors",
-    linkHoverClass: "transition-opacity hover:opacity-80",
+    // Figma: Manrope 500 / 18px at the 1920 frame. Size scales 14px@1024 → 18px@1920.
+    linkTextClass:
+      `font-medium text-[clamp(0.875rem,0.4464vw+0.5893rem,1.125rem)] text-white ${BOLD_ON_HOVER}`,
+    activeLinkClass: "font-bold",
+    linkHoverClass: "",
     barColorClass: "bg-white",
     drawerBgClass: "bg-black",
     mobileLinkClass: "text-white active:bg-white/5",
@@ -59,6 +68,10 @@ export default function Navbar({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const theme = NAVBAR_CONFIG[category];
+  // pathname is the public URL (middleware rewrites /modular/* behind it),
+  // so it compares directly with the nav hrefs. Detail pages count too.
+  const isActive = (href: string) =>
+    pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 
   // Safety net: always close the drawer when the route or hash changes.
   useEffect(() => {
@@ -94,31 +107,33 @@ export default function Navbar({
   return (
     <header className={theme.headerClass}>
       <nav
-        className={`relative z-50 flex h-15 w-full items-center justify-between gap-1 px-3 lg:grid lg:h-17 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-6 lg:px-4 xl:h-22 xl:px-[6.25vw] ${theme.navBgClass}`}
+        className={`relative z-50 flex h-[3.875rem] w-full items-center justify-between gap-1 px-8 lg:grid lg:h-17 lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:px-4 xl:h-22 xl:px-[6.25vw] ${theme.navBgClass}`}
       >
         <BrandLogo dark={theme.brandDark} />
 
-        <ul className="hidden items-center lg:flex lg:justify-self-center lg:gap-3 xl:gap-4 min-[85rem]:gap-5 2xl:gap-10">
+        <ul className="hidden items-center lg:flex lg:-translate-x-[1.5rem] lg:justify-self-center lg:gap-3 xl:gap-4 min-[85rem]:gap-5 2xl:gap-[2.33rem]">
           {theme.links.map(({ label, href }) => (
             <li key={label} className="whitespace-nowrap">
               {href ? (
                 <Link
                   href={href}
+                  aria-current={isActive(href) ? "page" : undefined}
                   className={`whitespace-nowrap ${theme.linkHoverClass}`}
                 >
                   <Typography
-                    variant="body-lg"
+                    variant="nav-link"
                     as="span"
-                    className={`whitespace-nowrap font-medium ${theme.linkTextClass}`}
+                    data-label={label}
+                    className={`whitespace-nowrap ${theme.linkTextClass} ${isActive(href) ? theme.activeLinkClass : ""}`}
                   >
                     {label}
                   </Typography>
                 </Link>
               ) : (
                 <Typography
-                  variant="body-lg"
+                  variant="nav-link"
                   as="span"
-                  className={`whitespace-nowrap font-medium ${theme.linkTextClass}`}
+                  className={`whitespace-nowrap ${theme.linkTextClass}`}
                 >
                   {label}
                 </Typography>
@@ -137,7 +152,7 @@ export default function Navbar({
             />
           </div>
 
-          {/* Borderless hamburger: two lines morph into an X. Smaller below 640px */}
+          {/* Three-line hamburger morphing into an X */}
           <button
             type="button"
             className="group relative size-9 shrink-0 cursor-pointer lg:hidden sm:size-11"
@@ -146,19 +161,20 @@ export default function Navbar({
             aria-controls={theme.mobileNavId}
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="absolute left-1/2 top-1/2 block size-[18px] -translate-x-1/2 -translate-y-1/2 sm:size-[22px]">
+            <span className="absolute left-1/2 top-1/2 block size-[1.375rem] -translate-x-1/2 -translate-y-1/2">
               <span
-                className={`absolute right-0 top-1/2 h-[1.5px] w-full rounded-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${theme.barColorClass} ${
-                  open
-                    ? "translate-y-0 rotate-45"
-                    : "-translate-y-[3.5px] sm:-translate-y-1"
+                className={`absolute left-0 top-1/2 h-[0.125rem] w-full rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none ${theme.barColorClass} ${
+                  open ? "translate-y-0 rotate-45" : "-translate-y-[0.375rem]"
                 }`}
               />
               <span
-                className={`absolute right-0 top-1/2 h-[1.5px] rounded-full transition-[width,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${theme.barColorClass} ${
-                  open
-                    ? "w-full translate-y-0 -rotate-45"
-                    : "w-2/3 translate-y-[3.5px] group-hover:w-full sm:translate-y-1"
+                className={`absolute left-0 top-1/2 h-[0.125rem] w-full rounded-full transition-opacity duration-200 motion-reduce:transition-none ${theme.barColorClass} ${
+                  open ? "opacity-0" : "opacity-100"
+                }`}
+              />
+              <span
+                className={`absolute left-0 top-1/2 h-[0.125rem] w-full rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none ${theme.barColorClass} ${
+                  open ? "translate-y-0 -rotate-45" : "translate-y-[0.375rem]"
                 }`}
               />
             </span>
