@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Layers, Pencil, Plus, Trash2, X } from "lucide-react";
 import { ImageUploadField } from "../../components/ImageUploadField";
+import { RichTextEditor } from "../../components/RichTextEditor";
 import { adminApi, isRecord } from "../../lib/admin-api";
 
 export type BlogBlockItem = {
@@ -120,6 +121,15 @@ export function BlogBlocksSection({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const plainTextContent = form.content
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .trim();
+    if (!plainTextContent) {
+      setErrorMessage("Block content cannot be empty.");
+      return;
+    }
+
     setIsSaving(true);
     setErrorMessage("");
     setSuccessMessage("");
@@ -279,17 +289,15 @@ export function BlogBlocksSection({
               value={form.shortDescription}
             />
           </label>
-          <label className="text-sm font-medium text-[#383234] sm:col-span-2">
-            Content
-            <textarea
-              className="mt-2 min-h-28 w-full rounded-md border border-[#e7e1e2] px-3 py-2 text-sm leading-6"
-              onChange={(e) =>
-                setForm((c) => ({ ...c, content: e.target.value }))
-              }
-              required
-              value={form.content}
+          <div className="sm:col-span-2">
+            <p className="mb-2 text-sm font-medium text-[#383234]">Content</p>
+            <RichTextEditor
+              ariaLabel="Block content"
+              compact
+              content={form.content}
+              onChange={(html) => setForm((c) => ({ ...c, content: html }))}
             />
-          </label>
+          </div>
           <ImageUploadField
             existingUrl={editingBlock?.imageUrl ?? null}
             file={blockImage}
