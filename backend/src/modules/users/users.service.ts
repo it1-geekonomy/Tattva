@@ -76,9 +76,16 @@ export class UsersService {
   async findAll(query: PaginationQueryDto = {}, onlyDeleted = false) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
-    const where = onlyDeleted
-      ? { deletedAt: { not: null } }
-      : { deletedAt: null };
+    const search = query.search?.trim();
+    const where = {
+      ...(onlyDeleted ? { deletedAt: { not: null } } : { deletedAt: null }),
+      ...(search && {
+        OR: [
+          { fullName: { contains: search, mode: 'insensitive' as const } },
+          { email: { contains: search, mode: 'insensitive' as const } },
+        ],
+      }),
+    };
 
     const [users, total] = await this.prisma.$transaction([
       this.prisma.user.findMany({

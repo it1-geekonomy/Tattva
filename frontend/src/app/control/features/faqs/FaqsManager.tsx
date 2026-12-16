@@ -9,7 +9,12 @@ import {
 } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
-import { useCmsRouteParams } from "../../components/CmsCollectionShell";
+import {
+  ListControlsRow,
+  ListFilterBar,
+  useCmsRouteParams,
+  useDebouncedValue,
+} from "../../components/CmsCollectionShell";
 import { adminApi, isRecord } from "../../lib/admin-api";
 import type { SiteType } from "../../lib/collections";
 import { FaqEditor } from "./FaqEditor";
@@ -55,6 +60,9 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
   ]);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+  const [statusFilter, setStatusFilter] = useState("");
 
   const fetchFaqs = useCallback(async () => {
     const query = new URLSearchParams({
@@ -63,8 +71,14 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
       limit: "10",
       ...(listMode === "trash" ? { onlyDeleted: "true" } : {}),
     });
+    if (debouncedSearch.trim()) {
+      query.set("search", debouncedSearch.trim());
+    }
+    if (listMode === "active" && statusFilter) {
+      query.set("status", statusFilter);
+    }
     return parseFaqPage(await adminApi(`/faqs?${query.toString()}`));
-  }, [listMode, page, siteType]);
+  }, [debouncedSearch, listMode, page, siteType, statusFilter]);
 
   useEffect(() => {
     let active = true;
@@ -357,36 +371,56 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
       </header>
 
       {!isFormOpen ? (
-        <div
-          aria-label="FAQ list view"
-          className="mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
-          role="group"
-        >
-          {(["active", "trash"] as const).map((mode) => (
-            <button
-              aria-pressed={listMode === mode}
-              className={`inline-flex items-center gap-2 rounded px-4 py-2 text-sm font-medium ${
-                listMode === mode
-                  ? "bg-[#f8eef1] text-[#921f40]"
-                  : "text-[#716a6c] hover:bg-[#faf8f8]"
-              }`}
-              key={mode}
-              onClick={() => {
-                setPage(1);
-                setIsLoading(true);
-                setQueryParams({
-                  mode: mode === "trash" ? "trash" : null,
-                  action: null,
-                  id: null,
-                });
-              }}
-              type="button"
-            >
-              {mode === "trash" ? <Trash2 className="size-4" /> : null}
-              {mode === "active" ? "Active" : "Trash"}
-            </button>
-          ))}
-        </div>
+        <ListControlsRow>
+          <div
+            aria-label="FAQ list view"
+            className="inline-flex self-start rounded-md border border-[#e6dfe0] bg-white p-1"
+            role="group"
+          >
+            {(["active", "trash"] as const).map((mode) => (
+              <button
+                aria-pressed={listMode === mode}
+                className={`inline-flex items-center gap-2 rounded px-4 py-2 text-sm font-medium ${
+                  listMode === mode
+                    ? "bg-[#f8eef1] text-[#921f40]"
+                    : "text-[#716a6c] hover:bg-[#faf8f8]"
+                }`}
+                key={mode}
+                onClick={() => {
+                  setPage(1);
+                  setIsLoading(true);
+                  setQueryParams({
+                    mode: mode === "trash" ? "trash" : null,
+                    action: null,
+                    id: null,
+                  });
+                }}
+                type="button"
+              >
+                {mode === "trash" ? <Trash2 className="size-4" /> : null}
+                {mode === "active" ? "Active" : "Trash"}
+              </button>
+            ))}
+          </div>
+
+          <ListFilterBar
+            onSearchChange={(value) => {
+              setSearchQuery(value);
+              setPage(1);
+            }}
+            onStatusChange={
+              listMode === "active"
+                ? (value) => {
+                    setStatusFilter(value);
+                    setPage(1);
+                  }
+                : undefined
+            }
+            search={searchQuery}
+            searchPlaceholder="Search FAQs..."
+            status={statusFilter}
+          />
+        </ListControlsRow>
       ) : null}
 
       {errorMessage ? (

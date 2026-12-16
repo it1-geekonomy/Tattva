@@ -12,12 +12,15 @@ import { ControlWorkspace } from "../../components/ControlWorkspace";
 import {
   CmsCollectionHeader,
   EmptyListState,
+  ListControlsRow,
+  ListFilterBar,
   ListModeToggle,
   PaginationFooter,
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
   useCmsRouteParams,
+  useDebouncedValue,
   type ContentStatus,
 } from "../../components/CmsCollectionShell";
 import { ImageUploadField } from "../../components/ImageUploadField";
@@ -182,6 +185,9 @@ function PremiumServicesContent() {
   const [editingItem, setEditingItem] = useState<PremiumService | null>(null);
   const [previewItem, setPreviewItem] = useState<PremiumService | null>(null);
   const [isSlugManual, setIsSlugManual] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+  const [statusFilter, setStatusFilter] = useState("");
   const [form, setForm] = useState<PremiumServiceForm>(emptyForm);
 
   const [cardImage, setCardImage] = useState<File | null>(null);
@@ -208,16 +214,26 @@ function PremiumServicesContent() {
   }, []);
 
   const fetchServices = useCallback(async () => {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: "10",
+    });
+    if (debouncedSearch.trim()) {
+      query.set("search", debouncedSearch.trim());
+    }
+    if (listMode === "active" && statusFilter) {
+      query.set("status", statusFilter);
+    }
     const path =
       listMode === "trash"
-        ? `/premium-services/deleted?page=${page}&limit=10`
-        : `/premium-services?page=${page}&limit=10`;
+        ? `/premium-services/deleted?${query.toString()}`
+        : `/premium-services?${query.toString()}`;
     return parsePaginatedPayload(
       await adminApi(path),
       "premium services",
       mapPremiumService,
     );
-  }, [listMode, page]);
+  }, [debouncedSearch, listMode, page, statusFilter]);
 
   const loadServices = useCallback(async () => {
     setIsLoading(true);
@@ -438,18 +454,37 @@ function PremiumServicesContent() {
       />
 
       {!isFormOpen ? (
-        <ListModeToggle
-          label="Premium services list view"
-          listMode={listMode}
-          onChange={(mode) => {
-            setPage(1);
-            setQueryParams({
-              mode: mode === "trash" ? "trash" : null,
-              action: null,
-              id: null,
-            });
-          }}
-        />
+        <ListControlsRow>
+          <ListModeToggle
+            label="Premium services list view"
+            listMode={listMode}
+            onChange={(mode) => {
+              setPage(1);
+              setQueryParams({
+                mode: mode === "trash" ? "trash" : null,
+                action: null,
+                id: null,
+              });
+            }}
+          />
+          <ListFilterBar
+            onSearchChange={(value) => {
+              setSearchQuery(value);
+              setPage(1);
+            }}
+            onStatusChange={
+              listMode === "active"
+                ? (value) => {
+                    setStatusFilter(value);
+                    setPage(1);
+                  }
+                : undefined
+            }
+            search={searchQuery}
+            searchPlaceholder="Search services..."
+            status={statusFilter}
+          />
+        </ListControlsRow>
       ) : null}
 
       <StatusAlerts

@@ -10,6 +10,8 @@ import {
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
 import {
+  ListControlsRow,
+  ListFilterBar,
   PaginationFooter,
   useCmsRouteParams,
 } from "../../components/CmsCollectionShell";
@@ -85,12 +87,26 @@ function PricingContent() {
   const [isComparisonFormOpen, setIsComparisonFormOpen] = useState(false);
   const [editingPackageId, setEditingPackageId] = useState<string | null>(null);
   const [packageForm, setPackageForm] = useState<PackageForm>(emptyPackage);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+
+  const filteredPackages = packages.filter((item) => {
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      item.name.toLowerCase().includes(q) ||
+      item.bhkType.toLowerCase().includes(q);
+    const matchesStatus =
+      !statusFilter ||
+      (statusFilter === "active" ? item.status : !item.status);
+    return matchesSearch && matchesStatus;
+  });
 
   const totalPages = Math.max(
     1,
-    Math.ceil(packages.length / PACKAGES_PAGE_SIZE),
+    Math.ceil(filteredPackages.length / PACKAGES_PAGE_SIZE),
   );
-  const paginatedPackages = packages.slice(
+  const paginatedPackages = filteredPackages.slice(
     (page - 1) * PACKAGES_PAGE_SIZE,
     page * PACKAGES_PAGE_SIZE,
   );
@@ -532,6 +548,31 @@ function PricingContent() {
               </button>
             ) : null}
           </header>
+
+          <ListControlsRow hidden={isPackageFormOpen || isComparisonFormOpen}>
+            <ListFilterBar
+              onSearchChange={(value) => {
+                setSearchQuery(value);
+                setPage(1);
+              }}
+              search={searchQuery}
+              searchPlaceholder="Search packages..."
+            >
+              <select
+                aria-label="Filter by status"
+                className="h-10 rounded-md border border-[#e6dfe0] bg-white px-3 text-sm text-[#383234] focus:border-[#ac2a4e] focus:outline-none"
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPage(1);
+                }}
+                value={statusFilter}
+              >
+                <option value="">All statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </ListFilterBar>
+          </ListControlsRow>
 
           {errorMessage ? (
             <p className="mt-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">

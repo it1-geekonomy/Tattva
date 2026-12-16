@@ -4,12 +4,15 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Pencil, RotateCcw, Tag, Trash2, X } from "lucide-react";
 import {
   EmptyListState,
+  ListControlsRow,
+  ListFilterBar,
   ListModeToggle,
   PaginationFooter,
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
   useCmsRouteParams,
+  useDebouncedValue,
   type ContentStatus,
 } from "../../components/CmsCollectionShell";
 import { adminApi, isRecord } from "../../lib/admin-api";
@@ -61,18 +64,31 @@ export function BlogCategoriesSection({
   const [form, setForm] = useState<CategoryForm>(emptyForm);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+  const [statusFilter, setStatusFilter] = useState("");
 
   const fetchCategories = useCallback(async () => {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: "10",
+    });
+    if (debouncedSearch.trim()) {
+      query.set("search", debouncedSearch.trim());
+    }
+    if (listMode === "active" && statusFilter) {
+      query.set("status", statusFilter);
+    }
     const path =
       listMode === "trash"
-        ? `/blog-categories/deleted?page=${page}&limit=10`
-        : `/blog-categories?page=${page}&limit=10`;
+        ? `/blog-categories/deleted?${query.toString()}`
+        : `/blog-categories?${query.toString()}`;
     return parsePaginatedPayload(
       await adminApi(path),
       "blog categories",
       mapCategory,
     );
-  }, [listMode, page]);
+  }, [debouncedSearch, listMode, page, statusFilter]);
 
   const loadCategories = useCallback(async () => {
     setIsLoading(true);
@@ -228,18 +244,37 @@ export function BlogCategoriesSection({
   return (
     <>
       {!isFormOpen ? (
-        <ListModeToggle
-          label="Blog categories list view"
-          listMode={listMode}
-          onChange={(mode) => {
-            setPage(1);
-            setQueryParams({
-              mode: mode === "trash" ? "trash" : null,
-              action: null,
-              id: null,
-            });
-          }}
-        />
+        <ListControlsRow>
+          <ListModeToggle
+            label="Blog categories list view"
+            listMode={listMode}
+            onChange={(mode) => {
+              setPage(1);
+              setQueryParams({
+                mode: mode === "trash" ? "trash" : null,
+                action: null,
+                id: null,
+              });
+            }}
+          />
+          <ListFilterBar
+            onSearchChange={(value) => {
+              setSearchQuery(value);
+              setPage(1);
+            }}
+            onStatusChange={
+              listMode === "active"
+                ? (value) => {
+                    setStatusFilter(value);
+                    setPage(1);
+                  }
+                : undefined
+            }
+            search={searchQuery}
+            searchPlaceholder="Search categories..."
+            status={statusFilter}
+          />
+        </ListControlsRow>
       ) : null}
 
       <StatusAlerts

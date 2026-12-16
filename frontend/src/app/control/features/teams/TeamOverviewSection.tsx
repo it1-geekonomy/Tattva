@@ -5,12 +5,15 @@ import { Image as ImageIcon, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import { ImageUploadField } from "../../components/ImageUploadField";
 import {
   EmptyListState,
+  ListControlsRow,
+  ListFilterBar,
   ListModeToggle,
   PaginationFooter,
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
   useCmsRouteParams,
+  useDebouncedValue,
   type ContentStatus,
 } from "../../components/CmsCollectionShell";
 import { adminApi, isRecord } from "../../lib/admin-api";
@@ -63,6 +66,9 @@ export function TeamOverviewSection() {
   const [isSaving, setIsSaving] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<TeamOverview | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+  const [statusFilter, setStatusFilter] = useState("");
   const [form, setForm] = useState<TeamOverviewForm>(emptyForm);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [removeExistingImage, setRemoveExistingImage] = useState(false);
@@ -70,16 +76,26 @@ export function TeamOverviewSection() {
   const [successMessage, setSuccessMessage] = useState("");
 
   const fetchOverview = useCallback(async () => {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: "10",
+    });
+    if (debouncedSearch.trim()) {
+      query.set("search", debouncedSearch.trim());
+    }
+    if (listMode === "active" && statusFilter) {
+      query.set("status", statusFilter);
+    }
     const path =
       listMode === "trash"
-        ? `/team-overview/deleted?page=${page}&limit=10`
-        : `/team-overview?page=${page}&limit=10`;
+        ? `/team-overview/deleted?${query.toString()}`
+        : `/team-overview?${query.toString()}`;
     return parsePaginatedPayload(
       await adminApi(path),
       "team overview",
       mapTeamOverview,
     );
-  }, [listMode, page]);
+  }, [debouncedSearch, listMode, page, statusFilter]);
 
   const loadOverview = useCallback(async () => {
     setIsLoading(true);
@@ -259,18 +275,37 @@ export function TeamOverviewSection() {
   return (
     <>
       {!isFormOpen ? (
-        <ListModeToggle
-          label="Team overview list view"
-          listMode={listMode}
-          onChange={(mode) => {
-            setPage(1);
-            setQueryParams({
-              mode: mode === "trash" ? "trash" : null,
-              action: null,
-              id: null,
-            });
-          }}
-        />
+        <ListControlsRow>
+          <ListModeToggle
+            label="Team overview list view"
+            listMode={listMode}
+            onChange={(mode) => {
+              setPage(1);
+              setQueryParams({
+                mode: mode === "trash" ? "trash" : null,
+                action: null,
+                id: null,
+              });
+            }}
+          />
+          <ListFilterBar
+            onSearchChange={(value) => {
+              setSearchQuery(value);
+              setPage(1);
+            }}
+            onStatusChange={
+              listMode === "active"
+                ? (value) => {
+                    setStatusFilter(value);
+                    setPage(1);
+                  }
+                : undefined
+            }
+            search={searchQuery}
+            searchPlaceholder="Search team overview..."
+            status={statusFilter}
+          />
+        </ListControlsRow>
       ) : null}
 
       <StatusAlerts

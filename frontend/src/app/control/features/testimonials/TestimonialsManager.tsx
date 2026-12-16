@@ -13,12 +13,15 @@ import { ImageUploadField } from "../../components/ImageUploadField";
 import {
   CmsCollectionHeader,
   EmptyListState,
+  ListControlsRow,
+  ListFilterBar,
   ListModeToggle,
   PaginationFooter,
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
   useCmsRouteParams,
+  useDebouncedValue,
   type ContentStatus,
 } from "../../components/CmsCollectionShell";
 import { adminApi, isRecord } from "../../lib/admin-api";
@@ -93,6 +96,9 @@ function TestimonialsManagerContent() {
   const [isSaving, setIsSaving] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<Testimonial | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+  const [statusFilter, setStatusFilter] = useState("");
   const [form, setForm] = useState<TestimonialForm>(emptyForm);
   const [clientImage, setClientImage] = useState<File | null>(null);
   const [testimonialImage, setTestimonialImage] = useState<File | null>(null);
@@ -102,16 +108,26 @@ function TestimonialsManagerContent() {
   const [successMessage, setSuccessMessage] = useState("");
 
   const fetchTestimonials = useCallback(async () => {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: "10",
+    });
+    if (debouncedSearch.trim()) {
+      query.set("search", debouncedSearch.trim());
+    }
+    if (listMode === "active" && statusFilter) {
+      query.set("status", statusFilter);
+    }
     const path =
       listMode === "trash"
-        ? `/testimonials/deleted?page=${page}&limit=10`
-        : `/testimonials?page=${page}&limit=10`;
+        ? `/testimonials/deleted?${query.toString()}`
+        : `/testimonials?${query.toString()}`;
     return parsePaginatedPayload(
       await adminApi(path),
       "testimonials",
       mapTestimonial,
     );
-  }, [listMode, page]);
+  }, [debouncedSearch, listMode, page, statusFilter]);
 
   const loadTestimonials = useCallback(async () => {
     setIsLoading(true);
@@ -319,18 +335,37 @@ function TestimonialsManagerContent() {
       />
 
       {!isFormOpen ? (
-        <ListModeToggle
-          label="Testimonials list view"
-          listMode={listMode}
-          onChange={(mode) => {
-            setPage(1);
-            setQueryParams({
-              mode: mode === "trash" ? "trash" : null,
-              action: null,
-              id: null,
-            });
-          }}
-        />
+        <ListControlsRow>
+          <ListModeToggle
+            label="Testimonials list view"
+            listMode={listMode}
+            onChange={(mode) => {
+              setPage(1);
+              setQueryParams({
+                mode: mode === "trash" ? "trash" : null,
+                action: null,
+                id: null,
+              });
+            }}
+          />
+          <ListFilterBar
+            onSearchChange={(value) => {
+              setSearchQuery(value);
+              setPage(1);
+            }}
+            onStatusChange={
+              listMode === "active"
+                ? (value) => {
+                    setStatusFilter(value);
+                    setPage(1);
+                  }
+                : undefined
+            }
+            search={searchQuery}
+            searchPlaceholder="Search testimonials..."
+            status={statusFilter}
+          />
+        </ListControlsRow>
       ) : null}
 
       <StatusAlerts

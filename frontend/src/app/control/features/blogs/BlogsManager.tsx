@@ -19,12 +19,15 @@ import {
 import {
   CmsCollectionHeader,
   EmptyListState,
+  ListControlsRow,
+  ListFilterBar,
   ListModeToggle,
   PaginationFooter,
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
   useCmsRouteParams,
+  useDebouncedValue,
   type ContentStatus,
 } from "../../components/CmsCollectionShell";
 import { adminApi, isRecord } from "../../lib/admin-api";
@@ -173,14 +176,29 @@ function BlogsManagerContent() {
   const [removeHeroImage, setRemoveHeroImage] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
 
   const fetchBlogs = useCallback(async () => {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: "10",
+    });
+    if (debouncedSearch.trim()) {
+      query.set("search", debouncedSearch.trim());
+    }
+    if (listMode === "active") {
+      if (statusFilter) query.set("status", statusFilter);
+      if (categoryFilter) query.set("categoryId", categoryFilter);
+    }
     const path =
       listMode === "trash"
-        ? `/blogs/deleted?page=${page}&limit=10`
-        : `/blogs?page=${page}&limit=10`;
+        ? `/blogs/deleted?${query.toString()}`
+        : `/blogs?${query.toString()}`;
     return parsePaginatedPayload(await adminApi(path), "blogs", mapBlog);
-  }, [listMode, page]);
+  }, [categoryFilter, debouncedSearch, listMode, page, statusFilter]);
 
   const loadBlogs = useCallback(async () => {
     setIsLoading(true);
@@ -570,18 +588,56 @@ function BlogsManagerContent() {
       ) : (
         <>
           {!isFormOpen ? (
-            <ListModeToggle
-              label="Blogs list view"
-              listMode={listMode}
-              onChange={(mode) => {
-                setPage(1);
-                setQueryParams({
-                  mode: mode === "trash" ? "trash" : null,
-                  action: null,
-                  id: null,
-                });
-              }}
-            />
+            <ListControlsRow>
+              <ListModeToggle
+                label="Blogs list view"
+                listMode={listMode}
+                onChange={(mode) => {
+                  setPage(1);
+                  setQueryParams({
+                    mode: mode === "trash" ? "trash" : null,
+                    action: null,
+                    id: null,
+                  });
+                }}
+              />
+              <ListFilterBar
+                onSearchChange={(value) => {
+                  setSearchQuery(value);
+                  setPage(1);
+                }}
+                onStatusChange={
+                  listMode === "active"
+                    ? (value) => {
+                        setStatusFilter(value);
+                        setPage(1);
+                      }
+                    : undefined
+                }
+                search={searchQuery}
+                searchPlaceholder="Search blogs..."
+                status={statusFilter}
+              >
+                {listMode === "active" ? (
+                  <select
+                    aria-label="Filter by category"
+                    className="h-10 rounded-md border border-[#e6dfe0] bg-white px-3 text-sm text-[#383234] focus:border-[#ac2a4e] focus:outline-none"
+                    onChange={(e) => {
+                      setCategoryFilter(e.target.value);
+                      setPage(1);
+                    }}
+                    value={categoryFilter}
+                  >
+                    <option value="">All categories</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
+              </ListFilterBar>
+            </ListControlsRow>
           ) : null}
 
       <StatusAlerts

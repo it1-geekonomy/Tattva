@@ -12,12 +12,15 @@ import { ControlWorkspace } from "../../components/ControlWorkspace";
 import {
   CmsCollectionHeader,
   EmptyListState,
+  ListControlsRow,
+  ListFilterBar,
   ListModeToggle,
   PaginationFooter,
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
   useCmsRouteParams,
+  useDebouncedValue,
   type ContentStatus,
 } from "../../components/CmsCollectionShell";
 import { ImageUploadField } from "../../components/ImageUploadField";
@@ -172,6 +175,9 @@ function FeaturedProjectsContent() {
   const [editingItem, setEditingItem] = useState<FeaturedProject | null>(null);
   const [previewItem, setPreviewItem] = useState<FeaturedProject | null>(null);
   const [isSlugManual, setIsSlugManual] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+  const [statusFilter, setStatusFilter] = useState("");
   const [form, setForm] = useState<FeaturedProjectForm>(emptyForm);
 
   const [cardImage, setCardImage] = useState<File | null>(null);
@@ -196,16 +202,26 @@ function FeaturedProjectsContent() {
   }, []);
 
   const fetchProjects = useCallback(async () => {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: "10",
+    });
+    if (debouncedSearch.trim()) {
+      query.set("search", debouncedSearch.trim());
+    }
+    if (listMode === "active" && statusFilter) {
+      query.set("status", statusFilter);
+    }
     const path =
       listMode === "trash"
-        ? `/featured-projects/deleted?page=${page}&limit=10`
-        : `/featured-projects?page=${page}&limit=10`;
+        ? `/featured-projects/deleted?${query.toString()}`
+        : `/featured-projects?${query.toString()}`;
     return parsePaginatedPayload(
       await adminApi(path),
       "featured projects",
       mapFeaturedProject,
     );
-  }, [listMode, page]);
+  }, [debouncedSearch, listMode, page, statusFilter]);
 
   const loadProjects = useCallback(async () => {
     setIsLoading(true);
@@ -430,18 +446,37 @@ function FeaturedProjectsContent() {
       />
 
       {!isFormOpen ? (
-        <ListModeToggle
-          label="Featured projects list view"
-          listMode={listMode}
-          onChange={(mode) => {
-            setPage(1);
-            setQueryParams({
-              mode: mode === "trash" ? "trash" : null,
-              action: null,
-              id: null,
-            });
-          }}
-        />
+        <ListControlsRow>
+          <ListModeToggle
+            label="Featured projects list view"
+            listMode={listMode}
+            onChange={(mode) => {
+              setPage(1);
+              setQueryParams({
+                mode: mode === "trash" ? "trash" : null,
+                action: null,
+                id: null,
+              });
+            }}
+          />
+          <ListFilterBar
+            onSearchChange={(value) => {
+              setSearchQuery(value);
+              setPage(1);
+            }}
+            onStatusChange={
+              listMode === "active"
+                ? (value) => {
+                    setStatusFilter(value);
+                    setPage(1);
+                  }
+                : undefined
+            }
+            search={searchQuery}
+            searchPlaceholder="Search featured projects..."
+            status={statusFilter}
+          />
+        </ListControlsRow>
       ) : null}
 
       <StatusAlerts

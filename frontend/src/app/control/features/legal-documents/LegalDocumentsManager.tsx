@@ -10,9 +10,12 @@ import {
 import { FileText, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
 import {
+  ListControlsRow,
+  ListFilterBar,
   PaginationFooter,
   parsePaginatedPayload,
   useCmsRouteParams,
+  useDebouncedValue,
 } from "../../components/CmsCollectionShell";
 import { RichTextEditor } from "./RichTextEditor";
 import { adminApi, isRecord } from "../../lib/admin-api";
@@ -125,6 +128,9 @@ function LegalDocumentsContent({
   const [status, setStatus] = useState<LegalDocumentStatus>("draft");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+  const [statusFilter, setStatusFilter] = useState("");
 
   const fetchDocuments = useCallback(async () => {
     const query = new URLSearchParams({
@@ -132,6 +138,12 @@ function LegalDocumentsContent({
       limit: "10",
       type: documentType,
     });
+    if (debouncedSearch.trim()) {
+      query.set("search", debouncedSearch.trim());
+    }
+    if (listMode === "active" && statusFilter) {
+      query.set("status", statusFilter);
+    }
     return parsePaginatedPayload(
       await adminApi(
         `/legal-documents${listMode === "trash" ? "/deleted" : ""}?${query.toString()}`,
@@ -139,7 +151,7 @@ function LegalDocumentsContent({
       "legal documents",
       parseDocumentRecord,
     );
-  }, [documentType, listMode, page]);
+  }, [debouncedSearch, documentType, listMode, page, statusFilter]);
 
   const loadDocuments = useCallback(async () => {
     setIsLoading(true);
@@ -344,15 +356,12 @@ function LegalDocumentsContent({
         ) : null}
       </header>
 
-      <div
-        aria-label="Document list view"
-        className={
-          isFormOpen
-            ? "hidden"
-            : "mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
-        }
-        role="group"
-      >
+      <ListControlsRow hidden={isFormOpen}>
+        <div
+          aria-label="Document list view"
+          className="inline-flex self-start rounded-md border border-[#e6dfe0] bg-white p-1"
+          role="group"
+        >
         <button
           aria-pressed={listMode === "active"}
           className={`rounded px-4 py-2 text-sm font-medium ${
@@ -362,7 +371,7 @@ function LegalDocumentsContent({
           }`}
           onClick={() => {
             setPage(1);
-            setQueryParams({ tab: null, action: null, id: null });
+            setQueryParams({ mode: null, action: null, id: null });
           }}
           type="button"
         >
@@ -377,7 +386,7 @@ function LegalDocumentsContent({
           }`}
           onClick={() => {
             setPage(1);
-            setQueryParams({ tab: "trash", action: null, id: null });
+            setQueryParams({ mode: "trash", action: null, id: null });
           }}
           type="button"
         >
@@ -385,6 +394,25 @@ function LegalDocumentsContent({
           Trash
         </button>
       </div>
+
+        <ListFilterBar
+          onSearchChange={(value) => {
+            setSearchQuery(value);
+            setPage(1);
+          }}
+          onStatusChange={
+            listMode === "active"
+              ? (value) => {
+                  setStatusFilter(value);
+                  setPage(1);
+                }
+              : undefined
+          }
+          search={searchQuery}
+          searchPlaceholder="Search documents..."
+          status={statusFilter}
+        />
+      </ListControlsRow>
 
       {errorMessage ? (
         <p

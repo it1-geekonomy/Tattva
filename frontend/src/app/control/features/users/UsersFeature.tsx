@@ -18,9 +18,12 @@ import {
 } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
 import {
+  ListControlsRow,
+  ListFilterBar,
   PaginationFooter,
   parsePaginatedPayload,
   useCmsRouteParams,
+  useDebouncedValue,
 } from "../../components/CmsCollectionShell";
 import { adminApi, isRecord, type AdminUser } from "../../lib/admin-api";
 
@@ -93,20 +96,27 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
 
-  const fetchUsers = useCallback(
-    async () =>
-      parsePaginatedPayload(
-        await adminApi(
-          listMode === "trash"
-            ? `/users/deleted?page=${page}&limit=10`
-            : `/users?page=${page}&limit=10`,
-        ),
-        "users",
-        mapUserRecord,
+  const fetchUsers = useCallback(async () => {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: "10",
+    });
+    if (debouncedSearch.trim()) {
+      query.set("search", debouncedSearch.trim());
+    }
+    return parsePaginatedPayload(
+      await adminApi(
+        listMode === "trash"
+          ? `/users/deleted?${query.toString()}`
+          : `/users?${query.toString()}`,
       ),
-    [listMode, page],
-  );
+      "users",
+      mapUserRecord,
+    );
+  }, [debouncedSearch, listMode, page]);
 
   const loadUsers = useCallback(async () => {
     setIsLoading(true);
@@ -300,15 +310,12 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
         ) : null}
       </header>
 
-      <div
-        aria-label="User list view"
-        className={
-          isFormOpen
-            ? "hidden"
-            : "mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
-        }
-        role="group"
-      >
+      <ListControlsRow hidden={isFormOpen}>
+        <div
+          aria-label="User list view"
+          className="inline-flex self-start rounded-md border border-[#e6dfe0] bg-white p-1"
+          role="group"
+        >
         <button
           aria-pressed={listMode === "active"}
           className={`rounded px-4 py-2 text-sm font-medium ${
@@ -318,7 +325,7 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
           }`}
           onClick={() => {
             setPage(1);
-            setQueryParams({ tab: null, action: null, id: null });
+            setQueryParams({ mode: null, action: null, id: null });
           }}
           type="button"
         >
@@ -333,7 +340,7 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
           }`}
           onClick={() => {
             setPage(1);
-            setQueryParams({ tab: "trash", action: null, id: null });
+            setQueryParams({ mode: "trash", action: null, id: null });
           }}
           type="button"
         >
@@ -341,6 +348,16 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
           Trash
         </button>
       </div>
+
+        <ListFilterBar
+          onSearchChange={(value) => {
+            setSearchQuery(value);
+            setPage(1);
+          }}
+          search={searchQuery}
+          searchPlaceholder="Search users by name or email..."
+        />
+      </ListControlsRow>
 
       {errorMessage ? (
         <p

@@ -12,11 +12,14 @@ import { ControlWorkspace } from "../../components/ControlWorkspace";
 import {
   CmsCollectionHeader,
   EmptyListState,
+  ListControlsRow,
+  ListFilterBar,
   PaginationFooter,
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
   useCmsRouteParams,
+  useDebouncedValue,
 } from "../../components/CmsCollectionShell";
 import { adminApi, isRecord } from "../../lib/admin-api";
 
@@ -103,14 +106,27 @@ function EstimateLeadsManagerContent() {
   const [form, setForm] = useState<EstimateLeadForm>(emptyForm);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+  const [formTypeFilter, setFormTypeFilter] = useState("");
 
   const fetchLeads = useCallback(async () => {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: "10",
+    });
+    if (debouncedSearch.trim()) {
+      query.set("search", debouncedSearch.trim());
+    }
+    if (formTypeFilter) {
+      query.set("formType", formTypeFilter);
+    }
     return parsePaginatedPayload(
-      await adminApi(`/leads-estimate?page=${page}&limit=10`),
+      await adminApi(`/leads-estimate?${query.toString()}`),
       "estimate leads",
       mapLead,
     );
-  }, [page]);
+  }, [debouncedSearch, formTypeFilter, page]);
 
   const loadLeads = useCallback(async () => {
     setIsLoading(true);
@@ -278,6 +294,31 @@ function EstimateLeadsManagerContent() {
         showAddButton={!isFormOpen}
         title="Estimate leads"
       />
+
+      <ListControlsRow hidden={isFormOpen}>
+        <ListFilterBar
+          onSearchChange={(value) => {
+            setSearchQuery(value);
+            setPage(1);
+          }}
+          search={searchQuery}
+          searchPlaceholder="Search leads by name, email, phone..."
+        >
+          <select
+            aria-label="Filter by form type"
+            className="h-10 rounded-md border border-[#e6dfe0] bg-white px-3 text-sm text-[#383234] focus:border-[#ac2a4e] focus:outline-none"
+            onChange={(e) => {
+              setFormTypeFilter(e.target.value);
+              setPage(1);
+            }}
+            value={formTypeFilter}
+          >
+            <option value="">All form types</option>
+            <option value="NORMAL">Normal</option>
+            <option value="DETAILED">Detailed</option>
+          </select>
+        </ListFilterBar>
+      </ListControlsRow>
 
       <StatusAlerts
         errorMessage={errorMessage}

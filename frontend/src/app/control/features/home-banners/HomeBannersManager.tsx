@@ -18,6 +18,8 @@ import {
 import { ControlWorkspace } from "../../components/ControlWorkspace";
 import { ImageUploadField } from "../../components/ImageUploadField";
 import {
+  ListControlsRow,
+  ListFilterBar,
   PaginationFooter,
   parsePaginatedPayload,
   useCmsRouteParams,
@@ -90,16 +92,27 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
   const [editingBanner, setEditingBanner] = useState<HomeBanner | null>(null);
   const [displayOrder, setDisplayOrder] = useState("1");
   const [status, setStatus] = useState<ContentStatus>("draft");
+  const [statusFilter, setStatusFilter] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [removeExistingImage, setRemoveExistingImage] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   const fetchBanners = useCallback(async () => {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: "10",
+    });
+    if (listMode === "active") {
+      query.set("siteType", siteType);
+      if (statusFilter) {
+        query.set("status", statusFilter);
+      }
+    }
     const path =
       listMode === "trash"
-        ? `/home-banners/deleted?page=${page}&limit=10`
-        : `/home-banners?siteType=${siteType}&page=${page}&limit=10`;
+        ? `/home-banners/deleted?${query.toString()}`
+        : `/home-banners?${query.toString()}`;
     const result = parsePaginatedPayload(
       await adminApi(path),
       "home banners",
@@ -116,7 +129,7 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
       };
     }
     return result;
-  }, [listMode, page, siteType]);
+  }, [listMode, page, siteType, statusFilter]);
 
   useEffect(() => {
     let active = true;
@@ -348,15 +361,12 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
         ) : null}
       </header>
 
-      <div
-        aria-label="Banner list view"
-        className={
-          isFormOpen
-            ? "hidden"
-            : "mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
-        }
-        role="group"
-      >
+      <ListControlsRow hidden={isFormOpen}>
+        <div
+          aria-label="Banner list view"
+          className="inline-flex self-start rounded-md border border-[#e6dfe0] bg-white p-1"
+          role="group"
+        >
         <button
           aria-pressed={listMode === "active"}
           className={`rounded px-4 py-2 text-sm font-medium ${
@@ -391,6 +401,16 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
           Trash
         </button>
       </div>
+
+        <ListFilterBar
+          hidden={listMode === "trash"}
+          onStatusChange={(value) => {
+            setStatusFilter(value);
+            setPage(1);
+          }}
+          status={statusFilter}
+        />
+      </ListControlsRow>
 
       {errorMessage ? (
         <p
