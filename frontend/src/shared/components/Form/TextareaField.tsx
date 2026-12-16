@@ -46,7 +46,7 @@ export default function TextareaField({ id, label, required, error, onChange, ..
         onChange={handleChange}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? fieldErrorId(id) : undefined}
-        className={`${FIELD_CONTROL_CLASS} h-40 resize-none overflow-y-auto break-words [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+        className={`${FIELD_CONTROL_CLASS} h-40 resize-none 2xl:h-43 overflow-y-auto break-words [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
         {...textareaProps}
       />
     </FormField>

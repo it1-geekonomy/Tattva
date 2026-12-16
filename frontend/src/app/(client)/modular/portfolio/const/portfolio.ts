@@ -10,7 +10,7 @@ export const CARDS_PER_PAGE = 9;
 export const TWO_COL_CARDS_PER_PAGE = 10;
 
 export const PAGINATION_BUTTON_CLASS =
-  "flex size-11 cursor-pointer items-center justify-center border border-[#CDCDCD] bg-transparent text-[#1C140E] transition-colors duration-200 hover:border-[#721325] hover:bg-[#721325] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#721325] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#CDCDCD] disabled:hover:bg-transparent disabled:hover:text-[#1C140E]";
+  "flex size-8 cursor-pointer sm:size-11 items-center justify-center border border-[#CDCDCD] bg-transparent text-[#1C140E] transition-colors duration-200 hover:border-[#721325] hover:bg-[#721325] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#721325] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#CDCDCD] disabled:hover:bg-transparent disabled:hover:text-[#1C140E]";
 
 export type Direction = -1 | 0 | 1;
 

@@ -17,7 +17,7 @@ import {
   type PortfolioCategory,
 } from "../const/portfolio";
 
-const TWO_COL_MEDIA_QUERY = "(min-width: 768px) and (max-width: 1024px)";
+const TWO_COL_MEDIA_QUERY = "(min-width: 768px) and (max-width: 1279.98px)";
 
 function subscribeTwoCol(callback: () => void) {
   const media = window.matchMedia(TWO_COL_MEDIA_QUERY);
@@ -84,12 +84,12 @@ export default function PortfolioProjects() {
     <section
       ref={sectionRef}
       aria-label="Modular portfolio projects"
-      className="scroll-mt-15 bg-[#FAF7F2] px-3 py-12 sm:px-6 lg:scroll-mt-17 lg:px-[6.25vw] lg:py-24 xl:scroll-mt-22"
+      className="scroll-mt-15 bg-[#FAF7F2] px-3 py-6 sm:px-6 sm:py-12 lg:scroll-mt-17 lg:px-[6.25vw] lg:py-24 xl:scroll-mt-22"
     >
       <div
         role="tablist"
         aria-label="Filter projects by space"
-        className="flex flex-wrap items-center justify-center gap-3 pb-10 lg:gap-4 lg:pb-16"
+        className="flex flex-wrap items-center justify-center gap-2 pb-5 sm:gap-3 sm:pb-10 lg:gap-4 lg:pb-16"
       >
         {PORTFOLIO_CATEGORIES.map((category) => {
           const isActive = activeCategory === category;
@@ -110,9 +110,9 @@ export default function PortfolioProjects() {
             >
               <Typography
                 as="span"
-                variant="body-lg"
+                variant="body-16"
                 className={cn(
-                  "block text-center font-medium tracking-normal",
+                  "block text-center font-medium ",
                   isActive ? "text-white" : "text-inherit",
                 )}
               >
@@ -142,7 +142,7 @@ export default function PortfolioProjects() {
               duration: reduceMotion ? 0 : 0.35,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7"
+            className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3 lg:gap-7"
           >
             {visibleProjects.map(
               ({ id, slug, title, location, scope, image, alt, href, detail }) => (
@@ -164,7 +164,7 @@ export default function PortfolioProjects() {
       {hasPagination && (
         <nav
           aria-label="Portfolio pagination"
-          className="mt-10 flex items-center justify-center gap-4 lg:mt-14"
+          className="mt-5 flex items-center justify-center gap-4 sm:mt-10 lg:mt-14"
         >
           <button
             type="button"
@@ -175,7 +175,7 @@ export default function PortfolioProjects() {
             }
             className={PAGINATION_BUTTON_CLASS}
           >
-            <ArrowLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            <ArrowLeft aria-hidden="true" className="size-4 sm:size-5" strokeWidth={1.75} />
           </button>
 
           <Typography
@@ -197,7 +197,7 @@ export default function PortfolioProjects() {
           >
             <ArrowRight
               aria-hidden="true"
-              className="size-5"
+              className="size-4 sm:size-5"
               strokeWidth={1.75}
             />
           </button>

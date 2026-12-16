@@ -16,18 +16,72 @@ import {
   FLUID,
   GRID_LINE_CLASSES,
   HERO_CENTER,
-  HERO_COPY_CLASS,
   HERO_FRAME_CLASS,
   HERO_IMAGE_SIZES,
   HERO_PANELS,
   HERO_STAGE,
   HERO_STAGE_CLASS,
-  MOBILE_PANEL_ASPECT,
   MOBILE_WORDMARK_CLASS,
 } from "@/domains/home/constants/hero";
 import { fontMontblanc } from "@/lib/fonts";
 import Typography from "@/lib/Typography";
 import { cn } from "@/lib/utils";
+
+/*
+ * data-grow="wait": panels are fully hidden.
+ * data-grow="play": they grow upwards one after another.
+ * data-grow="done": these classes switch off, so card hover effects work as before.
+ */
+const PANEL_GROW_CLASSES = [
+  "[&_[data-hero-panel]]:bg-transparent [&_[data-hero-panel]]:bg-none",
+  "motion-safe:[&[data-grow=wait]_[data-hero-panel]]:[clip-path:inset(100%_0_0_0)]",
+  "[&[data-grow=play]_[data-hero-panel]]:[clip-path:inset(0_0_0_0)]",
+  "motion-safe:[&[data-grow=play]_[data-hero-panel]]:[transition:clip-path_1000ms_cubic-bezier(0.22,1,0.36,1)_var(--grow-delay,0ms)]",
+  "[&_[data-hero-panel='1']]:[--grow-delay:220ms]",
+  "[&_[data-hero-panel='2']]:[--grow-delay:440ms]",
+  "[&_[data-hero-panel='3']]:[--grow-delay:660ms]",
+];
+
+const GROW_TOTAL_MS = 1700; // last delay + duration
+
+/*
+ * Heading: heading-40 size, medium weight, line gap matching Figma.
+ * leading-normal! (1.5) is important so it beats the line height in heading-40.
+ */
+const HEADING_CLASS = "font-medium leading-normal! text-tattva-headline";
+
+/* Button: same size on every screen. Narrow, tall, width follows text. */
+const CTA_CLASS = "h-14 w-auto min-w-0 px-6";
+
+/* Mobile staggered offsets (% of column width): panel 2 highest, then 4, 1, 3 */
+const MOBILE_PANEL_OFFSETS = ["mt-[52%]", "mt-0", "mt-[61%]", "mt-[27%]"];
+
+/** Plays the panel growth once, when the section comes into view. */
+function useGrowOnView(sectionRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    let timer = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        section.dataset.grow = "play";
+        timer = window.setTimeout(() => {
+          section.dataset.grow = "done";
+        }, GROW_TOTAL_MS);
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(section);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, [sectionRef]);
+}
 
 /** Hit-test desktop panels — CSS :hover is unreliable under scaled transforms. */
 function useDesktopPanelHover(frameRef: RefObject<HTMLDivElement | null>) {
@@ -37,27 +91,24 @@ function useDesktopPanelHover(frameRef: RefObject<HTMLDivElement | null>) {
     const frame = frameRef.current;
     if (!frame) return;
 
-    const syncHover = (clientX: number, clientY: number) => {
-      const panels = frame.querySelectorAll<HTMLElement>("[data-hero-panel]");
+    const onMove = (event: PointerEvent) => {
       let found: number | null = null;
 
-      panels.forEach((panel) => {
-        const rect = panel.getBoundingClientRect();
-        if (
-          clientX >= rect.left &&
-          clientX <= rect.right &&
-          clientY >= rect.top &&
-          clientY <= rect.bottom
-        ) {
-          found = Number(panel.dataset.heroPanel);
-        }
-      });
+      frame
+        .querySelectorAll<HTMLElement>("[data-hero-panel]")
+        .forEach((panel) => {
+          const rect = panel.getBoundingClientRect();
+          if (
+            event.clientX >= rect.left &&
+            event.clientX <= rect.right &&
+            event.clientY >= rect.top &&
+            event.clientY <= rect.bottom
+          ) {
+            found = Number(panel.dataset.heroPanel);
+          }
+        });
 
       setHoveredPanel((prev) => (prev === found ? prev : found));
-    };
-
-    const onMove = (event: PointerEvent) => {
-      syncHover(event.clientX, event.clientY);
     };
     const onLeave = () => setHoveredPanel(null);
 
@@ -72,9 +123,45 @@ function useDesktopPanelHover(frameRef: RefObject<HTMLDivElement | null>) {
   return [hoveredPanel, setHoveredPanel] as const;
 }
 
+/**
+ * Small screens: tap an image to show its text, tap outside the grid to close.
+ * Uses event delegation on the grid, so HeroPanelCard needs no changes.
+ */
+function useTapToReveal(
+  gridRef: RefObject<HTMLDivElement | null>,
+  setHoveredPanel: (value: number | null) => void
+) {
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const onTap = (event: Event) => {
+      const panel = (event.target as HTMLElement).closest<HTMLElement>(
+        "[data-hero-panel]"
+      );
+      if (panel) setHoveredPanel(Number(panel.dataset.heroPanel));
+    };
+
+    const onOutside = (event: PointerEvent) => {
+      if (!grid.contains(event.target as Node)) setHoveredPanel(null);
+    };
+
+    grid.addEventListener("click", onTap);
+    document.addEventListener("pointerdown", onOutside);
+    return () => {
+      grid.removeEventListener("click", onTap);
+      document.removeEventListener("pointerdown", onOutside);
+    };
+  }, [gridRef, setHoveredPanel]);
+}
+
 export default function HomeBanner() {
+  const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const mobileGridRef = useRef<HTMLDivElement>(null);
   const [hoveredPanel, setHoveredPanel] = useDesktopPanelHover(frameRef);
+  useGrowOnView(sectionRef);
+  useTapToReveal(mobileGridRef, setHoveredPanel);
 
   // Required: stage scale math reads these CSS variables
   const stageVars = {
@@ -87,11 +174,14 @@ export default function HomeBanner() {
 
   return (
     <section
+      ref={sectionRef}
+      data-grow="wait"
       aria-labelledby="home-hero-heading"
       className={cn(
-        "relative -mt-19 flex w-full flex-col overflow-x-clip bg-white lg:-mt-24 lg:overflow-hidden lg:bg-tattva-hero-bg",
+        "relative -mt-19 flex w-full flex-col overflow-x-clip bg-white md:-mt-24 md:overflow-hidden md:bg-tattva-hero-bg",
         FLUID.sectionPadTop,
-        FLUID.sectionPadBottom
+        FLUID.sectionPadBottom,
+        PANEL_GROW_CLASSES
       )}
       style={stageVars}
     >
@@ -104,20 +194,17 @@ export default function HomeBanner() {
         Crafting Spaces. Defining Lifestyles.
       </Typography>
 
-      {/*
-        Column guides on the full section so they stay visible in the
-        width-scaled padded gaps (not clipped to the art frame).
-      */}
+      {/* Column guides on the full section (md and up) */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] hidden lg:block"
+        className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
       >
         {GRID_LINE_CLASSES.map((lineClass) => (
           <span key={lineClass} className={lineClass} />
         ))}
       </div>
 
-      {/* Desktop: width-scaled art only — section height follows content + % pads */}
+      {/* md and up: width-scaled art only (no text inside the scaled stage) */}
       <div ref={frameRef} className={HERO_FRAME_CLASS}>
         <div className={HERO_STAGE_CLASS}>
           <HeroWordmark />
@@ -133,69 +220,59 @@ export default function HomeBanner() {
               className={panel.slotClass}
             />
           ))}
-
-          <div className={HERO_COPY_CLASS}>
-            <Typography
-              variant="section"
-              as="p"
-              aria-hidden
-              className="pointer-events-none text-tattva-headline"
-            >
-              Crafting Spaces.
-              <br />
-              Defining Lifestyles.
-            </Typography>
-            <DiscoverCta />
-          </div>
         </div>
       </div>
 
       {/*
-        Mobile / tablet — headline → CTA → wordmark → masonry.
-        Tablet (md–lg): centered copy/CTA; masonry full-bleed edge-to-edge.
+        md and up: copy sits outside the scaled stage, so heading-40 renders
+        at the same real size at every width.
+        pointer-events-none: this block overlaps the images, so it must not
+        catch the mouse. Only the button turns pointer events back on.
       */}
       <div
         className={cn(
-          "flex w-full flex-col lg:hidden",
+          "pointer-events-none relative z-20 hidden w-full flex-col items-start gap-6 md:-mt-[12.5vw] md:flex",
+          FLUID.mobilePadX,
+          "lg:px-16 xl:px-28"
+        )}
+      >
+        <Typography
+          variant="heading-40"
+          as="p"
+          aria-hidden
+          className={HEADING_CLASS}
+        >
+          Crafting Spaces.
+          <br />
+          Defining Lifestyles.
+        </Typography>
+        <div className="pointer-events-auto">
+          <DiscoverCta className={CTA_CLASS} />
+        </div>
+      </div>
+
+      {/* Below 768px: wordmark → headline → CTA → images */}
+      <div
+        className={cn(
+          "flex w-full flex-col md:hidden",
           FLUID.mobilePadTop,
           FLUID.mobilePadBottom
         )}
       >
         <div
           className={cn(
-            "mx-auto flex w-full max-w-xl flex-col",
+            "mx-auto flex w-full max-w-xl flex-col items-center",
             HERO_CENTER.shell,
             FLUID.mobilePadX
           )}
         >
-          <div
-            className={cn(
-              "flex w-full flex-col items-start gap-5 sm:gap-6",
-              HERO_CENTER.row
-            )}
-          >
-            <Typography
-              variant="section"
-              as="p"
-              aria-hidden
-              className={cn(
-                "text-left text-tattva-headline",
-                HERO_CENTER.text
-              )}
-            >
-              Crafting Spaces.
-              <br />
-              Defining Lifestyles.
-            </Typography>
-            <DiscoverCta className="h-11 min-w-0 px-5 text-sm sm:h-14 sm:min-w-60 sm:px-2 sm:text-base" />
-          </div>
-
-          {/* Solid "Tat" (3) + outlined "tva" (3) — never solid "Tatt" */}
+          {/* Solid "Tat" + outlined "tva" */}
           <p
             className={cn(
               MOBILE_WORDMARK_CLASS,
               HERO_CENTER.text,
-              fontMontblanc
+              fontMontblanc,
+              "w-full text-center"
             )}
             aria-hidden
           >
@@ -209,55 +286,48 @@ export default function HomeBanner() {
               </span>
             </span>
           </p>
+
+          <div
+            className={cn(
+              "flex w-full flex-col items-center gap-6 text-center",
+              HERO_CENTER.row
+            )}
+          >
+            <Typography
+              variant="heading-40"
+              as="p"
+              aria-hidden
+              className={cn(HEADING_CLASS, "w-full text-center")}
+            >
+              Crafting Spaces.
+              <br />
+              Defining Lifestyles.
+            </Typography>
+
+            <DiscoverCta className={cn(CTA_CLASS, "self-center")} />
+          </div>
         </div>
 
-        {/*
-          Masonry — phone/tablet only (parent is lg:hidden).
-          md: light inset + gutters around all 4 tiles.
-        */}
-        <div className="grid w-full max-w-none grid-cols-2 items-start gap-2.5 px-4 sm:gap-3 sm:px-6 md:gap-3 md:px-3">
-          <div className="flex flex-col gap-2.5 sm:gap-3 md:gap-3">
+        {/* 4 staggered columns. Tap an image to show its text. */}
+        <div
+          ref={mobileGridRef}
+          className="mt-8 grid w-full grid-cols-4 items-start gap-1.5 px-3 sm:gap-2 sm:px-4"
+        >
+          {HERO_PANELS.map((panel, index) => (
             <HeroPanelCard
-              panel={HERO_PANELS[0]}
-              index={0}
-              hovered={hoveredPanel === 0}
+              key={panel.src}
+              panel={panel}
+              index={index}
+              hovered={hoveredPanel === index}
               onHoverChange={setHoveredPanel}
-              labelVisible
-              priority
+              priority={index < 2}
               sizes={HERO_IMAGE_SIZES.masonry}
-              className={cn("relative w-full", MOBILE_PANEL_ASPECT.tall)}
+              className={cn(
+                "relative w-full aspect-[2/5]",
+                MOBILE_PANEL_OFFSETS[index]
+              )}
             />
-            <HeroPanelCard
-              panel={HERO_PANELS[2]}
-              index={2}
-              hovered={hoveredPanel === 2}
-              onHoverChange={setHoveredPanel}
-              labelVisible
-              sizes={HERO_IMAGE_SIZES.masonry}
-              className={cn("relative w-full", MOBILE_PANEL_ASPECT.short)}
-            />
-          </div>
-          <div className="flex flex-col gap-2.5 sm:gap-3 md:gap-3">
-            <HeroPanelCard
-              panel={HERO_PANELS[1]}
-              index={1}
-              hovered={hoveredPanel === 1}
-              onHoverChange={setHoveredPanel}
-              labelVisible
-              priority
-              sizes={HERO_IMAGE_SIZES.masonry}
-              className={cn("relative w-full", MOBILE_PANEL_ASPECT.short)}
-            />
-            <HeroPanelCard
-              panel={HERO_PANELS[3]}
-              index={3}
-              hovered={hoveredPanel === 3}
-              onHoverChange={setHoveredPanel}
-              labelVisible
-              sizes={HERO_IMAGE_SIZES.masonry}
-              className={cn("relative w-full", MOBILE_PANEL_ASPECT.tall)}
-            />
-          </div>
+          ))}
         </div>
       </div>
     </section>

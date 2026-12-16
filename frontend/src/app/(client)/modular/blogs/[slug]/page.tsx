@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import BlogDetail from "@/domains/modular/components/blogs/components/BlogDetail";
 import RelatedArticles from "@/domains/modular/components/blogs/components/RelatedArticles";
 import { ARTICLES } from "@/domains/modular/components/blogs/conatsnts/articles";
+import BannerSection from "@/domains/modular/components/blogs/components/banner";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,6 +25,7 @@ async function BlogDetailContent({ params }: Props) {
 
   return (
     <>
+    <BannerSection />
       <BlogDetail article={article} />
       <RelatedArticles current={article} />
     </>

@@ -12,6 +12,8 @@ export interface SectionIntroProps {
   headingTone?: "black" | "ink";
   /** Centre the text on phones and tablets; left-aligned from lg. */
   centerOnMobile?: boolean;
+  /** With centerOnMobile: keep the description left-aligned (heading stays centred). */
+  descriptionLeft?: boolean;
 }
 
 const HEADING_TONE = {
@@ -31,11 +33,13 @@ export default function SectionIntro({
   headingAs = "h2",
   headingTone = "black",
   centerOnMobile = false,
+  descriptionLeft = false,
 }: SectionIntroProps) {
   const align = centerOnMobile ? "text-center lg:text-left" : "text-left";
+  const descriptionAlign = descriptionLeft ? "text-left" : align;
 
   return (
-    <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-x-8">
+    <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center lg:gap-x-8">
       <Typography
         variant="stat"
         as={headingAs}
@@ -54,7 +58,7 @@ export default function SectionIntro({
         <Typography
           variant="h3"
           as="p"
-          className={`${align} font-medium text-[#313131] ${
+          className={`${descriptionAlign} font-medium text-[#313131] ${
             divider
               ? "lg:col-span-6 lg:col-start-7 lg:border-l lg:border-[#AC2A4E] lg:pl-10"
               : "lg:col-span-5 lg:col-start-8"

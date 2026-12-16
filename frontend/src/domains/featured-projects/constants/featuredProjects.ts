@@ -81,7 +81,8 @@ const FEATURED_PROJECTS_BASE: FeaturedProject[] = [
   {
     slug: "vertex-tech-office",
     title: "Vertex Tech Office",
-    location: "Bengaluru, Karnataka",
+    // TEST ONLY: long location to check the card text – revert to "Bengaluru, Karnataka".
+    location: "Whitefield Main Road, Bengaluru, Karnataka, India",
     image: {
       src: "/images/featured-projects/cards/vertex-tech-office.png",
       alt: "Open-plan office with glass meeting rooms and warm lighting",
