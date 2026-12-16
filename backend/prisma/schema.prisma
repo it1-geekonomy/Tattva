@@ -402,3 +402,81 @@ model ModularServiceLayout {
   @@unique([serviceId, displayOrder], map: "modular_service_layouts_service_id_display_order_key")
   @@map("modular_service_layouts")
 }
+
+model PremiumProject {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title         String        @db.VarChar(255)
+  slug          String        @unique @db.VarChar(255)
+  category      String        @db.VarChar(100)
+  description   String
+  area          String?       @db.VarChar(100)
+  year          String?       @db.VarChar(20)
+  location      String?       @db.VarChar(255)
+  service       String?       @db.VarChar(255)
+  cardImageUrl  String        @map("card_image_url")
+  heroImages    Json          @default("[]") @map("hero_images") @db.JsonB
+  galleryImages Json          @default("[]") @map("gallery_images") @db.JsonB
+  paragraphs    Json          @default("[]") @db.JsonB
+  showOnHome    Boolean       @default(false) @map("show_on_home")
+  displayOrder  Int           @default(1) @map("display_order")
+  status        ContentStatus @default(draft)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt     DateTime?     @map("deleted_at") @db.Timestamptz
+
+  @@index([status, displayOrder], map: "idx_premium_projects_status_order")
+  @@index([showOnHome], map: "idx_premium_projects_show_on_home")
+  @@index([deletedAt], map: "idx_premium_projects_deleted_at")
+  @@map("premium_projects")
+}
+
+model ModularProject {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title               String                @db.VarChar(255)
+  slug                String                @unique @db.VarChar(255)
+  category            String                @db.VarChar(100)
+  description         String
+  cardImageUrl        String                @map("card_image_url")
+  overviewEyebrow     String?               @map("overview_eyebrow") @db.VarChar(100)
+  overviewHeading     String?               @map("overview_heading") @db.VarChar(255)
+  overviewParagraphs  Json                  @default("[]") @map("overview_paragraphs") @db.JsonB
+  overviewFacts       Json                  @default("[]") @map("overview_facts") @db.JsonB
+  galleryImages       Json                  @default("[]") @map("gallery_images") @db.JsonB
+  narrativeEyebrow    String?               @map("narrative_eyebrow") @db.VarChar(100)
+  narrativeHeading    String?               @map("narrative_heading") @db.VarChar(255)
+  narrativeParagraphs Json                  @default("[]") @map("narrative_paragraphs") @db.JsonB
+  detailsEyebrow      String?               @map("details_eyebrow") @db.VarChar(100)
+  detailsHeading      String?               @map("details_heading") @db.VarChar(255)
+  detailsParagraphs   Json                  @default("[]") @map("details_paragraphs") @db.JsonB
+  detailsImageUrl     String?               @map("details_image_url")
+  spacesEyebrow       String?               @map("spaces_eyebrow") @db.VarChar(100)
+  spacesHeading       String?               @map("spaces_heading") @db.VarChar(255)
+  spacesFootnote      String?               @map("spaces_footnote") @db.VarChar(255)
+  showOnHome          Boolean               @default(false) @map("show_on_home")
+  displayOrder        Int                   @default(1) @map("display_order")
+  status              ContentStatus         @default(draft)
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt           DateTime?             @map("deleted_at") @db.Timestamptz
+  spaces              ModularProjectSpace[]
+
+  @@index([status, displayOrder], map: "idx_modular_projects_status_order")
+  @@index([showOnHome], map: "idx_modular_projects_show_on_home")
+  @@index([deletedAt], map: "idx_modular_projects_deleted_at")
+  @@map("modular_projects")
+}
+
+model ModularProjectSpace {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId    String         @map("project_id") @db.Uuid
+  title        String         @db.VarChar(255)
+  description  String
+  imageUrl     String?        @map("image_url")
+  displayOrder Int            @default(1) @map("display_order")
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  project      ModularProject @relation(fields: [projectId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([projectId, displayOrder], map: "modular_project_spaces_project_id_display_order_key")
+  @@map("modular_project_spaces")
+}
