@@ -930,13 +930,18 @@ function FeaturedProjectsContent() {
               </section>
 
               {previewItem.mainImageUrl ||
+              previewItem.cardImageUrl ||
               previewItem.galleryImages.length > 0 ? (
                 <div className="grid gap-4 lg:grid-cols-2">
-                  {previewItem.mainImageUrl ? (
+                  {previewItem.mainImageUrl || previewItem.cardImageUrl ? (
                     <img
                       alt={previewItem.title}
                       className="aspect-[4/3] size-full object-cover lg:aspect-auto lg:h-full"
-                      src={previewItem.mainImageUrl}
+                      src={
+                        previewItem.mainImageUrl ??
+                        previewItem.cardImageUrl ??
+                        ""
+                      }
                     />
                   ) : null}
                   {previewItem.galleryImages.length > 0 ? (

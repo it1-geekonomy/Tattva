@@ -709,7 +709,6 @@ function ModularProjectsContent() {
             </label>
 
             <ImageUploadField
-              className="sm:col-span-2"
               existingUrl={editingItem?.cardImageUrl ?? null}
               file={cardImage}
               isRemoved={removeCardImage}
@@ -717,6 +716,14 @@ function ModularProjectsContent() {
               onFileChange={setCardImage}
               onRemoveExistingChange={setRemoveCardImage}
               required={!editingItem || removeCardImage}
+            />
+            <ImageUploadField
+              existingUrl={editingItem?.galleryMainImageUrl ?? null}
+              file={galleryMainImage}
+              isRemoved={removeGalleryMainImage}
+              label="Main detail image (optional)"
+              onFileChange={setGalleryMainImage}
+              onRemoveExistingChange={setRemoveGalleryMainImage}
             />
 
             <div className="space-y-4 rounded-md border border-[#ece6e6] bg-[#faf8f8] p-4 sm:col-span-2">
@@ -862,14 +869,6 @@ function ModularProjectsContent() {
                   />
                 </label>
               </div>
-              <ImageUploadField
-                existingUrl={editingItem?.galleryMainImageUrl ?? null}
-                file={galleryMainImage}
-                isRemoved={removeGalleryMainImage}
-                label="Main gallery image (big left image)"
-                onFileChange={setGalleryMainImage}
-                onRemoveExistingChange={setRemoveGalleryMainImage}
-              />
               <MultiImageUploadField
                 existingUrls={existingGalleryImages}
                 files={newGalleryFiles}
@@ -1413,6 +1412,7 @@ function ModularProjectsContent() {
               </section>
 
               {previewItem.galleryMainImageUrl ||
+              previewItem.cardImageUrl ||
               previewItem.galleryImages.length > 0 ? (
                 <section className="bg-[#F5F2EF] px-6 py-8 sm:px-8">
                   {previewItem.galleryEyebrow ? (
@@ -1431,11 +1431,16 @@ function ModularProjectsContent() {
                     </p>
                   ) : null}
                   <div className="grid gap-4 lg:grid-cols-2">
-                    {previewItem.galleryMainImageUrl ? (
+                    {previewItem.galleryMainImageUrl ||
+                    previewItem.cardImageUrl ? (
                       <img
                         alt={`${previewItem.title} main`}
                         className="aspect-[4/3] size-full object-cover lg:aspect-auto lg:h-full"
-                        src={previewItem.galleryMainImageUrl}
+                        src={
+                          previewItem.galleryMainImageUrl ??
+                          previewItem.cardImageUrl ??
+                          ""
+                        }
                       />
                     ) : null}
                     {previewItem.galleryImages.length > 0 ? (
