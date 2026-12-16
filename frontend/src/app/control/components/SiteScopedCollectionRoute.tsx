@@ -3,6 +3,8 @@
 import { useParams } from "next/navigation";
 import { FaqsManager } from "../features/faqs/FaqsManager";
 import { HomeBannersManager } from "../features/home-banners/HomeBannersManager";
+import { ModularServicesManager } from "../features/services/ModularServicesManager";
+import { PremiumServicesManager } from "../features/services/PremiumServicesManager";
 import { SiteContentManager } from "../features/site-content/SiteContentManager";
 import type { SiteType } from "../lib/collections";
 
@@ -35,6 +37,14 @@ export function SiteScopedCollectionRoute({
 
   if (resource === "faqs") {
     return <FaqsManager siteType={siteType} />;
+  }
+
+  if (resource === "services") {
+    return siteType === "modular" ? (
+      <ModularServicesManager />
+    ) : (
+      <PremiumServicesManager />
+    );
   }
 
   return <SiteContentManager resource={resource} siteType={siteType} />;

@@ -127,6 +127,7 @@ export class BlogCategoriesController {
   @ApiOkResponse({ description: 'Blog category soft deleted successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
   async remove(@Param('id', ParseUUIDPipe) id: string) {
+    
     await this.blogCategoriesService.remove(id);
     return { statusCode: HttpStatus.OK };
   }
