@@ -17,7 +17,7 @@ CREATE TABLE "featured_projects" (
     "philosophy_heading" VARCHAR(255),
     "philosophy_body" JSONB NOT NULL DEFAULT '[]',
     "display_order" INTEGER NOT NULL DEFAULT 1,
-    "status" "ContentStatus" NOT NULL DEFAULT 'draft',
+    "status" "content_status" NOT NULL DEFAULT 'draft',
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "deleted_at" TIMESTAMPTZ,
