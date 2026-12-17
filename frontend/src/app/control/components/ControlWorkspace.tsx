@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, LogOut, Menu, ShieldCheck, X } from "lucide-react";
@@ -12,7 +18,9 @@ type CurrentUserResponse = {
 };
 
 const ADMIN_USER_STORAGE_KEY = "tattva-admin-user";
+const SIDEBAR_SCROLL_STORAGE_KEY = "tattva-control-sidebar-scroll";
 let memoryCachedUser: AdminUser | null = null;
+let savedSidebarScrollTop = 0;
 
 function parseAdminUser(data: unknown): AdminUser | null {
   if (
@@ -77,6 +85,38 @@ function ControlSidebar({
   onClose: () => void;
 }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+
+    let targetScroll = savedSidebarScrollTop;
+    if (targetScroll === 0 && typeof window !== "undefined") {
+      const stored = window.sessionStorage.getItem(SIDEBAR_SCROLL_STORAGE_KEY);
+      if (stored) {
+        const parsed = Number(stored);
+        if (Number.isFinite(parsed) && parsed > 0) {
+          targetScroll = parsed;
+          savedSidebarScrollTop = parsed;
+        }
+      }
+    }
+
+    if (targetScroll > 0) {
+      nav.scrollTop = targetScroll;
+    }
+  }, [pathname]);
+
+  function handleNavScroll(scrollTop: number) {
+    savedSidebarScrollTop = scrollTop;
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem(
+        SIDEBAR_SCROLL_STORAGE_KEY,
+        String(scrollTop),
+      );
+    }
+  }
 
   return (
     <aside
@@ -107,6 +147,8 @@ function ControlSidebar({
       <nav
         aria-label="Admin navigation"
         className="control-sidebar-nav min-h-0 flex-1 overflow-y-auto p-4"
+        onScroll={(e) => handleNavScroll(e.currentTarget.scrollTop)}
+        ref={navRef}
       >
         <p className="px-3 pb-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a1989a]">
           Workspace

@@ -121,6 +121,8 @@ export class TeamOverviewService {
       ? await this.cdnService.upload(file, CDN_FOLDER, 'image')
       : undefined;
 
+    const shouldRemoveImage = dto.removeImage === true && !uploadedUrl;
+
     const data: Prisma.TeamOverviewUpdateInput = {
       ...(dto.heading !== undefined && {
         heading: dto.heading.trim() || null,
@@ -131,7 +133,11 @@ export class TeamOverviewService {
       ...(dto.status !== undefined && {
         status: dto.status as PrismaContentStatus,
       }),
-      ...(uploadedUrl !== undefined && { groupImageUrl: uploadedUrl }),
+      ...(uploadedUrl !== undefined
+        ? { groupImageUrl: uploadedUrl }
+        : shouldRemoveImage
+          ? { groupImageUrl: null }
+          : {}),
     };
 
     let updated: PrismaTeamOverview;
@@ -142,9 +148,12 @@ export class TeamOverviewService {
       throw err;
     }
 
-    if (uploadedUrl && existing.groupImageUrl !== updated.groupImageUrl) {
+    if (
+      (uploadedUrl || shouldRemoveImage) &&
+      existing.groupImageUrl !== updated.groupImageUrl
+    ) {
       await this.cdnService.delete(existing.groupImageUrl);
-      this.logger.log(`Replaced group CDN image for team overview ID ${id}`);
+      this.logger.log(`Updated group CDN image for team overview ID ${id}`);
     }
 
     return updated;

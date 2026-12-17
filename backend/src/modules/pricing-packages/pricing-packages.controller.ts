@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
+import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { CreatePricingPackagesDto } from './dto/create-pricing-package.dto';
@@ -22,6 +23,14 @@ import { PricingPackagesService } from './pricing-packages.service';
 @Controller('pricing-packages')
 export class PricingPackagesController {
   constructor(private readonly pricingPackagesService: PricingPackagesService) {}
+
+  @Public()
+  @Get('public')
+  @ApiOperation({ summary: 'List active pricing packages (public)' })
+  async findAllPublic() {
+    const data = await this.pricingPackagesService.findAllPublic();
+    return { statusCode: HttpStatus.OK, data };
+  }
 
   @Get()
   @ApiBearerAuth()

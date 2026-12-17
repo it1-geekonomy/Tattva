@@ -1,11 +1,46 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Plus, Search, Trash2, X } from "lucide-react";
 import { isRecord } from "../lib/admin-api";
 
 export type ContentStatus = "draft" | "published" | "archived";
 export type ListMode = "active" | "trash";
+
+export function useCmsRouteParams() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const rawAction = searchParams.get("action");
+  const action: "create" | "edit" | null =
+    rawAction === "create" || rawAction === "edit" ? rawAction : null;
+  const editId = searchParams.get("id");
+  const tab = searchParams.get("tab");
+  const listMode: ListMode =
+    searchParams.get("mode") === "trash" ? "trash" : "active";
+
+  const setQueryParams = useCallback(
+    (updates: Record<string, string | null>) => {
+      const next = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (value === null || value === "") {
+          next.delete(key);
+        } else {
+          next.set(key, value);
+        }
+      }
+      const query = next.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
+    },
+    [pathname, router, searchParams],
+  );
+
+  return { action, editId, tab, listMode, setQueryParams };
+}
 
 export type PaginatedResult<T> = {
   items: T[];
@@ -96,6 +131,22 @@ type ListModeToggleProps = {
   onChange: (mode: ListMode) => void;
 };
 
+export function ListControlsRow({
+  children,
+  hidden = false,
+}: {
+  children: ReactNode;
+  hidden?: boolean;
+}) {
+  if (hidden) return null;
+
+  return (
+    <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      {children}
+    </div>
+  );
+}
+
 export function ListModeToggle({
   label,
   listMode,
@@ -104,7 +155,7 @@ export function ListModeToggle({
   return (
     <div
       aria-label={label}
-      className="mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
+      className="inline-flex self-start rounded-md border border-[#e6dfe0] bg-white p-1"
       role="group"
     >
       {(["active", "trash"] as const).map((mode) => (
@@ -194,6 +245,85 @@ export function PaginationFooter({
           Next
         </button>
       </div>
+    </div>
+  );
+}
+
+export function useDebouncedValue<T>(value: T, delayMs = 300): T {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebounced(value);
+    }, delayMs);
+    return () => window.clearTimeout(timer);
+  }, [delayMs, value]);
+
+  return debounced;
+}
+
+type ListFilterBarProps = {
+  search?: string;
+  onSearchChange?: (value: string) => void;
+  searchPlaceholder?: string;
+  status?: string;
+  onStatusChange?: (value: string) => void;
+  children?: ReactNode;
+  hidden?: boolean;
+};
+
+export function ListFilterBar({
+  search,
+  onSearchChange,
+  searchPlaceholder = "Search...",
+  status,
+  onStatusChange,
+  children,
+  hidden = false,
+}: ListFilterBarProps) {
+  if (hidden) return null;
+
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:justify-end">
+      {onSearchChange !== undefined ? (
+        <div className="relative w-full sm:w-64">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8b8285]" />
+          <input
+            aria-label={searchPlaceholder}
+            className="h-10 w-full rounded-md border border-[#e6dfe0] bg-white pl-9 pr-8 text-sm text-[#292526] placeholder:text-[#9c9295] focus:border-[#ac2a4e] focus:outline-none"
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder={searchPlaceholder}
+            type="text"
+            value={search ?? ""}
+          />
+          {search ? (
+            <button
+              aria-label="Clear search"
+              className="absolute right-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded text-[#8b8285] hover:text-[#292526]"
+              onClick={() => onSearchChange("")}
+              type="button"
+            >
+              <X className="size-3.5" />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {onStatusChange !== undefined ? (
+        <select
+          aria-label="Filter by status"
+          className="h-10 rounded-md border border-[#e6dfe0] bg-white px-3 text-sm text-[#383234] focus:border-[#ac2a4e] focus:outline-none"
+          onChange={(e) => onStatusChange(e.target.value)}
+          value={status ?? ""}
+        >
+          <option value="">All statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+          <option value="archived">Archived</option>
+        </select>
+      ) : null}
+
+      {children}
     </div>
   );
 }

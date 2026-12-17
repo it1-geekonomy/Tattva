@@ -32,9 +32,21 @@ export class LeadsEstimateService {
     });
   }
 
-  async findAll(
-    query: QueryLeadsEstimateDto,
-  ): Promise<PaginatedResult<Prisma.LeadsEstimateGetPayload<object>>> {
+  async findAll(query: QueryLeadsEstimateDto): Promise<
+    PaginatedResult<
+      Pick<
+        Prisma.LeadsEstimateGetPayload<object>,
+        | 'id'
+        | 'formType'
+        | 'fullName'
+        | 'email'
+        | 'phone'
+        | 'projectType'
+        | 'projectLocation'
+        | 'createdAt'
+      >
+    >
+  > {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
 
@@ -71,6 +83,16 @@ export class LeadsEstimateService {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.leadsEstimate.findMany({
         where,
+        select: {
+          id: true,
+          formType: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          projectType: true,
+          projectLocation: true,
+          createdAt: true,
+        },
         orderBy,
         skip: (page - 1) * limit,
         take: limit,

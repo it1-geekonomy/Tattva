@@ -1,26 +1,38 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
 import { Pencil, Quote, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { ImageUploadField } from "../../components/ImageUploadField";
 import {
   CmsCollectionHeader,
   EmptyListState,
+  ListControlsRow,
+  ListFilterBar,
   ListModeToggle,
   PaginationFooter,
   parsePaginatedPayload,
   StatusAlerts,
   StatusBadge,
+  useCmsRouteParams,
+  useDebouncedValue,
   type ContentStatus,
-  type ListMode,
 } from "../../components/CmsCollectionShell";
-import { adminApi } from "../../lib/admin-api";
+import { adminApi, isRecord } from "../../lib/admin-api";
 
 type Testimonial = {
   id: string;
   clientName: string;
   projectName: string;
   message: string;
+  clientImageUrl: string | null;
+  testimonialImageUrl: string | null;
   status: ContentStatus;
 };
 
@@ -46,6 +58,12 @@ function mapTestimonial(entry: Record<string, unknown>): Testimonial {
     projectName:
       typeof entry.projectName === "string" ? entry.projectName : "",
     message: typeof entry.message === "string" ? entry.message : "",
+    clientImageUrl:
+      typeof entry.clientImageUrl === "string" ? entry.clientImageUrl : null,
+    testimonialImageUrl:
+      typeof entry.testimonialImageUrl === "string"
+        ? entry.testimonialImageUrl
+        : null,
     status:
       entry.status === "published" || entry.status === "archived"
         ? entry.status
@@ -55,38 +73,61 @@ function mapTestimonial(entry: Record<string, unknown>): Testimonial {
 
 export function TestimonialsManager() {
   return (
-    <ControlWorkspace>{() => <TestimonialsManagerContent />}</ControlWorkspace>
+    <ControlWorkspace>
+      {() => (
+        <Suspense fallback={null}>
+          <TestimonialsManagerContent />
+        </Suspense>
+      )}
+    </ControlWorkspace>
   );
 }
 
 function TestimonialsManagerContent() {
+  const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
+  const isFormOpen =
+    action === "create" || (action === "edit" && Boolean(editId));
+
   const [items, setItems] = useState<Testimonial[]>([]);
-  const [listMode, setListMode] = useState<ListMode>("active");
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Testimonial | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+  const [statusFilter, setStatusFilter] = useState("");
   const [form, setForm] = useState<TestimonialForm>(emptyForm);
   const [clientImage, setClientImage] = useState<File | null>(null);
   const [testimonialImage, setTestimonialImage] = useState<File | null>(null);
+  const [removeClientImage, setRemoveClientImage] = useState(false);
+  const [removeTestimonialImage, setRemoveTestimonialImage] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   const fetchTestimonials = useCallback(async () => {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: "10",
+    });
+    if (debouncedSearch.trim()) {
+      query.set("search", debouncedSearch.trim());
+    }
+    if (listMode === "active" && statusFilter) {
+      query.set("status", statusFilter);
+    }
     const path =
       listMode === "trash"
-        ? `/testimonials/deleted?page=${page}&limit=10`
-        : `/testimonials?page=${page}&limit=10`;
+        ? `/testimonials/deleted?${query.toString()}`
+        : `/testimonials?${query.toString()}`;
     return parsePaginatedPayload(
       await adminApi(path),
       "testimonials",
       mapTestimonial,
     );
-  }, [listMode, page]);
+  }, [debouncedSearch, listMode, page, statusFilter]);
 
   const loadTestimonials = useCallback(async () => {
     setIsLoading(true);
@@ -111,14 +152,68 @@ function TestimonialsManagerContent() {
     void loadTestimonials();
   }, [loadTestimonials]);
 
+  useEffect(() => {
+    if (action === "create") {
+      setEditingItem(null);
+      setForm({ ...emptyForm });
+      setClientImage(null);
+      setTestimonialImage(null);
+      return;
+    }
+    if (action === "edit" && editId) {
+      if (editingItem?.id === editId) return;
+      const found = items.find((item) => item.id === editId);
+      if (found) {
+        setEditingItem(found);
+        setForm({
+          clientName: found.clientName,
+          projectName: found.projectName,
+          message: found.message,
+          status: found.status,
+        });
+        setClientImage(null);
+        setTestimonialImage(null);
+        return;
+      }
+      if (!isLoading) {
+        void adminApi(`/testimonials/${encodeURIComponent(editId)}`)
+          .then((res) => {
+            if (isRecord(res) && isRecord(res.data)) {
+              const loaded = mapTestimonial(res.data);
+              setEditingItem(loaded);
+              setForm({
+                clientName: loaded.clientName,
+                projectName: loaded.projectName,
+                message: loaded.message,
+                status: loaded.status,
+              });
+              setClientImage(null);
+              setTestimonialImage(null);
+            }
+          })
+          .catch((error: unknown) => {
+            setErrorMessage(
+              error instanceof Error
+                ? error.message
+                : "Could not load testimonial.",
+            );
+          });
+      }
+    } else if (editingItem) {
+      setEditingItem(null);
+    }
+  }, [action, editId, editingItem, isLoading, items]);
+
   function openCreateForm() {
     setEditingItem(null);
     setForm({ ...emptyForm });
     setClientImage(null);
     setTestimonialImage(null);
+    setRemoveClientImage(false);
+    setRemoveTestimonialImage(false);
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "create", id: null });
   }
 
   function openEditForm(item: Testimonial) {
@@ -131,9 +226,20 @@ function TestimonialsManagerContent() {
     });
     setClientImage(null);
     setTestimonialImage(null);
+    setRemoveClientImage(false);
+    setRemoveTestimonialImage(false);
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "edit", id: item.id });
+  }
+
+  function closeForm() {
+    setEditingItem(null);
+    setClientImage(null);
+    setTestimonialImage(null);
+    setRemoveClientImage(false);
+    setRemoveTestimonialImage(false);
+    setQueryParams({ action: null, id: null });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -166,8 +272,7 @@ function TestimonialsManagerContent() {
         });
         setSuccessMessage("Testimonial created successfully.");
       }
-      setIsFormOpen(false);
-      setEditingItem(null);
+      closeForm();
       await loadTestimonials();
     } catch (error) {
       setErrorMessage(
@@ -230,15 +335,37 @@ function TestimonialsManagerContent() {
       />
 
       {!isFormOpen ? (
-        <ListModeToggle
-          label="Testimonials list view"
-          listMode={listMode}
-          onChange={(mode) => {
-            setListMode(mode);
-            setPage(1);
-            setIsFormOpen(false);
-          }}
-        />
+        <ListControlsRow>
+          <ListModeToggle
+            label="Testimonials list view"
+            listMode={listMode}
+            onChange={(mode) => {
+              setPage(1);
+              setQueryParams({
+                mode: mode === "trash" ? "trash" : null,
+                action: null,
+                id: null,
+              });
+            }}
+          />
+          <ListFilterBar
+            onSearchChange={(value) => {
+              setSearchQuery(value);
+              setPage(1);
+            }}
+            onStatusChange={
+              listMode === "active"
+                ? (value) => {
+                    setStatusFilter(value);
+                    setPage(1);
+                  }
+                : undefined
+            }
+            search={searchQuery}
+            searchPlaceholder="Search testimonials..."
+            status={statusFilter}
+          />
+        </ListControlsRow>
       ) : null}
 
       <StatusAlerts
@@ -260,7 +387,7 @@ function TestimonialsManagerContent() {
             <button
               aria-label="Close form"
               className="grid size-9 shrink-0 place-items-center rounded-md text-[#8b8285] hover:bg-[#f8f5f5]"
-              onClick={() => setIsFormOpen(false)}
+              onClick={closeForm}
               type="button"
             >
               <X className="size-4" />
@@ -307,26 +434,22 @@ function TestimonialsManagerContent() {
                 value={form.message}
               />
             </label>
-            <label className="text-sm font-medium text-[#383234]">
-              Client photo (optional)
-              <input
-                accept="image/avif,image/jpeg,image/png,image/webp"
-                className="mt-2 block w-full rounded-md border border-[#e7e1e2] bg-white px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-[#f8eef1] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#921f40]"
-                onChange={(e) => setClientImage(e.target.files?.[0] ?? null)}
-                type="file"
-              />
-            </label>
-            <label className="text-sm font-medium text-[#383234]">
-              Project photo (optional)
-              <input
-                accept="image/avif,image/jpeg,image/png,image/webp"
-                className="mt-2 block w-full rounded-md border border-[#e7e1e2] bg-white px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-[#f8eef1] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#921f40]"
-                onChange={(e) =>
-                  setTestimonialImage(e.target.files?.[0] ?? null)
-                }
-                type="file"
-              />
-            </label>
+            <ImageUploadField
+              existingUrl={editingItem?.clientImageUrl ?? null}
+              file={clientImage}
+              isRemoved={removeClientImage}
+              label="Client photo (optional)"
+              onFileChange={setClientImage}
+              onRemoveExistingChange={setRemoveClientImage}
+            />
+            <ImageUploadField
+              existingUrl={editingItem?.testimonialImageUrl ?? null}
+              file={testimonialImage}
+              isRemoved={removeTestimonialImage}
+              label="Project photo (optional)"
+              onFileChange={setTestimonialImage}
+              onRemoveExistingChange={setRemoveTestimonialImage}
+            />
             <label className="text-sm font-medium text-[#383234] sm:col-span-2">
               Status
               <select
@@ -347,7 +470,7 @@ function TestimonialsManagerContent() {
             <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
               <button
                 className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
-                onClick={() => setIsFormOpen(false)}
+                onClick={closeForm}
                 type="button"
               >
                 Cancel

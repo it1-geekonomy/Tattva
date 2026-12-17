@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
 import {
   Image as ImageIcon,
   Pencil,
@@ -10,6 +16,14 @@ import {
   X,
 } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { ImageUploadField } from "../../components/ImageUploadField";
+import {
+  ListControlsRow,
+  ListFilterBar,
+  PaginationFooter,
+  parsePaginatedPayload,
+  useCmsRouteParams,
+} from "../../components/CmsCollectionShell";
 import { adminApi, isRecord } from "../../lib/admin-api";
 import type { SiteType } from "../../lib/collections";
 
@@ -18,75 +32,113 @@ type ListMode = "active" | "trash";
 
 type HomeBanner = {
   id: string;
+  siteType?: SiteType;
   bannerImageUrl: string;
   displayOrder: number;
   status: ContentStatus;
   deletedAt: string | null;
 };
 
-function parseBanners(payload: unknown): HomeBanner[] {
-  const banners = isRecord(payload) ? payload.data : undefined;
-  if (!Array.isArray(banners)) {
-    throw new Error("The home banners API returned an unexpected response.");
+function mapBanner(banner: Record<string, unknown>): HomeBanner {
+  if (
+    typeof banner.id !== "string" ||
+    typeof banner.bannerImageUrl !== "string" ||
+    typeof banner.displayOrder !== "number" ||
+    (banner.status !== "draft" &&
+      banner.status !== "published" &&
+      banner.status !== "archived") ||
+    (typeof banner.deletedAt !== "string" && banner.deletedAt !== null)
+  ) {
+    throw new Error("The home banners API returned an incomplete record.");
   }
 
-  return banners.map((banner) => {
-    if (
-      !isRecord(banner) ||
-      typeof banner.id !== "string" ||
-      typeof banner.bannerImageUrl !== "string" ||
-      typeof banner.displayOrder !== "number" ||
-      (banner.status !== "draft" &&
-        banner.status !== "published" &&
-        banner.status !== "archived") ||
-      (typeof banner.deletedAt !== "string" && banner.deletedAt !== null)
-    ) {
-      throw new Error("The home banners API returned an incomplete record.");
-    }
-
-    return {
-      id: banner.id,
-      bannerImageUrl: banner.bannerImageUrl,
-      displayOrder: banner.displayOrder,
-      status: banner.status,
-      deletedAt: banner.deletedAt,
-    };
-  });
+  return {
+    id: banner.id,
+    siteType:
+      banner.siteType === "premium" || banner.siteType === "modular"
+        ? banner.siteType
+        : undefined,
+    bannerImageUrl: banner.bannerImageUrl,
+    displayOrder: banner.displayOrder,
+    status: banner.status,
+    deletedAt: banner.deletedAt,
+  };
 }
 
 export function HomeBannersManager({ siteType }: { siteType: SiteType }) {
   return (
     <ControlWorkspace>
-      {() => <HomeBannersContent siteType={siteType} />}
+      {() => (
+        <Suspense fallback={null}>
+          <HomeBannersContent siteType={siteType} />
+        </Suspense>
+      )}
     </ControlWorkspace>
   );
 }
 
 function HomeBannersContent({ siteType }: { siteType: SiteType }) {
+  const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
+  const isFormOpen =
+    action === "create" || (action === "edit" && Boolean(editId));
+
   const [banners, setBanners] = useState<HomeBanner[]>([]);
-  const [listMode, setListMode] = useState<ListMode>("active");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [editingBanner, setEditingBanner] = useState<HomeBanner | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
   const [displayOrder, setDisplayOrder] = useState("1");
   const [status, setStatus] = useState<ContentStatus>("draft");
+  const [statusFilter, setStatusFilter] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [removeExistingImage, setRemoveExistingImage] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   const fetchBanners = useCallback(async () => {
-    const path = `/cms/${siteType}/home-banners${listMode === "trash" ? "/deleted" : ""}?page=1&limit=10`;
-    return parseBanners(await adminApi(path));
-  }, [listMode, siteType]);
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: "10",
+    });
+    if (listMode === "active") {
+      query.set("siteType", siteType);
+      if (statusFilter) {
+        query.set("status", statusFilter);
+      }
+    }
+    const path =
+      listMode === "trash"
+        ? `/home-banners/deleted?${query.toString()}`
+        : `/home-banners?${query.toString()}`;
+    const result = parsePaginatedPayload(
+      await adminApi(path),
+      "home banners",
+      mapBanner,
+    );
+    if (listMode === "trash") {
+      const filtered = result.items.filter(
+        (item) => !item.siteType || item.siteType === siteType,
+      );
+      return {
+        ...result,
+        items: filtered,
+        total: filtered.length,
+      };
+    }
+    return result;
+  }, [listMode, page, siteType, statusFilter]);
 
   useEffect(() => {
     let active = true;
     void fetchBanners()
       .then((loaded) => {
         if (active) {
-          setBanners(loaded);
+          setBanners(loaded.items);
+          setTotal(loaded.total);
+          setTotalPages(loaded.totalPages);
           setErrorMessage("");
         }
       })
@@ -111,7 +163,10 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
   async function refreshBanners() {
     setIsLoading(true);
     try {
-      setBanners(await fetchBanners());
+      const loaded = await fetchBanners();
+      setBanners(loaded.items);
+      setTotal(loaded.total);
+      setTotalPages(loaded.totalPages);
       setErrorMessage("");
     } catch (error) {
       setErrorMessage(
@@ -122,14 +177,60 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
     }
   }
 
+  useEffect(() => {
+    if (action === "create") {
+      setEditingBanner(null);
+      setDisplayOrder("1");
+      setStatus("draft");
+      setSelectedFile(null);
+      setRemoveExistingImage(false);
+      return;
+    }
+    if (action === "edit" && editId) {
+      if (editingBanner?.id === editId) return;
+      const found = banners.find((item) => item.id === editId);
+      if (found) {
+        setEditingBanner(found);
+        setDisplayOrder(String(found.displayOrder));
+        setStatus(found.status);
+        setSelectedFile(null);
+        setRemoveExistingImage(false);
+        return;
+      }
+      if (!isLoading) {
+        void adminApi(`/home-banners/${encodeURIComponent(editId)}`)
+          .then((res) => {
+            if (isRecord(res) && isRecord(res.data)) {
+              const loaded = mapBanner(res.data);
+              setEditingBanner(loaded);
+              setDisplayOrder(String(loaded.displayOrder));
+              setStatus(loaded.status);
+              setSelectedFile(null);
+              setRemoveExistingImage(false);
+            }
+          })
+          .catch((error: unknown) => {
+            setErrorMessage(
+              error instanceof Error
+                ? error.message
+                : "Could not load home banner.",
+            );
+          });
+      }
+    } else if (editingBanner) {
+      setEditingBanner(null);
+    }
+  }, [action, banners, editId, editingBanner, isLoading]);
+
   function openCreateForm() {
     setEditingBanner(null);
     setDisplayOrder("1");
     setStatus("draft");
     setSelectedFile(null);
+    setRemoveExistingImage(false);
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "create", id: null });
   }
 
   function openEditForm(banner: HomeBanner) {
@@ -137,15 +238,17 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
     setDisplayOrder(String(banner.displayOrder));
     setStatus(banner.status);
     setSelectedFile(null);
+    setRemoveExistingImage(false);
     setErrorMessage("");
     setSuccessMessage("");
-    setIsFormOpen(true);
+    setQueryParams({ action: "edit", id: banner.id });
   }
 
   function closeForm() {
-    setIsFormOpen(false);
     setEditingBanner(null);
     setSelectedFile(null);
+    setRemoveExistingImage(false);
+    setQueryParams({ action: null, id: null });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -159,6 +262,7 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
     setErrorMessage("");
     setSuccessMessage("");
     const body = new FormData();
+    body.set("siteType", siteType);
     body.set("displayOrder", displayOrder);
     body.set("status", status);
     if (selectedFile) body.set("file", selectedFile);
@@ -166,8 +270,8 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
     try {
       await adminApi(
         editingBanner
-          ? `/cms/${siteType}/home-banners/${encodeURIComponent(editingBanner.id)}`
-          : `/cms/${siteType}/home-banners`,
+          ? `/home-banners/${encodeURIComponent(editingBanner.id)}`
+          : "/home-banners",
         {
           method: editingBanner ? "PATCH" : "POST",
           body,
@@ -195,7 +299,7 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
     setSuccessMessage("");
     try {
       await adminApi(
-        `/cms/${siteType}/home-banners/${encodeURIComponent(banner.id)}`,
+        `/home-banners/${encodeURIComponent(banner.id)}`,
         { method: "DELETE" },
       );
       setSuccessMessage("Home banner moved to Trash.");
@@ -215,7 +319,7 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
     setSuccessMessage("");
     try {
       await adminApi(
-        `/cms/${siteType}/home-banners/${encodeURIComponent(banner.id)}/restore`,
+        `/home-banners/${encodeURIComponent(banner.id)}/restore`,
         { method: "PATCH" },
       );
       setSuccessMessage("Home banner restored successfully.");
@@ -257,15 +361,12 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
         ) : null}
       </header>
 
-      <div
-        aria-label="Banner list view"
-        className={
-          isFormOpen
-            ? "hidden"
-            : "mt-6 inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
-        }
-        role="group"
-      >
+      <ListControlsRow hidden={isFormOpen}>
+        <div
+          aria-label="Banner list view"
+          className="inline-flex self-start rounded-md border border-[#e6dfe0] bg-white p-1"
+          role="group"
+        >
         <button
           aria-pressed={listMode === "active"}
           className={`rounded px-4 py-2 text-sm font-medium ${
@@ -274,9 +375,9 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
               : "text-[#716a6c] hover:bg-[#faf8f8]"
           }`}
           onClick={() => {
-            setListMode("active");
+            setPage(1);
             setIsLoading(true);
-            setIsFormOpen(false);
+            setQueryParams({ mode: null, action: null, id: null });
           }}
           type="button"
         >
@@ -290,9 +391,9 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
               : "text-[#716a6c] hover:bg-[#faf8f8]"
           }`}
           onClick={() => {
-            setListMode("trash");
+            setPage(1);
             setIsLoading(true);
-            setIsFormOpen(false);
+            setQueryParams({ mode: "trash", action: null, id: null });
           }}
           type="button"
         >
@@ -300,6 +401,16 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
           Trash
         </button>
       </div>
+
+        <ListFilterBar
+          hidden={listMode === "trash"}
+          onStatusChange={(value) => {
+            setStatusFilter(value);
+            setPage(1);
+          }}
+          status={statusFilter}
+        />
+      </ListControlsRow>
 
       {errorMessage ? (
         <p
@@ -346,24 +457,16 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
             key={editingBanner?.id ?? "new"}
             onSubmit={handleSubmit}
           >
-            <label className="text-sm font-medium text-[#383234] sm:col-span-2">
-              Banner image
-              <input
-                accept="image/avif,image/jpeg,image/png,image/webp"
-                className="mt-2 block w-full rounded-md border border-[#e7e1e2] bg-white px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-[#f8eef1] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#921f40]"
-                onChange={(event) =>
-                  setSelectedFile(event.target.files?.[0] ?? null)
-                }
-                required={!editingBanner}
-                type="file"
-              />
-              {editingBanner ? (
-                <span className="mt-1 block break-all text-xs font-normal text-[#91888a]">
-                  Leave empty to keep the current image:{" "}
-                  {editingBanner.bannerImageUrl}
-                </span>
-              ) : null}
-            </label>
+            <ImageUploadField
+              className="sm:col-span-2"
+              existingUrl={editingBanner?.bannerImageUrl ?? null}
+              file={selectedFile}
+              isRemoved={removeExistingImage}
+              label="Banner image"
+              onFileChange={setSelectedFile}
+              onRemoveExistingChange={setRemoveExistingImage}
+              required={!editingBanner || removeExistingImage}
+            />
             <label className="text-sm font-medium text-[#383234]">
               Display order
               <input
@@ -423,8 +526,8 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
               {listMode === "trash" ? "Trash" : "Home banners"}
             </h2>
             <p className="mt-1 text-xs text-[#8b8285]">
-              {banners.length} {listMode === "trash" ? "deleted " : ""}
-              banner{banners.length === 1 ? "" : "s"}
+              {total} {listMode === "trash" ? "deleted " : ""}
+              banner{total === 1 ? "" : "s"}
             </p>
           </div>
           <ImageIcon aria-hidden="true" className="size-5 text-[#8b8285]" />
@@ -570,6 +673,12 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
                 </tbody>
               </table>
             </div>
+            <PaginationFooter
+              isLoading={isLoading}
+              onPageChange={setPage}
+              page={page}
+              totalPages={totalPages}
+            />
           </>
         )}
       </section>
