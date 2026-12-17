@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Plus, Search, Trash2, X } from "lucide-react";
+import { ControlSelect, STATUS_FILTER_OPTIONS } from "./ControlSelect";
 import { isRecord } from "../lib/admin-api";
 
 export type ContentStatus = "draft" | "published" | "archived";
@@ -310,17 +311,13 @@ export function ListFilterBar({
       ) : null}
 
       {onStatusChange !== undefined ? (
-        <select
-          aria-label="Filter by status"
-          className="h-10 rounded-md border border-[#e6dfe0] bg-white px-3 text-sm text-[#383234] focus:border-[#ac2a4e] focus:outline-none"
-          onChange={(e) => onStatusChange(e.target.value)}
+        <ControlSelect
+          ariaLabel="Filter by status"
+          buttonClassName="h-10 min-w-[9.5rem]"
+          onChange={onStatusChange}
+          options={STATUS_FILTER_OPTIONS}
           value={status ?? ""}
-        >
-          <option value="">All statuses</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
-          <option value="archived">Archived</option>
-        </select>
+        />
       ) : null}
 
       {children}

@@ -9,6 +9,11 @@ import {
 } from "react";
 import { FileText, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import {
+  CONTENT_STATUS_OPTIONS,
+  ControlSelect,
+} from "../../components/ControlSelect";
 import { ImageUploadField } from "../../components/ImageUploadField";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { BlogCategoriesSection } from "./BlogCategoriesSection";
@@ -144,6 +149,7 @@ export function BlogsManager() {
 }
 
 function BlogsManagerContent() {
+  const confirm = useConfirm();
   const { action, editId, tab, listMode, setQueryParams } =
     useCmsRouteParams();
   const activeTab: "blogs" | "categories" =
@@ -495,7 +501,7 @@ function BlogsManagerContent() {
   }
 
   async function handleDelete(item: BlogPost) {
-    if (!window.confirm(`Move "${item.title}" to Trash?`)) return;
+    if (!(await confirm(`Move "${item.title}" to Trash?`))) return;
     setErrorMessage("");
     setSuccessMessage("");
     try {
@@ -637,22 +643,22 @@ function BlogsManagerContent() {
                 status={statusFilter}
               >
                 {listMode === "active" ? (
-                  <select
-                    aria-label="Filter by category"
-                    className="h-10 rounded-md border border-[#e6dfe0] bg-white px-3 text-sm text-[#383234] focus:border-[#ac2a4e] focus:outline-none"
-                    onChange={(e) => {
-                      setCategoryFilter(e.target.value);
+                  <ControlSelect
+                    ariaLabel="Filter by category"
+                    buttonClassName="h-10 min-w-[10.5rem]"
+                    onChange={(nextValue) => {
+                      setCategoryFilter(nextValue);
                       setPage(1);
                     }}
+                    options={[
+                      { value: "", label: "All categories" },
+                      ...categories.map((cat) => ({
+                        value: cat.id,
+                        label: cat.name,
+                      })),
+                    ]}
                     value={categoryFilter}
-                  >
-                    <option value="">All categories</option>
-                    {categories.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 ) : null}
               </ListFilterBar>
             </ListControlsRow>
@@ -754,21 +760,22 @@ function BlogsManagerContent() {
                   </button>
                 </div>
               ) : (
-                <select
-                  className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
-                  onChange={(e) =>
-                    setForm((c) => ({ ...c, categoryId: e.target.value }))
+                <ControlSelect
+                  ariaLabel="Category"
+                  className="mt-2"
+                  onChange={(nextValue) =>
+                    setForm((c) => ({ ...c, categoryId: nextValue }))
                   }
+                  options={[
+                    { value: "", label: "Select category" },
+                    ...categories.map((cat) => ({
+                      value: cat.id,
+                      label: cat.name,
+                    })),
+                  ]}
                   required
                   value={form.categoryId}
-                >
-                  <option value="">Select category</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
+                />
               )}
             </div>
             <label className="text-sm font-medium text-[#383234]">
@@ -797,20 +804,18 @@ function BlogsManagerContent() {
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Status
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize"
-                onChange={(e) =>
+              <ControlSelect
+                ariaLabel="Status"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setForm((c) => ({
                     ...c,
-                    status: e.target.value as ContentStatus,
+                    status: nextValue as ContentStatus,
                   }))
                 }
+                options={CONTENT_STATUS_OPTIONS}
                 value={form.status}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
-              </select>
+              />
             </label>
             <label className="text-sm font-medium text-[#383234] sm:col-span-2">
               Short description (optional)

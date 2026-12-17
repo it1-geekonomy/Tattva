@@ -9,6 +9,11 @@ import {
 } from "react";
 import { FileText, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import {
+  CONTENT_STATUS_OPTIONS,
+  ControlSelect,
+} from "../../components/ControlSelect";
 import {
   ListControlsRow,
   ListFilterBar,
@@ -107,6 +112,7 @@ function LegalDocumentsContent({
   documentType,
   pageTitle,
 }: LegalDocumentsManagerProps) {
+  const confirm = useConfirm();
   const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -289,7 +295,15 @@ function LegalDocumentsContent({
   }
 
   async function deleteDocument(document: LegalDocument) {
-    if (!window.confirm(`Delete “${document.title}”?`)) return;
+    if (
+      !(await confirm({
+        title: "Delete document",
+        message: `Delete “${document.title}”?`,
+        confirmLabel: "Delete",
+      }))
+    ) {
+      return;
+    }
 
     setErrorMessage("");
     setSuccessMessage("");
@@ -474,17 +488,15 @@ function LegalDocumentsContent({
               </label>
               <label className="text-sm font-medium text-[#383234]">
                 Status
-                <select
-                  className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize outline-none focus:border-[#ac2a4e] focus:ring-2 focus:ring-[#ac2a4e]/10"
-                  onChange={(event) =>
-                    setStatus(event.target.value as LegalDocumentStatus)
+                <ControlSelect
+                  ariaLabel="Status"
+                  className="mt-2"
+                  onChange={(nextValue) =>
+                    setStatus(nextValue as LegalDocumentStatus)
                   }
+                  options={CONTENT_STATUS_OPTIONS}
                   value={status}
-                >
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
-                  <option value="archived">Archived</option>
-                </select>
+                />
               </label>
             </div>
             <label className="block text-sm font-medium text-[#383234]">

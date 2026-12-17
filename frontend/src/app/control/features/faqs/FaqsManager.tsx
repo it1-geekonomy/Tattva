@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
 import {
   ListControlsRow,
   ListFilterBar,
@@ -42,6 +43,7 @@ export function FaqsManager({ siteType }: { siteType: SiteType }) {
 }
 
 function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
+  const confirm = useConfirm();
   const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -309,7 +311,7 @@ function FaqsManagerContent({ siteType }: { siteType: SiteType }) {
   }
 
   async function deleteFaq(faq: Faq) {
-    if (!window.confirm(`Move this FAQ to Trash?\n\n${faq.question}`)) return;
+    if (!(await confirm(`Move this FAQ to Trash?\n\n${faq.question}`))) return;
     setErrorMessage("");
     setSuccessMessage("");
     try {

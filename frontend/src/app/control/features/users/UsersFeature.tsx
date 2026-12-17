@@ -17,6 +17,8 @@ import {
   X,
 } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import { ControlSelect } from "../../components/ControlSelect";
 import {
   ListControlsRow,
   ListFilterBar,
@@ -85,6 +87,7 @@ export function UsersFeature() {
 }
 
 function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
+  const confirm = useConfirm();
   const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -261,7 +264,15 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
   }
 
   async function deleteUser(user: UserRecord) {
-    if (!window.confirm(`Delete the CMS account for ${user.fullName}?`)) return;
+    if (
+      !(await confirm({
+        title: "Delete user account",
+        message: `Delete the CMS account for ${user.fullName}?`,
+        confirmLabel: "Delete",
+      }))
+    ) {
+      return;
+    }
 
     setErrorMessage("");
     setSuccessMessage("");
@@ -447,20 +458,22 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Role
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm outline-none focus:border-[#ac2a4e] focus:ring-2 focus:ring-[#ac2a4e]/10"
-                onChange={(event) =>
+              <ControlSelect
+                ariaLabel="Role"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setRole(
-                    event.target.value === "CONTENT_MANAGER"
+                    nextValue === "CONTENT_MANAGER"
                       ? "CONTENT_MANAGER"
                       : "ADMIN",
                   )
                 }
+                options={[
+                  { value: "ADMIN", label: "Admin" },
+                  { value: "CONTENT_MANAGER", label: "Content Manager" },
+                ]}
                 value={role}
-              >
-                <option value="ADMIN">Admin</option>
-                <option value="CONTENT_MANAGER">Content Manager</option>
-              </select>
+              />
             </label>
             <label className="text-sm font-medium text-[#383234]">
               {editingUser ? "New password (optional)" : "Password"}

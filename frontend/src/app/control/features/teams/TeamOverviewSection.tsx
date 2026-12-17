@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Image as ImageIcon, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import { ImageUploadField } from "../../components/ImageUploadField";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import {
+  CONTENT_STATUS_OPTIONS,
+  ControlSelect,
+} from "../../components/ControlSelect";
 import {
   EmptyListState,
   ListControlsRow,
@@ -63,6 +68,7 @@ export function TeamOverviewSection() {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+  const confirm = useConfirm();
   const [isSaving, setIsSaving] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<TeamOverview | null>(null);
@@ -237,7 +243,7 @@ export function TeamOverviewSection() {
   }
 
   async function handleDelete(item: TeamOverview) {
-    if (!window.confirm("Move this team overview to Trash?")) return;
+    if (!(await confirm("Move this team overview to Trash?"))) return;
     setErrorMessage("");
     setSuccessMessage("");
     try {
@@ -372,20 +378,18 @@ export function TeamOverviewSection() {
             />
             <label className="text-sm font-medium text-[#383234] sm:col-span-2">
               Status
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize"
-                onChange={(e) =>
+              <ControlSelect
+                ariaLabel="Status"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setForm((c) => ({
                     ...c,
-                    status: e.target.value as ContentStatus,
+                    status: nextValue as ContentStatus,
                   }))
                 }
+                options={CONTENT_STATUS_OPTIONS}
                 value={form.status}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
-              </select>
+              />
             </label>
             <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
               <button

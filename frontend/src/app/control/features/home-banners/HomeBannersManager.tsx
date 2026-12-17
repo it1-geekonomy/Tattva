@@ -16,6 +16,11 @@ import {
   X,
 } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import {
+  CONTENT_STATUS_OPTIONS,
+  ControlSelect,
+} from "../../components/ControlSelect";
 import { ImageUploadField } from "../../components/ImageUploadField";
 import {
   ListControlsRow,
@@ -65,6 +70,27 @@ function mapBanner(banner: Record<string, unknown>): HomeBanner {
   };
 }
 
+function BannerThumbnail({
+  banner,
+  className,
+}: {
+  banner: HomeBanner;
+  className: string;
+}) {
+  return (
+    <div
+      className={`overflow-hidden rounded-md border border-[#e7e1e2] bg-[#faf8f8] ${className}`}
+    >
+      <img
+        alt={`Home banner ${banner.displayOrder}`}
+        className="size-full object-cover"
+        loading="lazy"
+        src={banner.bannerImageUrl}
+      />
+    </div>
+  );
+}
+
 export function HomeBannersManager({ siteType }: { siteType: SiteType }) {
   return (
     <ControlWorkspace>
@@ -78,6 +104,7 @@ export function HomeBannersManager({ siteType }: { siteType: SiteType }) {
 }
 
 function HomeBannersContent({ siteType }: { siteType: SiteType }) {
+  const confirm = useConfirm();
   const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -294,7 +321,7 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
   }
 
   async function deleteBanner(banner: HomeBanner) {
-    if (!window.confirm("Move this home banner to Trash?")) return;
+    if (!(await confirm("Move this home banner to Trash?"))) return;
     setErrorMessage("");
     setSuccessMessage("");
     try {
@@ -480,17 +507,15 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Status
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize"
-                onChange={(event) =>
-                  setStatus(event.target.value as ContentStatus)
+              <ControlSelect
+                ariaLabel="Status"
+                className="mt-2"
+                onChange={(nextValue) =>
+                  setStatus(nextValue as ContentStatus)
                 }
+                options={CONTENT_STATUS_OPTIONS}
                 value={status}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
-              </select>
+              />
             </label>
             <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
               <button
@@ -558,9 +583,10 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
                   key={banner.id}
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="break-all text-sm font-medium text-[#332e30]">
-                      {banner.bannerImageUrl}
-                    </p>
+                    <BannerThumbnail
+                      banner={banner}
+                      className="h-24 w-full sm:h-16 sm:w-28"
+                    />
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#82797b]">
                       <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 font-medium capitalize text-[#921f40]">
                         {banner.status}
@@ -619,11 +645,11 @@ function HomeBannersContent({ siteType }: { siteType: SiteType }) {
                 <tbody className="divide-y divide-[#f0ebeb]">
                   {banners.map((banner) => (
                     <tr className="text-[#554d4f]" key={banner.id}>
-                      <td
-                        className="max-w-0 truncate px-5 py-4 font-medium text-[#332e30]"
-                        title={banner.bannerImageUrl}
-                      >
-                        {banner.bannerImageUrl}
+                      <td className="px-5 py-3">
+                        <BannerThumbnail
+                          banner={banner}
+                          className="h-16 w-32"
+                        />
                       </td>
                       <td className="px-5 py-4">
                         <span className="rounded-full bg-[#f8eef1] px-2.5 py-1 text-xs font-medium capitalize text-[#921f40]">

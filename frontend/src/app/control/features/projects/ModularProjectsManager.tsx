@@ -17,6 +17,11 @@ import {
   X,
 } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import {
+  CONTENT_STATUS_OPTIONS,
+  ControlSelect,
+} from "../../components/ControlSelect";
 import {
   CmsCollectionHeader,
   EmptyListState,
@@ -267,6 +272,7 @@ export function ModularProjectsManager() {
 }
 
 function ModularProjectsContent() {
+  const confirm = useConfirm();
   const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -562,7 +568,7 @@ function ModularProjectsContent() {
   }
 
   async function handleDelete(item: ModularProject) {
-    if (!window.confirm(`Move "${item.title}" to Trash?`)) return;
+    if (!(await confirm(`Move "${item.title}" to Trash?`))) return;
     setErrorMessage("");
     setSuccessMessage("");
     try {
@@ -725,19 +731,18 @@ function ModularProjectsContent() {
             </label>
             <label className="text-sm font-medium text-[#383234] sm:col-span-2">
               Category
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
-                onChange={(e) =>
-                  setForm((c) => ({ ...c, category: e.target.value }))
+              <ControlSelect
+                ariaLabel="Category"
+                className="mt-2"
+                onChange={(nextValue) =>
+                  setForm((c) => ({ ...c, category: nextValue }))
                 }
+                options={MODULAR_CATEGORIES.map((cat) => ({
+                  value: cat,
+                  label: cat,
+                }))}
                 value={form.category}
-              >
-                {MODULAR_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
             <label className="text-sm font-medium text-[#383234] sm:col-span-2">
               Card description
@@ -1199,20 +1204,18 @@ function ModularProjectsContent() {
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Status
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize"
-                onChange={(e) =>
+              <ControlSelect
+                ariaLabel="Status"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setForm((c) => ({
                     ...c,
-                    status: e.target.value as ContentStatus,
+                    status: nextValue as ContentStatus,
                   }))
                 }
+                options={CONTENT_STATUS_OPTIONS}
                 value={form.status}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
-              </select>
+              />
             </label>
 
             <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">

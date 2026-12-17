@@ -9,6 +9,8 @@ import {
 } from "react";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import { ControlSelect } from "../../components/ControlSelect";
 import {
   ListControlsRow,
   ListFilterBar,
@@ -73,6 +75,7 @@ export function PricingManager() {
 }
 
 function PricingContent() {
+  const confirm = useConfirm();
   const { action, editId, setQueryParams } = useCmsRouteParams();
   const isPackageFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -334,7 +337,15 @@ function PricingContent() {
   }
 
   async function deletePackage(item: PackageItem) {
-    if (!window.confirm(`Delete pricing package "${item.name}"?`)) return;
+    if (
+      !(await confirm({
+        title: "Delete pricing package",
+        message: `Delete pricing package "${item.name}"?`,
+        confirmLabel: "Delete",
+      }))
+    ) {
+      return;
+    }
 
     setIsSaving(true);
     setErrorMessage("");
@@ -558,19 +569,20 @@ function PricingContent() {
               search={searchQuery}
               searchPlaceholder="Search packages..."
             >
-              <select
-                aria-label="Filter by status"
-                className="h-10 rounded-md border border-[#e6dfe0] bg-white px-3 text-sm text-[#383234] focus:border-[#ac2a4e] focus:outline-none"
-                onChange={(e) => {
-                  setStatusFilter(e.target.value);
+              <ControlSelect
+                ariaLabel="Filter by status"
+                buttonClassName="h-10 min-w-[9.5rem]"
+                onChange={(nextValue) => {
+                  setStatusFilter(nextValue);
                   setPage(1);
                 }}
+                options={[
+                  { value: "", label: "All statuses" },
+                  { value: "active", label: "Active" },
+                  { value: "inactive", label: "Inactive" },
+                ]}
                 value={statusFilter}
-              >
-                <option value="">All statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
+              />
             </ListFilterBar>
           </ListControlsRow>
 

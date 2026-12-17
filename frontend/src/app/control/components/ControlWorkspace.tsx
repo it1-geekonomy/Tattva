@@ -10,6 +10,8 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import { BrandMark } from "@/shared/components/Brand";
+import { ControlConfirmProvider } from "./ControlConfirmDialog";
 import { adminApi, isRecord, type AdminUser } from "../lib/admin-api";
 import { collectionGroups } from "../lib/collections";
 
@@ -73,6 +75,35 @@ type ControlWorkspaceProps = {
   children: (user: AdminUser) => ReactNode;
 };
 
+function ControlBrandLink({
+  className,
+  trackingClass = "tracking-[0.25em]",
+  onClick,
+}: {
+  className: string;
+  trackingClass?: string;
+  onClick: () => void;
+}) {
+  return (
+    <Link
+      className={className}
+      href="/control"
+      aria-label="Tattva Control Centre"
+      onClick={onClick}
+    >
+      <BrandMark />
+      <span className="min-w-0 leading-tight">
+        <span className="block text-sm font-bold tracking-wide text-[#910f33]">
+          TATTVA
+        </span>
+        <span className={`block text-[9px] ${trackingClass} text-[#494949]`}>
+          CONTROL CENTRE
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 function ControlSidebar({
   user,
   onSignOut,
@@ -125,24 +156,10 @@ function ControlSidebar({
       }`}
       id="control-sidebar"
     >
-      <Link
+      <ControlBrandLink
         className="flex items-center gap-3 border-b border-[#f0ebeb] px-6 py-5"
-        href="/control"
-        aria-label="Tattva Control Centre"
         onClick={onClose}
-      >
-        <span className="grid size-10 place-items-center border border-[#494949] text-lg font-semibold text-[#910f33]">
-          T
-        </span>
-        <span className="leading-tight">
-          <span className="block text-sm font-bold tracking-wide text-[#910f33]">
-            TATTVA
-          </span>
-          <span className="block text-[9px] tracking-[0.25em] text-[#494949]">
-            CONTROL CENTRE
-          </span>
-        </span>
-      </Link>
+      />
 
       <nav
         aria-label="Admin navigation"
@@ -330,26 +347,14 @@ export function ControlWorkspace({ children }: ControlWorkspaceProps) {
   }
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
+    <ControlConfirmProvider>
+      <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[#e9e3e3] bg-white px-4 py-3 lg:hidden">
-        <Link
+        <ControlBrandLink
           className="flex min-w-0 items-center gap-3"
-          href="/control"
-          aria-label="Tattva Control Centre"
+          trackingClass="tracking-[0.2em]"
           onClick={() => setIsMobileMenuOpen(false)}
-        >
-          <span className="grid size-9 shrink-0 place-items-center border border-[#494949] text-base font-semibold text-[#910f33]">
-            T
-          </span>
-          <span className="min-w-0 leading-tight">
-            <span className="block text-sm font-bold tracking-wide text-[#910f33]">
-              TATTVA
-            </span>
-            <span className="block text-[9px] tracking-[0.2em] text-[#494949]">
-              CONTROL CENTRE
-            </span>
-          </span>
-        </Link>
+        />
         <button
           aria-controls="control-sidebar"
           aria-expanded={isMobileMenuOpen}
@@ -382,6 +387,7 @@ export function ControlWorkspace({ children }: ControlWorkspaceProps) {
       <main className="min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
         <div className="w-full">{children(user)}</div>
       </main>
-    </div>
+      </div>
+    </ControlConfirmProvider>
   );
 }

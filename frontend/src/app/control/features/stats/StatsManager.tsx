@@ -9,6 +9,11 @@ import {
 } from "react";
 import { BarChart3, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import {
+  CONTENT_STATUS_OPTIONS,
+  ControlSelect,
+} from "../../components/ControlSelect";
 import {
   CmsCollectionHeader,
   EmptyListState,
@@ -85,6 +90,7 @@ export function StatsManager() {
 }
 
 function StatsManagerContent() {
+  const confirm = useConfirm();
   const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -262,7 +268,7 @@ function StatsManagerContent() {
   }
 
   async function handleDelete(item: HomeStat) {
-    if (!window.confirm(`Move "${item.label}" to Trash?`)) return;
+    if (!(await confirm(`Move "${item.label}" to Trash?`))) return;
     setErrorMessage("");
     setSuccessMessage("");
     try {
@@ -406,19 +412,21 @@ function StatsManagerContent() {
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Section type
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
-                onChange={(e) =>
+              <ControlSelect
+                ariaLabel="Section type"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setForm((c) => ({
                     ...c,
-                    type: e.target.value as StatType,
+                    type: nextValue as StatType,
                   }))
                 }
+                options={[
+                  { value: "home", label: "Home" },
+                  { value: "about", label: "About" },
+                ]}
                 value={form.type}
-              >
-                <option value="home">Home</option>
-                <option value="about">About</option>
-              </select>
+              />
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Display order
@@ -435,20 +443,18 @@ function StatsManagerContent() {
             </label>
             <label className="text-sm font-medium text-[#383234] sm:col-span-2">
               Status
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize"
-                onChange={(e) =>
+              <ControlSelect
+                ariaLabel="Status"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setForm((c) => ({
                     ...c,
-                    status: e.target.value as ContentStatus,
+                    status: nextValue as ContentStatus,
                   }))
                 }
+                options={CONTENT_STATUS_OPTIONS}
                 value={form.status}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
-              </select>
+              />
             </label>
             <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
               <button

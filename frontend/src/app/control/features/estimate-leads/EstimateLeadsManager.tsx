@@ -9,6 +9,8 @@ import {
 } from "react";
 import { Mail, Pencil, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import { ControlSelect } from "../../components/ControlSelect";
 import {
   CmsCollectionHeader,
   EmptyListState,
@@ -92,6 +94,7 @@ export function EstimateLeadsManager() {
 }
 
 function EstimateLeadsManagerContent() {
+  const confirm = useConfirm();
   const { action, editId, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -265,7 +268,13 @@ function EstimateLeadsManagerContent() {
   }
 
   async function handleDelete(item: EstimateLead) {
-    if (!window.confirm(`Delete estimate lead from "${item.fullName}"?`)) {
+    if (
+      !(await confirm({
+        title: "Delete estimate lead",
+        message: `Delete estimate lead from "${item.fullName}"?`,
+        confirmLabel: "Delete",
+      }))
+    ) {
       return;
     }
     setErrorMessage("");
@@ -304,19 +313,20 @@ function EstimateLeadsManagerContent() {
           search={searchQuery}
           searchPlaceholder="Search leads by name, email, phone..."
         >
-          <select
-            aria-label="Filter by form type"
-            className="h-10 rounded-md border border-[#e6dfe0] bg-white px-3 text-sm text-[#383234] focus:border-[#ac2a4e] focus:outline-none"
-            onChange={(e) => {
-              setFormTypeFilter(e.target.value);
+          <ControlSelect
+            ariaLabel="Filter by form type"
+            buttonClassName="h-10 min-w-[9.5rem]"
+            onChange={(nextValue) => {
+              setFormTypeFilter(nextValue);
               setPage(1);
             }}
+            options={[
+              { value: "", label: "All form types" },
+              { value: "NORMAL", label: "Normal" },
+              { value: "DETAILED", label: "Detailed" },
+            ]}
             value={formTypeFilter}
-          >
-            <option value="">All form types</option>
-            <option value="NORMAL">Normal</option>
-            <option value="DETAILED">Detailed</option>
-          </select>
+          />
         </ListFilterBar>
       </ListControlsRow>
 
@@ -389,19 +399,21 @@ function EstimateLeadsManagerContent() {
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Form type
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize"
-                onChange={(e) =>
+              <ControlSelect
+                ariaLabel="Form type"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setForm((c) => ({
                     ...c,
-                    formType: e.target.value as EstimateFormType,
+                    formType: nextValue as EstimateFormType,
                   }))
                 }
+                options={[
+                  { value: "normal", label: "Normal" },
+                  { value: "calculator", label: "Calculator" },
+                ]}
                 value={form.formType}
-              >
-                <option value="normal">Normal</option>
-                <option value="calculator">Calculator</option>
-              </select>
+              />
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Project type

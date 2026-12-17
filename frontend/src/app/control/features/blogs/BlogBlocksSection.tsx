@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Layers, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useConfirm } from "../../components/ControlConfirmDialog";
 import { ImageUploadField } from "../../components/ImageUploadField";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { adminApi, isRecord } from "../../lib/admin-api";
@@ -62,6 +63,7 @@ export function BlogBlocksSection({
   const [blockImage, setBlockImage] = useState<File | null>(null);
   const [removeBlockImage, setRemoveBlockImage] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const confirm = useConfirm();
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -176,7 +178,15 @@ export function BlogBlocksSection({
   }
 
   async function handleDelete(block: BlogBlockItem) {
-    if (!window.confirm(`Delete content block "${block.heading}"?`)) return;
+    if (
+      !(await confirm({
+        title: "Delete content block",
+        message: `Delete content block "${block.heading}"?`,
+        confirmLabel: "Delete",
+      }))
+    ) {
+      return;
+    }
     setErrorMessage("");
     setSuccessMessage("");
     try {

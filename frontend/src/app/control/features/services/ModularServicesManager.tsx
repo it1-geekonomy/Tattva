@@ -9,6 +9,11 @@ import {
 } from "react";
 import { Eye, Pencil, Plus, RotateCcw, Settings, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import {
+  CONTENT_STATUS_OPTIONS,
+  ControlSelect,
+} from "../../components/ControlSelect";
 import {
   CmsCollectionHeader,
   EmptyListState,
@@ -226,6 +231,7 @@ export function ModularServicesManager() {
 }
 
 function ModularServicesContent() {
+  const confirm = useConfirm();
   const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -508,7 +514,7 @@ function ModularServicesContent() {
   }
 
   async function handleDelete(item: ModularService) {
-    if (!window.confirm(`Move "${item.title}" to Trash?`)) return;
+    if (!(await confirm(`Move "${item.title}" to Trash?`))) return;
     setErrorMessage("");
     setSuccessMessage("");
     try {
@@ -1050,20 +1056,18 @@ function ModularServicesContent() {
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Status
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize"
-                onChange={(e) =>
+              <ControlSelect
+                ariaLabel="Status"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setForm((c) => ({
                     ...c,
-                    status: e.target.value as ContentStatus,
+                    status: nextValue as ContentStatus,
                   }))
                 }
+                options={CONTENT_STATUS_OPTIONS}
                 value={form.status}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
-              </select>
+              />
             </label>
 
             <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
