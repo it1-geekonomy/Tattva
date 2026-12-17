@@ -100,28 +100,28 @@ export function CmsCollectionHeader({
   onAdd,
 }: CmsCollectionHeaderProps) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-5">
-      <div>
-        <p
-          className={`text-xs font-semibold uppercase tracking-[0.17em] ${eyebrowColorClass}`}
-        >
-          {eyebrow}
-        </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#292526] sm:text-3xl">
+    <header>
+      <p
+        className={`text-xs font-semibold uppercase tracking-[0.17em] ${eyebrowColorClass}`}
+      >
+        {eyebrow}
+      </p>
+      <div className="mt-1.5 flex items-center justify-between gap-3 sm:mt-2">
+        <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-[#292526] sm:text-3xl">
           {title}
         </h1>
-        <p className="mt-2 text-sm text-[#777173]">{description}</p>
+        {showAddButton && addLabel ? (
+          <button
+            className="inline-flex h-9 w-auto shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#ac2a4e] px-3 text-xs font-semibold text-white transition hover:bg-[#8f1f3e] sm:h-10 sm:gap-2 sm:px-4 sm:text-sm"
+            onClick={onAdd}
+            type="button"
+          >
+            <Plus className="size-4" />
+            {addLabel}
+          </button>
+        ) : null}
       </div>
-      {showAddButton && addLabel ? (
-        <button
-          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] sm:w-auto"
-          onClick={onAdd}
-          type="button"
-        >
-          <Plus className="size-4" />
-          {addLabel}
-        </button>
-      ) : null}
+      <p className="mt-1.5 text-sm text-[#777173] sm:mt-2">{description}</p>
     </header>
   );
 }
@@ -142,7 +142,7 @@ export function ListControlsRow({
   if (hidden) return null;
 
   return (
-    <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 sm:mt-6 xl:flex-nowrap">
       {children}
     </div>
   );
@@ -156,13 +156,13 @@ export function ListModeToggle({
   return (
     <div
       aria-label={label}
-      className="inline-flex self-start rounded-md border border-[#e6dfe0] bg-white p-1"
+      className="order-1 inline-flex w-auto self-start rounded-md border border-[#e6dfe0] bg-white p-1"
       role="group"
     >
       {(["active", "trash"] as const).map((mode) => (
         <button
           aria-pressed={listMode === mode}
-          className={`inline-flex items-center gap-2 rounded px-4 py-2 text-sm font-medium ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium transition sm:gap-2 sm:px-3.5 sm:text-sm ${
             listMode === mode
               ? "bg-[#f8eef1] text-[#921f40]"
               : "text-[#716a6c] hover:bg-[#faf8f8]"
@@ -284,10 +284,13 @@ export function ListFilterBar({
 }: ListFilterBarProps) {
   if (hidden) return null;
 
+  const hasMultipleDropdowns =
+    onStatusChange !== undefined && Boolean(children);
+
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:justify-end">
+    <div className="contents sm:order-2 sm:flex sm:w-full sm:items-center sm:justify-between sm:gap-2.5 xl:min-w-0 xl:flex-1 xl:justify-end">
       {onSearchChange !== undefined ? (
-        <div className="relative w-full sm:w-64">
+        <div className="relative order-3 w-full sm:order-1 sm:min-w-0 sm:flex-1 xl:min-w-[9rem] xl:max-w-[15rem]">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8b8285]" />
           <input
             aria-label={searchPlaceholder}
@@ -310,17 +313,33 @@ export function ListFilterBar({
         </div>
       ) : null}
 
-      {onStatusChange !== undefined ? (
-        <ControlSelect
-          ariaLabel="Filter by status"
-          buttonClassName="h-10 min-w-[9.5rem]"
-          onChange={onStatusChange}
-          options={STATUS_FILTER_OPTIONS}
-          value={status ?? ""}
-        />
+      {onStatusChange !== undefined || children ? (
+        <div
+          className={`order-2 sm:order-2 sm:ml-0 sm:flex sm:w-auto sm:shrink-0 sm:items-center sm:gap-2 ${
+            hasMultipleDropdowns
+              ? "grid w-full grid-cols-2 gap-2"
+              : "ml-auto flex items-center gap-2"
+          }`}
+        >
+          {onStatusChange !== undefined ? (
+            <ControlSelect
+              ariaLabel="Filter by status"
+              buttonClassName={`h-9 sm:h-10 ${
+                hasMultipleDropdowns
+                  ? "w-full min-w-0 sm:min-w-[9.5rem]"
+                  : "min-w-[8.5rem] sm:min-w-[9.5rem]"
+              }`}
+              className={
+                hasMultipleDropdowns ? "min-w-0 w-full sm:w-auto" : "w-auto"
+              }
+              onChange={onStatusChange}
+              options={STATUS_FILTER_OPTIONS}
+              value={status ?? ""}
+            />
+          ) : null}
+          {children}
+        </div>
       ) : null}
-
-      {children}
     </div>
   );
 }

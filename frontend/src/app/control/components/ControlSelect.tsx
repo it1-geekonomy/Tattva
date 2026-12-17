@@ -189,7 +189,7 @@ export function ControlSelect({
       {isOpen ? (
         <ul
           aria-label={ariaLabel}
-          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 min-w-[10rem] overflow-y-auto rounded-lg border border-[#e7e1e2] bg-white py-1 shadow-lg ring-1 ring-black/5"
+          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 w-full overflow-y-auto rounded-lg border border-[#e7e1e2] bg-white py-1 shadow-lg ring-1 ring-black/5"
           id={listboxId}
           role="listbox"
         >

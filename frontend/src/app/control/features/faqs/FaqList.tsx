@@ -61,7 +61,63 @@ export function FaqList({
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+          <div className="divide-y divide-[#f0ebeb] lg:hidden">
+            {faqs.map((faq) => (
+              <article className="space-y-3 p-4" key={faq.id}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-semibold text-[#332e30]">
+                      {faq.question}
+                    </p>
+                    <p className="mt-1.5 line-clamp-2 whitespace-pre-wrap break-words text-sm text-[#716a6c]">
+                      {faq.answer}
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-[#716a6c]">
+                      <span className="inline-flex rounded-full bg-[#f8eef1] px-2 py-0.5 font-medium capitalize text-[#921f40]">
+                        {faq.status}
+                      </span>
+                      <span>Order {faq.displayOrder}</span>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {listMode === "trash" ? (
+                      <button
+                        aria-label={`Restore FAQ: ${faq.question}`}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                        disabled={restoringId === faq.id}
+                        onClick={() => onRestore(faq)}
+                        type="button"
+                      >
+                        <RotateCcw className="size-4" />
+                        Restore
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          aria-label={`Edit FAQ: ${faq.question}`}
+                          className="grid size-9 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                          onClick={() => onEdit(faq)}
+                          type="button"
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                        <button
+                          aria-label={`Move FAQ to Trash: ${faq.question}`}
+                          className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                          onClick={() => onDelete(faq)}
+                          type="button"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto lg:block">
           <table
             aria-label={`${listMode === "trash" ? "Deleted " : ""}FAQs`}
             className="w-full table-fixed text-left"
@@ -157,7 +213,8 @@ export function FaqList({
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
       {!isLoading && !errorMessage && totalPages > 1 ? (
         <div className="flex flex-col gap-3 border-t border-[#f0ebeb] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">

@@ -536,28 +536,28 @@ function PricingContent() {
 
   return (
     <>
-      <header className="flex flex-wrap items-start justify-between gap-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#58715e]">
-                Modular website
-              </p>
-              <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#292526] sm:text-3xl">
+      <header>
+            <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#58715e]">
+              Modular website
+            </p>
+            <div className="mt-1.5 flex items-center justify-between gap-3 sm:mt-2">
+              <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-[#292526] sm:text-3xl">
                 Pricing
               </h1>
-              <p className="mt-2 text-sm text-[#777173]">
-                Manage pricing packages and the comparison table.
-              </p>
+              {!isPackageFormOpen && !isComparisonFormOpen ? (
+                <button
+                  className="inline-flex h-9 w-auto shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#ac2a4e] px-3 text-xs font-semibold text-white transition hover:bg-[#8f1f3e] sm:h-10 sm:gap-2 sm:px-4 sm:text-sm"
+                  onClick={openCreatePackage}
+                  type="button"
+                >
+                  <Plus className="size-4" />
+                  Add package
+                </button>
+              ) : null}
             </div>
-            {!isPackageFormOpen && !isComparisonFormOpen ? (
-              <button
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] sm:w-auto"
-                onClick={openCreatePackage}
-                type="button"
-              >
-                <Plus className="size-4" />
-                Add package
-              </button>
-            ) : null}
+            <p className="mt-1.5 text-sm text-[#777173] sm:mt-2">
+              Manage pricing packages and the comparison table.
+            </p>
           </header>
 
           <ListControlsRow hidden={isPackageFormOpen || isComparisonFormOpen}>
@@ -571,7 +571,8 @@ function PricingContent() {
             >
               <ControlSelect
                 ariaLabel="Filter by status"
-                buttonClassName="h-10 min-w-[9.5rem]"
+                buttonClassName="h-9 min-w-[8.5rem] sm:h-10 sm:min-w-[9.5rem]"
+                className="w-auto"
                 onChange={(nextValue) => {
                   setStatusFilter(nextValue);
                   setPage(1);
@@ -664,9 +665,9 @@ function PricingContent() {
                     ))}
                   </div>
                 </div>
-                <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
-                  <button className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto" onClick={closePackageForm} type="button">Cancel</button>
-                  <button className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto" disabled={isSaving} type="submit">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2">
+                  <button className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium" onClick={closePackageForm} type="button">Cancel</button>
+                  <button className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60" disabled={isSaving} type="submit">
                     {isSaving ? "Saving..." : editingPackageId ? "Save changes" : "Create package"}
                   </button>
                 </div>
@@ -757,9 +758,9 @@ function PricingContent() {
                     </div>
                   </fieldset>
                 ))}
-                <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                  <button className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto" onClick={() => setIsComparisonFormOpen(false)} type="button">Cancel</button>
-                  <button className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto" disabled={isSaving} type="submit">
+                <div className="flex flex-wrap items-center justify-end gap-2.5">
+                  <button className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium" onClick={() => setIsComparisonFormOpen(false)} type="button">Cancel</button>
+                  <button className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60" disabled={isSaving} type="submit">
                     {isSaving ? "Saving..." : "Save comparison"}
                   </button>
                 </div>
@@ -774,7 +775,38 @@ function PricingContent() {
                       <h2 className="text-base font-semibold text-[#292526]">Pricing packages</h2>
                       <span className="text-xs text-[#91888a]">{packages.length} packages</span>
                     </div>
-                    <div className="overflow-x-auto">
+                    <div className="divide-y divide-[#f0ebeb] lg:hidden">
+                      {paginatedPackages.length ? paginatedPackages.map((item) => (
+                        <article className="space-y-2.5 p-4" key={item.id}>
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate font-semibold text-[#383234]">{item.name}</p>
+                              <p className="mt-0.5 text-sm font-medium text-[#921f40]">
+                                ₹{item.startingPrice.toLocaleString("en-IN")}
+                              </p>
+                              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#716a6c]">
+                                <span className={`rounded px-2 py-0.5 font-medium ${item.status ? "bg-[#edf4ee] text-[#58715e]" : "bg-[#f4f1f1] text-[#777173]"}`}>
+                                  {item.status ? "Active" : "Inactive"}
+                                </span>
+                                <span>{item.bhkType}</span>
+                                {item.isPopular ? <span>· Popular</span> : null}
+                              </div>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-1">
+                              <button aria-label={`Edit ${item.name}`} className="grid size-9 place-items-center rounded-md text-[#716a6c] hover:bg-[#f8f5f5] hover:text-[#921f40]" onClick={() => openEditPackage(item)} type="button">
+                                <Pencil className="size-4" />
+                              </button>
+                              <button aria-label={`Delete ${item.name}`} className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50" disabled={isSaving} onClick={() => void deletePackage(item)} type="button">
+                                <Trash2 className="size-4" />
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      )) : (
+                        <p className="px-4 py-8 text-center text-sm text-[#91888a]">No pricing packages found.</p>
+                      )}
+                    </div>
+                    <div className="hidden overflow-x-auto lg:block">
                       <table className="w-full min-w-[760px] text-left">
                         <thead>
                           <tr className="border-b border-[#ece6e6] text-xs font-semibold uppercase tracking-[0.08em] text-[#696163]">
@@ -848,7 +880,33 @@ function PricingContent() {
                         )}
                       </button>
                     </div>
-                    <div className="overflow-x-auto">
+                    <div className="divide-y divide-[#ece6e6] lg:hidden">
+                      {categories.length ? categories.map((category, categoryIndex) => (
+                        <div className="p-4" key={categoryIndex}>
+                          <h3 className="text-xs font-semibold uppercase tracking-wide text-[#58715e]">
+                            {category.categoryName}
+                          </h3>
+                          <div className="mt-3 space-y-3">
+                            {category.features.map((feature, featureIndex) => (
+                              <div className="rounded-md border border-[#f1eded] bg-[#faf8f8] p-3" key={`${categoryIndex}-${featureIndex}`}>
+                                <p className="text-sm font-medium text-[#383234]">{feature.featureName}</p>
+                                <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-[#716a6c] sm:grid-cols-3">
+                                  {packages.map((pkg, packageIndex) => (
+                                    <div key={pkg.id}>
+                                      <span className="block text-[11px] text-[#91888a]">{pkg.name}</span>
+                                      <span className="font-medium text-[#383234]">{feature.packageValues[packageIndex] || "—"}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )) : (
+                        <p className="px-4 py-8 text-center text-sm text-[#91888a]">No comparison features added yet.</p>
+                      )}
+                    </div>
+                    <div className="hidden overflow-x-auto lg:block">
                       <table className="w-full min-w-[760px] text-left">
                         <thead>
                           <tr className="border-b border-[#ece6e6] text-xs font-semibold uppercase tracking-[0.08em] text-[#696163]">

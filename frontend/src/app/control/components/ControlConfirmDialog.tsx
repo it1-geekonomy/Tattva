@@ -142,9 +142,9 @@ export function ControlConfirmProvider({ children }: { children: ReactNode }) {
               </button>
             </div>
 
-            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">
               <button
-                className="w-full rounded-md border border-[#e6dfe0] bg-white px-4 py-2.5 text-sm font-medium text-[#554d4f] transition hover:bg-[#faf8f8] sm:w-auto"
+                className="rounded-md border border-[#e6dfe0] bg-white px-4 py-2 text-sm font-medium text-[#554d4f] transition hover:bg-[#faf8f8]"
                 onClick={() => handleClose(false)}
                 ref={cancelButtonRef}
                 type="button"
@@ -152,7 +152,7 @@ export function ControlConfirmProvider({ children }: { children: ReactNode }) {
                 {pending.options.cancelLabel}
               </button>
               <button
-                className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#8f1f3e] sm:w-auto"
+                className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#8f1f3e]"
                 onClick={() => handleClose(true)}
                 type="button"
               >

@@ -317,6 +317,55 @@ function TeamsManagerContent() {
     }
   }
 
+  const sectionTabs = (
+    <div
+      aria-label="Teams section"
+      className="inline-flex w-auto self-start rounded-md border border-[#e6dfe0] bg-white p-1"
+      role="tablist"
+    >
+      <button
+        aria-selected={activeTab === "members"}
+        className={`rounded px-2.5 py-1.5 text-center text-xs font-medium transition sm:px-3.5 sm:text-sm ${
+          activeTab === "members"
+            ? "bg-[#f8eef1] text-[#921f40]"
+            : "text-[#716a6c] hover:bg-[#faf8f8]"
+        }`}
+        onClick={() => {
+          setQueryParams({
+            tab: null,
+            action: null,
+            id: null,
+            mode: null,
+          });
+        }}
+        role="tab"
+        type="button"
+      >
+        Team members
+      </button>
+      <button
+        aria-selected={activeTab === "overview"}
+        className={`rounded px-2.5 py-1.5 text-center text-xs font-medium transition sm:px-3.5 sm:text-sm ${
+          activeTab === "overview"
+            ? "bg-[#f8eef1] text-[#921f40]"
+            : "text-[#716a6c] hover:bg-[#faf8f8]"
+        }`}
+        onClick={() => {
+          setQueryParams({
+            tab: "overview",
+            action: null,
+            id: null,
+            mode: null,
+          });
+        }}
+        role="tab"
+        type="button"
+      >
+        Team overview
+      </button>
+    </div>
+  );
+
   return (
     <>
       <CmsCollectionHeader
@@ -340,77 +389,27 @@ function TeamsManagerContent() {
         title="Teams"
       />
 
-      {!(activeTab === "overview" ? isOverviewFormOpen : isFormOpen) ? (
-        <div
-          aria-label="Teams section"
-          className="mt-6 flex flex-wrap items-center gap-3"
-        >
-          <div
-            className="inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
-            role="tablist"
-          >
-            <button
-              aria-selected={activeTab === "members"}
-              className={`rounded px-4 py-2 text-sm font-medium ${
-                activeTab === "members"
-                  ? "bg-[#f8eef1] text-[#921f40]"
-                  : "text-[#716a6c] hover:bg-[#faf8f8]"
-              }`}
-              onClick={() => {
-                setQueryParams({
-                  tab: null,
-                  action: null,
-                  id: null,
-                  mode: null,
-                });
-              }}
-              role="tab"
-              type="button"
-            >
-              Team members
-            </button>
-            <button
-              aria-selected={activeTab === "overview"}
-              className={`rounded px-4 py-2 text-sm font-medium ${
-                activeTab === "overview"
-                  ? "bg-[#f8eef1] text-[#921f40]"
-                  : "text-[#716a6c] hover:bg-[#faf8f8]"
-              }`}
-              onClick={() => {
-                setQueryParams({
-                  tab: "overview",
-                  action: null,
-                  id: null,
-                  mode: null,
-                });
-              }}
-              role="tab"
-              type="button"
-            >
-              Team overview
-            </button>
-          </div>
-        </div>
-      ) : null}
-
       {activeTab === "overview" ? (
-        <TeamOverviewSection />
+        <TeamOverviewSection tabsSlot={sectionTabs} />
       ) : (
         <>
           {!isFormOpen ? (
             <ListControlsRow>
-              <ListModeToggle
-                label="Teams list view"
-                listMode={listMode}
-                onChange={(mode) => {
-                  setPage(1);
-                  setQueryParams({
-                    mode: mode === "trash" ? "trash" : null,
-                    action: null,
-                    id: null,
-                  });
-                }}
-              />
+              <div className="order-1 flex w-full flex-wrap items-center justify-between gap-2 xl:w-auto xl:shrink-0 xl:justify-start">
+                {sectionTabs}
+                <ListModeToggle
+                  label="Teams list view"
+                  listMode={listMode}
+                  onChange={(mode) => {
+                    setPage(1);
+                    setQueryParams({
+                      mode: mode === "trash" ? "trash" : null,
+                      action: null,
+                      id: null,
+                    });
+                  }}
+                />
+              </div>
               <ListFilterBar
                 onSearchChange={(value) => {
                   setSearchQuery(value);
@@ -525,16 +524,16 @@ function TeamsManagerContent() {
                 value={form.status}
               />
             </label>
-            <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2">
               <button
-                className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
+                className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium"
                 onClick={closeForm}
                 type="button"
               >
                 Cancel
               </button>
               <button
-                className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60 sm:w-auto"
+                className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60"
                 disabled={isSaving}
                 type="submit"
               >
@@ -580,7 +579,60 @@ function TeamsManagerContent() {
             />
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="divide-y divide-[#f0ebeb] lg:hidden">
+                {members.map((member) => (
+                  <article className="space-y-2 p-4" key={member.id}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-[#332e30]">
+                          {member.fullName}
+                        </p>
+                        <p className="truncate text-sm text-[#554d4f]">
+                          {member.designation}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#716a6c]">
+                          <StatusBadge status={member.status} />
+                          <span>Order {member.displayOrder}</span>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {listMode === "trash" ? (
+                          <button
+                            aria-label={`Restore ${member.fullName}`}
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                            disabled={restoringId === member.id}
+                            onClick={() => void handleRestore(member)}
+                            type="button"
+                          >
+                            <RotateCcw className="size-4" />
+                            Restore
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              aria-label={`Edit ${member.fullName}`}
+                              className="grid size-9 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                              onClick={() => openEditForm(member)}
+                              type="button"
+                            >
+                              <Pencil className="size-4" />
+                            </button>
+                            <button
+                              aria-label={`Move ${member.fullName} to Trash`}
+                              className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                              onClick={() => void handleDelete(member)}
+                              type="button"
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full text-left">
                   <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
                     <tr>

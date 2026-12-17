@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Image as ImageIcon, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import { ImageUploadField } from "../../components/ImageUploadField";
 import { useConfirm } from "../../components/ControlConfirmDialog";
@@ -58,7 +58,7 @@ function mapTeamOverview(entry: Record<string, unknown>): TeamOverview {
   };
 }
 
-export function TeamOverviewSection() {
+export function TeamOverviewSection({ tabsSlot }: { tabsSlot?: ReactNode }) {
   const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -282,18 +282,21 @@ export function TeamOverviewSection() {
     <>
       {!isFormOpen ? (
         <ListControlsRow>
-          <ListModeToggle
-            label="Team overview list view"
-            listMode={listMode}
-            onChange={(mode) => {
-              setPage(1);
-              setQueryParams({
-                mode: mode === "trash" ? "trash" : null,
-                action: null,
-                id: null,
-              });
-            }}
-          />
+          <div className="order-1 flex w-full flex-wrap items-center justify-between gap-2 xl:w-auto xl:shrink-0 xl:justify-start">
+            {tabsSlot}
+            <ListModeToggle
+              label="Team overview list view"
+              listMode={listMode}
+              onChange={(mode) => {
+                setPage(1);
+                setQueryParams({
+                  mode: mode === "trash" ? "trash" : null,
+                  action: null,
+                  id: null,
+                });
+              }}
+            />
+          </div>
           <ListFilterBar
             onSearchChange={(value) => {
               setSearchQuery(value);
@@ -391,16 +394,16 @@ export function TeamOverviewSection() {
                 value={form.status}
               />
             </label>
-            <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2">
               <button
-                className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
+                className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium"
                 onClick={closeEditor}
                 type="button"
               >
                 Cancel
               </button>
               <button
-                className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60 sm:w-auto"
+                className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60"
                 disabled={isSaving}
                 type="submit"
               >
@@ -446,7 +449,59 @@ export function TeamOverviewSection() {
             />
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="divide-y divide-[#f0ebeb] lg:hidden">
+                {items.map((item) => (
+                  <article className="space-y-3 p-4" key={item.id}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-semibold text-[#332e30]">
+                          {item.heading || "—"}
+                        </p>
+                        <p className="mt-1.5 line-clamp-2 break-words text-sm text-[#716a6c]">
+                          {item.description || "—"}
+                        </p>
+                        <div className="mt-2">
+                          <StatusBadge status={item.status} />
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {listMode === "trash" ? (
+                          <button
+                            aria-label={`Restore ${item.heading || "team overview"}`}
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                            disabled={restoringId === item.id}
+                            onClick={() => void handleRestore(item)}
+                            type="button"
+                          >
+                            <RotateCcw className="size-4" />
+                            Restore
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              aria-label={`Edit ${item.heading || "team overview"}`}
+                              className="grid size-9 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                              onClick={() => openEdit(item)}
+                              type="button"
+                            >
+                              <Pencil className="size-4" />
+                            </button>
+                            <button
+                              aria-label={`Move ${item.heading || "team overview"} to Trash`}
+                              className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                              onClick={() => void handleDelete(item)}
+                              type="button"
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full table-fixed text-left">
                   <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
                     <tr>
