@@ -137,29 +137,26 @@ function ControlDashboardContent({ user }: { user: AdminUser }) {
 
   return (
     <>
-      <header
-        className="flex flex-wrap items-start justify-between gap-5"
-        id="overview"
-      >
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#ac2a4e]">
-            Tattva CMS
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#292526]">
+      <header id="overview">
+        <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#ac2a4e]">
+          Tattva CMS
+        </p>
+        <div className="mt-1.5 flex items-center justify-between gap-3 sm:mt-2">
+          <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-[#292526] sm:text-3xl">
             Good to see you, {user.fullName.split(" ")[0]}.
           </h1>
-          <p className="mt-2 text-sm text-[#777173]">
-            Live overview across Premium, Modular, and shared CMS sections.
-          </p>
+          <Link
+            className="inline-flex h-9 w-auto shrink-0 items-center justify-center gap-1.5 rounded-md border border-[#e6dfe0] bg-white px-3 text-xs font-medium text-[#554d4f] transition hover:border-[#c9a0aa] hover:text-[#921f40] sm:h-10 sm:gap-2 sm:px-4 sm:text-sm"
+            href="/"
+            target="_blank"
+          >
+            View website
+            <ArrowUpRight className="size-4" />
+          </Link>
         </div>
-        <Link
-          className="inline-flex items-center gap-2 rounded-md border border-[#e6dfe0] bg-white px-4 py-2.5 text-sm font-medium text-[#554d4f] transition hover:border-[#c9a0aa] hover:text-[#921f40]"
-          href="/"
-          target="_blank"
-        >
-          View website
-          <ArrowUpRight className="size-4" />
-        </Link>
+        <p className="mt-1.5 text-sm text-[#777173] sm:mt-2">
+          Live overview across Premium, Modular, and shared CMS sections.
+        </p>
       </header>
 
       {errorMessage ? (
@@ -267,59 +264,88 @@ function ControlDashboardContent({ user }: { user: AdminUser }) {
             No estimate leads received yet.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
-                <tr>
-                  <th className="px-4 py-3" scope="col">
-                    Name
-                  </th>
-                  <th className="hidden px-4 py-3 sm:table-cell" scope="col">
-                    Contact
-                  </th>
-                  <th className="hidden px-4 py-3 md:table-cell" scope="col">
-                    Project
-                  </th>
-                  <th className="px-3 py-3" scope="col">
-                    Type
-                  </th>
-                  <th className="px-4 py-3 text-right" scope="col">
-                    Date
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#f0ebeb] text-sm">
-                {recentLeads.map((lead) => (
-                  <tr className="align-middle" key={lead.id}>
-                    <th
-                      className="px-4 py-3.5 font-semibold text-[#332e30]"
-                      scope="row"
-                    >
-                      {lead.fullName}
-                    </th>
-                    <td className="hidden px-4 py-3.5 text-[#554d4f] sm:table-cell">
-                      <div>{lead.email}</div>
-                      <div className="text-xs text-[#8b8285]">{lead.phone}</div>
-                    </td>
-                    <td className="hidden px-4 py-3.5 text-[#716a6c] md:table-cell">
-                      <div>{lead.projectType || "—"}</div>
-                      {lead.projectLocation ? (
-                        <div className="text-xs text-[#8b8285]">
-                          {lead.projectLocation}
-                        </div>
+          <>
+            <div className="divide-y divide-[#f0ebeb] lg:hidden">
+              {recentLeads.map((lead) => (
+                <article className="space-y-2 p-4" key={lead.id}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-[#332e30]">
+                        {lead.fullName}
+                      </p>
+                      <p className="truncate text-xs text-[#554d4f]">
+                        {lead.email}
+                      </p>
+                      {lead.phone ? (
+                        <p className="text-xs text-[#8b8285]">{lead.phone}</p>
                       ) : null}
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <StatusBadge status={lead.formType} />
-                    </td>
-                    <td className="px-4 py-3.5 text-right text-xs text-[#716a6c]">
-                      {lead.createdAt || "—"}
-                    </td>
+                    </div>
+                    <StatusBadge status={lead.formType} />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#716a6c]">
+                    <span>
+                      {lead.projectType || "—"}
+                      {lead.projectLocation ? ` · ${lead.projectLocation}` : ""}
+                    </span>
+                    <span>{lead.createdAt || "—"}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full text-left">
+                <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
+                  <tr>
+                    <th className="px-4 py-3" scope="col">
+                      Name
+                    </th>
+                    <th className="px-4 py-3" scope="col">
+                      Contact
+                    </th>
+                    <th className="px-4 py-3" scope="col">
+                      Project
+                    </th>
+                    <th className="px-3 py-3" scope="col">
+                      Type
+                    </th>
+                    <th className="px-4 py-3 text-right" scope="col">
+                      Date
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#f0ebeb] text-sm">
+                  {recentLeads.map((lead) => (
+                    <tr className="align-middle" key={lead.id}>
+                      <th
+                        className="px-4 py-3.5 font-semibold text-[#332e30]"
+                        scope="row"
+                      >
+                        {lead.fullName}
+                      </th>
+                      <td className="px-4 py-3.5 text-[#554d4f]">
+                        <div>{lead.email}</div>
+                        <div className="text-xs text-[#8b8285]">{lead.phone}</div>
+                      </td>
+                      <td className="px-4 py-3.5 text-[#716a6c]">
+                        <div>{lead.projectType || "—"}</div>
+                        {lead.projectLocation ? (
+                          <div className="text-xs text-[#8b8285]">
+                            {lead.projectLocation}
+                          </div>
+                        ) : null}
+                      </td>
+                      <td className="px-3 py-3.5">
+                        <StatusBadge status={lead.formType} />
+                      </td>
+                      <td className="px-4 py-3.5 text-right text-xs text-[#716a6c]">
+                        {lead.createdAt || "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 

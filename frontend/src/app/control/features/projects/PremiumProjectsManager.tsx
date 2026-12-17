@@ -703,16 +703,16 @@ function PremiumProjectsContent() {
               />
             </label>
 
-            <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2">
               <button
-                className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
+                className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium"
                 onClick={closeForm}
                 type="button"
               >
                 Cancel
               </button>
               <button
-                className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60 sm:w-auto"
+                className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60"
                 disabled={isSaving}
                 type="submit"
               >
@@ -756,7 +756,67 @@ function PremiumProjectsContent() {
             />
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="divide-y divide-[#f0ebeb] lg:hidden">
+                {projects.map((item) => (
+                  <article className="space-y-3 p-4" key={item.id}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-semibold text-[#332e30]">
+                          {item.title}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#716a6c]">
+                          <StatusBadge status={item.status} />
+                          <span>{item.category}</span>
+                          <span>· {item.showOnHome ? "On Home" : "Hidden on Home"}</span>
+                          <span>· Order {item.displayOrder}</span>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {listMode === "trash" ? (
+                          <button
+                            aria-label={`Restore ${item.title}`}
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                            disabled={restoringId === item.id}
+                            onClick={() => void handleRestore(item)}
+                            type="button"
+                          >
+                            <RotateCcw className="size-4" />
+                            Restore
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              aria-label={`Preview ${item.title}`}
+                              className="grid size-9 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                              onClick={() => void openPreview(item.id)}
+                              type="button"
+                            >
+                              <Eye className="size-4" />
+                            </button>
+                            <button
+                              aria-label={`Edit ${item.title}`}
+                              className="grid size-9 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                              onClick={() => openEditForm(item)}
+                              type="button"
+                            >
+                              <Pencil className="size-4" />
+                            </button>
+                            <button
+                              aria-label={`Move ${item.title} to Trash`}
+                              className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                              onClick={() => void handleDelete(item)}
+                              type="button"
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full table-fixed text-left">
                   <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
                     <tr>

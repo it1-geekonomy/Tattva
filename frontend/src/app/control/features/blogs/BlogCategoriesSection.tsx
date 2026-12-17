@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Pencil, RotateCcw, Tag, Trash2, X } from "lucide-react";
 import {
   EmptyListState,
@@ -51,8 +51,10 @@ function mapCategory(entry: Record<string, unknown>): BlogCategoryItem {
 
 export function BlogCategoriesSection({
   onCategoriesChanged,
+  tabsSlot,
 }: {
   onCategoriesChanged?: () => void;
+  tabsSlot?: ReactNode;
 }) {
   const confirm = useConfirm();
   const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
@@ -251,18 +253,21 @@ export function BlogCategoriesSection({
     <>
       {!isFormOpen ? (
         <ListControlsRow>
-          <ListModeToggle
-            label="Blog categories list view"
-            listMode={listMode}
-            onChange={(mode) => {
-              setPage(1);
-              setQueryParams({
-                mode: mode === "trash" ? "trash" : null,
-                action: null,
-                id: null,
-              });
-            }}
-          />
+          <div className="order-1 flex w-full flex-wrap items-center justify-between gap-2 xl:w-auto xl:shrink-0 xl:justify-start">
+            {tabsSlot}
+            <ListModeToggle
+              label="Blog categories list view"
+              listMode={listMode}
+              onChange={(mode) => {
+                setPage(1);
+                setQueryParams({
+                  mode: mode === "trash" ? "trash" : null,
+                  action: null,
+                  id: null,
+                });
+              }}
+            />
+          </div>
           <ListFilterBar
             onSearchChange={(value) => {
               setSearchQuery(value);
@@ -341,16 +346,16 @@ export function BlogCategoriesSection({
                 value={form.status}
               />
             </label>
-            <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2">
               <button
-                className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
+                className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium"
                 onClick={closeEditor}
                 type="button"
               >
                 Cancel
               </button>
               <button
-                className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60 sm:w-auto"
+                className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60"
                 disabled={isSaving}
                 type="submit"
               >
@@ -396,7 +401,57 @@ export function BlogCategoriesSection({
             />
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="divide-y divide-[#f0ebeb] lg:hidden">
+                {categories.map((item) => (
+                  <article
+                    className="flex items-center justify-between gap-3 p-4"
+                    key={item.id}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-[#332e30]">
+                        {item.name}
+                      </p>
+                      <div className="mt-1.5">
+                        <StatusBadge status={item.status} />
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {listMode === "trash" ? (
+                        <button
+                          aria-label={`Restore ${item.name}`}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                          disabled={restoringId === item.id}
+                          onClick={() => void handleRestore(item)}
+                          type="button"
+                        >
+                          <RotateCcw className="size-4" />
+                          Restore
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            aria-label={`Edit ${item.name}`}
+                            className="grid size-9 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                            onClick={() => openEdit(item)}
+                            type="button"
+                          >
+                            <Pencil className="size-4" />
+                          </button>
+                          <button
+                            aria-label={`Move ${item.name} to Trash`}
+                            className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                            onClick={() => void handleDelete(item)}
+                            type="button"
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full text-left">
                   <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
                     <tr>
