@@ -11,8 +11,9 @@ import {
 export default function FinerDetails() {
   return (
     <section
+      id="finer-details"
       aria-labelledby="finer-details-heading"
-      className="bg-white px-5 py-8 sm:px-6 sm:py-12 lg:px-[10.25vw] lg:py-24"
+      className="scroll-mt-15 bg-white px-5 py-8 sm:px-6 sm:py-12 lg:scroll-mt-17 lg:px-[10.25vw] lg:py-24 xl:scroll-mt-22"
     >
       <Typography
         as="p"

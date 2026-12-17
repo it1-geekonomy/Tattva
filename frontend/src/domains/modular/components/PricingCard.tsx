@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Check } from "lucide-react";
 import Typography from "@/lib/Typography";
@@ -5,7 +7,13 @@ import { cn } from "@/lib/utils";
 import type { Package } from "../constants/home";
 import { MODULAR_BUTTON } from "../constants/styles";
 
-export default function PricingCard({ plan }: { plan: Package }) {
+export default function PricingCard({
+  plan,
+  scrollTargetId,
+}: {
+  plan: Package;
+  scrollTargetId?: string;
+}) {
   const { name, bedrooms, price, heading, features, featured } = plan;
 
   return (
@@ -113,6 +121,22 @@ export default function PricingCard({ plan }: { plan: Package }) {
       </ul>
 
       <Link
+        href="/pricing"
+        aria-label={`Explore ${name} package`}
+        onClick={
+          scrollTargetId
+            ? (event) => {
+                event.preventDefault();
+                const reduceMotion = window.matchMedia(
+                  "(prefers-reduced-motion: reduce)"
+                ).matches;
+                document.getElementById(scrollTargetId)?.scrollIntoView({
+                  behavior: reduceMotion ? "auto" : "smooth",
+                  block: "start",
+                });
+              }
+            : undefined
+        }
         className={cn(
           MODULAR_BUTTON,
           "mt-auto w-full font-medium",
@@ -120,8 +144,6 @@ export default function PricingCard({ plan }: { plan: Package }) {
             ? "bg-white p-[1.15em] text-[#242424]"
             : "bg-[#71233a]"
         )}
-        aria-label={`Explore ${name} package`}
-        href="/pricing"
       >
         <Typography as="span" variant="h3" className="font-semibold text-inherit">
           Explore Package

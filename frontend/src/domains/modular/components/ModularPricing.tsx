@@ -11,6 +11,7 @@ export type ModularPricingProps = {
   eyebrowClassName?: string;
   headingClassName?: string;
   disclaimer?: ReactNode | readonly string[];
+  packageTargetId?: string;
 };
 
 export default function ModularPricing({
@@ -20,6 +21,7 @@ export default function ModularPricing({
   eyebrowClassName,
   headingClassName,
   disclaimer,
+  packageTargetId,
 }: ModularPricingProps) {
   return (
     <section
@@ -56,7 +58,11 @@ export default function ModularPricing({
         </Typography>
         <div className="mx-auto grid w-full max-w-lg grid-cols-1 items-center gap-6 text-left lg:max-w-none lg:grid-cols-[1fr_1.44fr_1fr] lg:gap-5 xl:gap-[2vw]">
           {packages.map((plan) => (
-            <PricingCard key={plan.name} plan={plan} />
+            <PricingCard
+              key={plan.name}
+              plan={plan}
+              scrollTargetId={packageTargetId}
+            />
           ))}
         </div>
         {disclaimer ? (
