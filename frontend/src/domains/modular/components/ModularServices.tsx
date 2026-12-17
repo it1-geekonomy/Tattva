@@ -1,8 +1,72 @@
 import Image from "next/image";
-import Typography from "@/lib/Typography";
+import Link from "next/link";
+import Typography, { type TypographyVariant } from "@/lib/Typography";
 import { cn } from "@/lib/utils";
 import { services } from "../constants/home";
 import { MODULAR_SPLIT } from "../constants/styles";
+
+export interface ModularServiceCardsProps {
+  className?: string;
+  titleVariant?: TypographyVariant;
+  titleClassName?: string;
+  descriptionVariant?: TypographyVariant;
+  descriptionClassName?: string;
+}
+
+/** Responsive 2-column service card grid with bottom gradient overlay. */
+export function ModularServiceCards({
+  className,
+  titleVariant = "title-24-regular",
+  titleClassName = "font-medium text-inherit",
+  descriptionVariant = "body-14-light",
+  descriptionClassName = "mt-[0.1rem] font-normal text-white sm:mt-[1.08em]",
+}: ModularServiceCardsProps) {
+  return (
+    <div
+      className={cn(
+        "grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-1.5",
+        className,
+      )}
+    >
+      {services.map(({ name, copy, asset, alt, href }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-label={name}
+          className="group relative isolate grid aspect-[1.92] min-w-0 items-end overflow-hidden bg-tattva-ink text-center text-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white sm:text-right"
+        >
+          <Image
+            fill
+            src={`/images/modular/${asset}`}
+            alt={alt}
+            sizes="(max-width: 48rem) 92vw, 44vw"
+            className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_30%,rgba(0,0,0,0.78)_100%)]"
+          />
+          <div className="relative z-10 min-w-0 px-3 py-[0.65rem] sm:px-[2vw] sm:py-[1.3vw]">
+            <Typography
+              as="h3"
+              variant={titleVariant}
+              className={titleClassName}
+            >
+              {name}
+            </Typography>
+            <Typography
+              as="p"
+              variant={descriptionVariant}
+              className={descriptionClassName}
+            >
+              {copy}
+            </Typography>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export default function ModularServices() {
   return (
@@ -50,41 +114,7 @@ export default function ModularServices() {
           </div>
         </div>
 
-      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-1.5">
-        {services.map(({ name, copy, asset }) => (
-          <article
-            key={name}
-            className="relative grid aspect-[1.92] items-end text-center text-white sm:text-right"
-          >
-            <Image
-              fill
-              src={`/images/modular/${asset}`}
-              alt=""
-              sizes="(max-width: 48rem) 92vw, 44vw"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_30%,rgba(0,0,0,0.78)_100%)]"
-            />
-            <div className="relative z-10 px-3 py-[0.65rem] sm:px-[2vw] sm:py-[1.3vw]">
-              <Typography
-                as="h3"
-                variant="title-24-regular"
-                className="text-inherit"
-              >
-                {name}
-              </Typography>
-              <Typography
-                as="p"
-                variant="body-14-light"
-                className="mt-[0.1rem] text-white sm:mt-[1.08em]"
-              >
-                {copy}
-              </Typography>
-            </div>
-          </article>
-        ))}
-        </div>
+        <ModularServiceCards />
       </div>
     </section>
   );
