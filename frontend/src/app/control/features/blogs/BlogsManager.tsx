@@ -9,6 +9,11 @@ import {
 } from "react";
 import { FileText, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import {
+  CONTENT_STATUS_OPTIONS,
+  ControlSelect,
+} from "../../components/ControlSelect";
 import { ImageUploadField } from "../../components/ImageUploadField";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { BlogCategoriesSection } from "./BlogCategoriesSection";
@@ -144,6 +149,7 @@ export function BlogsManager() {
 }
 
 function BlogsManagerContent() {
+  const confirm = useConfirm();
   const { action, editId, tab, listMode, setQueryParams } =
     useCmsRouteParams();
   const activeTab: "blogs" | "categories" =
@@ -495,7 +501,7 @@ function BlogsManagerContent() {
   }
 
   async function handleDelete(item: BlogPost) {
-    if (!window.confirm(`Move "${item.title}" to Trash?`)) return;
+    if (!(await confirm(`Move "${item.title}" to Trash?`))) return;
     setErrorMessage("");
     setSuccessMessage("");
     try {
@@ -526,6 +532,55 @@ function BlogsManagerContent() {
     }
   }
 
+  const sectionTabs = (
+    <div
+      aria-label="Blogs section"
+      className="inline-flex w-auto self-start rounded-md border border-[#e6dfe0] bg-white p-1"
+      role="tablist"
+    >
+      <button
+        aria-selected={activeTab === "blogs"}
+        className={`rounded px-2.5 py-1.5 text-center text-xs font-medium transition sm:px-3.5 sm:text-sm ${
+          activeTab === "blogs"
+            ? "bg-[#f8eef1] text-[#921f40]"
+            : "text-[#716a6c] hover:bg-[#faf8f8]"
+        }`}
+        onClick={() => {
+          setQueryParams({
+            tab: null,
+            action: null,
+            id: null,
+            mode: null,
+          });
+        }}
+        role="tab"
+        type="button"
+      >
+        Blogs
+      </button>
+      <button
+        aria-selected={activeTab === "categories"}
+        className={`rounded px-2.5 py-1.5 text-center text-xs font-medium transition sm:px-3.5 sm:text-sm ${
+          activeTab === "categories"
+            ? "bg-[#f8eef1] text-[#921f40]"
+            : "text-[#716a6c] hover:bg-[#faf8f8]"
+        }`}
+        onClick={() => {
+          setQueryParams({
+            tab: "categories",
+            action: null,
+            id: null,
+            mode: null,
+          });
+        }}
+        role="tab"
+        type="button"
+      >
+        Blog categories
+      </button>
+    </div>
+  );
+
   return (
     <>
       <CmsCollectionHeader
@@ -548,77 +603,30 @@ function BlogsManagerContent() {
         title="Blogs"
       />
 
-      {!(activeTab === "categories" ? isCategoryFormOpen : isFormOpen) ? (
-        <div
-          aria-label="Blogs section"
-          className="mt-6 flex flex-wrap items-center gap-3"
-        >
-          <div
-            className="inline-flex rounded-md border border-[#e6dfe0] bg-white p-1"
-            role="tablist"
-          >
-            <button
-              aria-selected={activeTab === "blogs"}
-              className={`rounded px-4 py-2 text-sm font-medium ${
-                activeTab === "blogs"
-                  ? "bg-[#f8eef1] text-[#921f40]"
-                  : "text-[#716a6c] hover:bg-[#faf8f8]"
-              }`}
-              onClick={() => {
-                setQueryParams({
-                  tab: null,
-                  action: null,
-                  id: null,
-                  mode: null,
-                });
-              }}
-              role="tab"
-              type="button"
-            >
-              Blogs
-            </button>
-            <button
-              aria-selected={activeTab === "categories"}
-              className={`rounded px-4 py-2 text-sm font-medium ${
-                activeTab === "categories"
-                  ? "bg-[#f8eef1] text-[#921f40]"
-                  : "text-[#716a6c] hover:bg-[#faf8f8]"
-              }`}
-              onClick={() => {
-                setQueryParams({
-                  tab: "categories",
-                  action: null,
-                  id: null,
-                  mode: null,
-                });
-              }}
-              role="tab"
-              type="button"
-            >
-              Blog categories
-            </button>
-          </div>
-        </div>
-      ) : null}
-
       {activeTab === "categories" ? (
-        <BlogCategoriesSection onCategoriesChanged={() => void loadCategories()} />
+        <BlogCategoriesSection
+          onCategoriesChanged={() => void loadCategories()}
+          tabsSlot={sectionTabs}
+        />
       ) : (
         <>
           {!isFormOpen ? (
             <ListControlsRow>
-              <ListModeToggle
-                label="Blogs list view"
-                listMode={listMode}
-                onChange={(mode) => {
-                  setPage(1);
-                  setQueryParams({
-                    mode: mode === "trash" ? "trash" : null,
-                    action: null,
-                    id: null,
-                  });
-                }}
-              />
+              <div className="order-1 flex w-full flex-wrap items-center justify-between gap-2 xl:w-auto xl:shrink-0 xl:justify-start">
+                {sectionTabs}
+                <ListModeToggle
+                  label="Blogs list view"
+                  listMode={listMode}
+                  onChange={(mode) => {
+                    setPage(1);
+                    setQueryParams({
+                      mode: mode === "trash" ? "trash" : null,
+                      action: null,
+                      id: null,
+                    });
+                  }}
+                />
+              </div>
               <ListFilterBar
                 onSearchChange={(value) => {
                   setSearchQuery(value);
@@ -637,22 +645,23 @@ function BlogsManagerContent() {
                 status={statusFilter}
               >
                 {listMode === "active" ? (
-                  <select
-                    aria-label="Filter by category"
-                    className="h-10 rounded-md border border-[#e6dfe0] bg-white px-3 text-sm text-[#383234] focus:border-[#ac2a4e] focus:outline-none"
-                    onChange={(e) => {
-                      setCategoryFilter(e.target.value);
+                  <ControlSelect
+                    ariaLabel="Filter by category"
+                    buttonClassName="h-9 w-full min-w-0 sm:h-10 sm:min-w-[10.5rem]"
+                    className="min-w-0 w-full sm:w-auto"
+                    onChange={(nextValue) => {
+                      setCategoryFilter(nextValue);
                       setPage(1);
                     }}
+                    options={[
+                      { value: "", label: "All categories" },
+                      ...categories.map((cat) => ({
+                        value: cat.id,
+                        label: cat.name,
+                      })),
+                    ]}
                     value={categoryFilter}
-                  >
-                    <option value="">All categories</option>
-                    {categories.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 ) : null}
               </ListFilterBar>
             </ListControlsRow>
@@ -754,21 +763,22 @@ function BlogsManagerContent() {
                   </button>
                 </div>
               ) : (
-                <select
-                  className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
-                  onChange={(e) =>
-                    setForm((c) => ({ ...c, categoryId: e.target.value }))
+                <ControlSelect
+                  ariaLabel="Category"
+                  className="mt-2"
+                  onChange={(nextValue) =>
+                    setForm((c) => ({ ...c, categoryId: nextValue }))
                   }
+                  options={[
+                    { value: "", label: "Select category" },
+                    ...categories.map((cat) => ({
+                      value: cat.id,
+                      label: cat.name,
+                    })),
+                  ]}
                   required
                   value={form.categoryId}
-                >
-                  <option value="">Select category</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
+                />
               )}
             </div>
             <label className="text-sm font-medium text-[#383234]">
@@ -797,20 +807,18 @@ function BlogsManagerContent() {
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Status
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize"
-                onChange={(e) =>
+              <ControlSelect
+                ariaLabel="Status"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setForm((c) => ({
                     ...c,
-                    status: e.target.value as ContentStatus,
+                    status: nextValue as ContentStatus,
                   }))
                 }
+                options={CONTENT_STATUS_OPTIONS}
                 value={form.status}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
-              </select>
+              />
             </label>
             <label className="text-sm font-medium text-[#383234] sm:col-span-2">
               Short description (optional)
@@ -1010,16 +1018,16 @@ function BlogsManagerContent() {
                 ))}
               </div>
             ) : null}
-            <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2">
               <button
-                className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
+                className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium"
                 onClick={closeForm}
                 type="button"
               >
                 Cancel
               </button>
               <button
-                className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60 sm:w-auto"
+                className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60"
                 disabled={isSaving}
                 type="submit"
               >
@@ -1071,7 +1079,58 @@ function BlogsManagerContent() {
             />
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="divide-y divide-[#f0ebeb] lg:hidden">
+                {blogs.map((item) => (
+                  <article className="space-y-3 p-4" key={item.id}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-semibold text-[#332e30]">
+                          {item.title}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#716a6c]">
+                          <StatusBadge status={item.status} />
+                          <span>{item.categoryName}</span>
+                          {item.blogDate ? <span>· {item.blogDate}</span> : null}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {listMode === "trash" ? (
+                          <button
+                            aria-label={`Restore ${item.title}`}
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                            disabled={restoringId === item.id}
+                            onClick={() => void handleRestore(item)}
+                            type="button"
+                          >
+                            <RotateCcw className="size-4" />
+                            Restore
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              aria-label={`Edit ${item.title}`}
+                              className="grid size-9 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                              onClick={() => openEditForm(item)}
+                              type="button"
+                            >
+                              <Pencil className="size-4" />
+                            </button>
+                            <button
+                              aria-label={`Move ${item.title} to Trash`}
+                              className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                              onClick={() => void handleDelete(item)}
+                              type="button"
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full table-fixed text-left">
                   <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
                     <tr>

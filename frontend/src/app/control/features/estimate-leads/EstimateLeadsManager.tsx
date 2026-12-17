@@ -9,6 +9,8 @@ import {
 } from "react";
 import { Mail, Pencil, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import { ControlSelect } from "../../components/ControlSelect";
 import {
   CmsCollectionHeader,
   EmptyListState,
@@ -92,6 +94,7 @@ export function EstimateLeadsManager() {
 }
 
 function EstimateLeadsManagerContent() {
+  const confirm = useConfirm();
   const { action, editId, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -265,7 +268,13 @@ function EstimateLeadsManagerContent() {
   }
 
   async function handleDelete(item: EstimateLead) {
-    if (!window.confirm(`Delete estimate lead from "${item.fullName}"?`)) {
+    if (
+      !(await confirm({
+        title: "Delete estimate lead",
+        message: `Delete estimate lead from "${item.fullName}"?`,
+        confirmLabel: "Delete",
+      }))
+    ) {
       return;
     }
     setErrorMessage("");
@@ -304,19 +313,21 @@ function EstimateLeadsManagerContent() {
           search={searchQuery}
           searchPlaceholder="Search leads by name, email, phone..."
         >
-          <select
-            aria-label="Filter by form type"
-            className="h-10 rounded-md border border-[#e6dfe0] bg-white px-3 text-sm text-[#383234] focus:border-[#ac2a4e] focus:outline-none"
-            onChange={(e) => {
-              setFormTypeFilter(e.target.value);
+          <ControlSelect
+            ariaLabel="Filter by form type"
+            buttonClassName="h-9 min-w-[8.5rem] sm:h-10 sm:min-w-[9.5rem]"
+            className="w-auto"
+            onChange={(nextValue) => {
+              setFormTypeFilter(nextValue);
               setPage(1);
             }}
+            options={[
+              { value: "", label: "All form types" },
+              { value: "NORMAL", label: "Normal" },
+              { value: "DETAILED", label: "Detailed" },
+            ]}
             value={formTypeFilter}
-          >
-            <option value="">All form types</option>
-            <option value="NORMAL">Normal</option>
-            <option value="DETAILED">Detailed</option>
-          </select>
+          />
         </ListFilterBar>
       </ListControlsRow>
 
@@ -389,19 +400,21 @@ function EstimateLeadsManagerContent() {
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Form type
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize"
-                onChange={(e) =>
+              <ControlSelect
+                ariaLabel="Form type"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setForm((c) => ({
                     ...c,
-                    formType: e.target.value as EstimateFormType,
+                    formType: nextValue as EstimateFormType,
                   }))
                 }
+                options={[
+                  { value: "normal", label: "Normal" },
+                  { value: "calculator", label: "Calculator" },
+                ]}
                 value={form.formType}
-              >
-                <option value="normal">Normal</option>
-                <option value="calculator">Calculator</option>
-              </select>
+              />
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Project type
@@ -449,16 +462,16 @@ function EstimateLeadsManagerContent() {
                 value={form.message}
               />
             </label>
-            <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2">
               <button
-                className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
+                className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium"
                 onClick={closeForm}
                 type="button"
               >
                 Cancel
               </button>
               <button
-                className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60 sm:w-auto"
+                className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60"
                 disabled={isSaving}
                 type="submit"
               >
@@ -497,7 +510,52 @@ function EstimateLeadsManagerContent() {
             />
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="divide-y divide-[#f0ebeb] lg:hidden">
+                {leads.map((item) => (
+                  <article className="space-y-2.5 p-4" key={item.id}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-[#332e30]">
+                          {item.fullName}
+                        </p>
+                        <p className="truncate text-xs text-[#554d4f]">
+                          {item.email}
+                        </p>
+                        {item.phone ? (
+                          <p className="text-xs text-[#8b8285]">{item.phone}</p>
+                        ) : null}
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#716a6c]">
+                          <StatusBadge status={item.formType} />
+                          {item.projectType ? <span>{item.projectType}</span> : null}
+                          {item.projectLocation ? (
+                            <span>· {item.projectLocation}</span>
+                          ) : null}
+                          {item.createdAt ? <span>· {item.createdAt}</span> : null}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          aria-label={`Edit ${item.fullName}`}
+                          className="grid size-9 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                          onClick={() => openEditForm(item)}
+                          type="button"
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                        <button
+                          aria-label={`Delete ${item.fullName}`}
+                          className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                          onClick={() => void handleDelete(item)}
+                          type="button"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full text-left">
                   <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
                     <tr>

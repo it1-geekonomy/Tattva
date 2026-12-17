@@ -9,6 +9,11 @@ import {
 } from "react";
 import { FileText, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import {
+  CONTENT_STATUS_OPTIONS,
+  ControlSelect,
+} from "../../components/ControlSelect";
 import {
   ListControlsRow,
   ListFilterBar,
@@ -107,6 +112,7 @@ function LegalDocumentsContent({
   documentType,
   pageTitle,
 }: LegalDocumentsManagerProps) {
+  const confirm = useConfirm();
   const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -289,7 +295,15 @@ function LegalDocumentsContent({
   }
 
   async function deleteDocument(document: LegalDocument) {
-    if (!window.confirm(`Delete “${document.title}”?`)) return;
+    if (
+      !(await confirm({
+        title: "Delete document",
+        message: `Delete “${document.title}”?`,
+        confirmLabel: "Delete",
+      }))
+    ) {
+      return;
+    }
 
     setErrorMessage("");
     setSuccessMessage("");
@@ -332,39 +346,39 @@ function LegalDocumentsContent({
 
   return (
     <>
-      <header className="flex flex-wrap items-start justify-between gap-5">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#685989]">
-            Common · Both website experiences
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#292526] sm:text-3xl">
+      <header>
+        <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#685989]">
+          Common · Both website experiences
+        </p>
+        <div className="mt-1.5 flex items-center justify-between gap-3 sm:mt-2">
+          <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-[#292526] sm:text-3xl">
             {pageTitle}
           </h1>
-          <p className="mt-2 text-sm text-[#777173]">
-            Manage the document shared by the Premium and Modular websites.
-          </p>
+          {listMode === "active" && !isFormOpen ? (
+            <button
+              className="inline-flex h-9 w-auto shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#ac2a4e] px-3 text-xs font-semibold text-white transition hover:bg-[#8f1f3e] sm:h-10 sm:gap-2 sm:px-4 sm:text-sm"
+              onClick={openCreateForm}
+              type="button"
+            >
+              <Plus className="size-4" />
+              Add document
+            </button>
+          ) : null}
         </div>
-        {listMode === "active" && !isFormOpen ? (
-          <button
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#8f1f3e] sm:w-auto"
-            onClick={openCreateForm}
-            type="button"
-          >
-            <Plus className="size-4" />
-            Add document
-          </button>
-        ) : null}
+        <p className="mt-1.5 text-sm text-[#777173] sm:mt-2">
+          Manage the document shared by the Premium and Modular websites.
+        </p>
       </header>
 
       <ListControlsRow hidden={isFormOpen}>
         <div
           aria-label="Document list view"
-          className="inline-flex self-start rounded-md border border-[#e6dfe0] bg-white p-1"
+          className="order-1 inline-flex w-auto self-start rounded-md border border-[#e6dfe0] bg-white p-1"
           role="group"
         >
         <button
           aria-pressed={listMode === "active"}
-          className={`rounded px-4 py-2 text-sm font-medium ${
+          className={`inline-flex items-center justify-center rounded px-4 py-2 text-sm font-medium ${
             listMode === "active"
               ? "bg-[#f8eef1] text-[#921f40]"
               : "text-[#716a6c] hover:bg-[#faf8f8]"
@@ -379,7 +393,7 @@ function LegalDocumentsContent({
         </button>
         <button
           aria-pressed={listMode === "trash"}
-          className={`inline-flex items-center gap-2 rounded px-4 py-2 text-sm font-medium ${
+          className={`inline-flex items-center justify-center gap-2 rounded px-4 py-2 text-sm font-medium ${
             listMode === "trash"
               ? "bg-[#f8eef1] text-[#921f40]"
               : "text-[#716a6c] hover:bg-[#faf8f8]"
@@ -474,17 +488,15 @@ function LegalDocumentsContent({
               </label>
               <label className="text-sm font-medium text-[#383234]">
                 Status
-                <select
-                  className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize outline-none focus:border-[#ac2a4e] focus:ring-2 focus:ring-[#ac2a4e]/10"
-                  onChange={(event) =>
-                    setStatus(event.target.value as LegalDocumentStatus)
+                <ControlSelect
+                  ariaLabel="Status"
+                  className="mt-2"
+                  onChange={(nextValue) =>
+                    setStatus(nextValue as LegalDocumentStatus)
                   }
+                  options={CONTENT_STATUS_OPTIONS}
                   value={status}
-                >
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
-                  <option value="archived">Archived</option>
-                </select>
+                />
               </label>
             </div>
             <label className="block text-sm font-medium text-[#383234]">
@@ -496,16 +508,16 @@ function LegalDocumentsContent({
                 Format headings, lists, quotes, and emphasis using the toolbar.
               </span>
             </label>
-            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2.5">
               <button
-                className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium text-[#554d4f] hover:bg-[#faf8f8] sm:w-auto"
+                className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium text-[#554d4f] hover:bg-[#faf8f8]"
                 onClick={closeForm}
                 type="button"
               >
                 Cancel
               </button>
               <button
-                className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={isSaving}
                 type="submit"
               >

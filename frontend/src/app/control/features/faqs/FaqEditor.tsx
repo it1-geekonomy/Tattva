@@ -2,6 +2,10 @@
 
 import type { FormEventHandler } from "react";
 import { Plus, X } from "lucide-react";
+import {
+  CONTENT_STATUS_OPTIONS,
+  ControlSelect,
+} from "../../components/ControlSelect";
 import type { SiteType } from "../../lib/collections";
 import type {
   ContentStatus,
@@ -183,28 +187,26 @@ export function FaqEditor({
         )}
         <label className="text-sm font-medium text-[#383234]">
           Status
-          <select
-            className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize"
-            onChange={(event) =>
-              onChangeField("status", event.target.value as ContentStatus)
+          <ControlSelect
+            ariaLabel="Status"
+            className="mt-2"
+            onChange={(nextValue) =>
+              onChangeField("status", nextValue as ContentStatus)
             }
+            options={CONTENT_STATUS_OPTIONS}
             value={form.status}
-          >
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-            <option value="archived">Archived</option>
-          </select>
+          />
         </label>
-        <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2">
           <button
-            className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
+            className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium"
             onClick={onClose}
             type="button"
           >
             Cancel
           </button>
           <button
-            className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto"
+            className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
             disabled={isSaving}
             type="submit"
           >

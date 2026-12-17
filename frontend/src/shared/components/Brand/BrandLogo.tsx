@@ -4,6 +4,35 @@ import { fontMontblanc, fontMontserrat } from "@/lib/fonts";
 import Typography from "@/lib/Typography";
 import { cn } from "@/lib/utils";
 
+export function BrandMark({
+  dark = false,
+  bordered = true,
+}: {
+  dark?: boolean;
+  bordered?: boolean;
+}) {
+  return (
+    <span
+      className={cn(
+        "flex h-[2.43rem] w-[1.79625rem] shrink-0 items-center justify-center",
+        bordered &&
+          (dark
+            ? "border-[0.04rem] border-[#949494]"
+            : "border border-[#494949]")
+      )}
+    >
+      <Image
+        src="/Logo.svg"
+        alt="Tattva Lifespaces logo"
+        width={28}
+        height={40}
+        priority
+        className={cn("h-[2.125rem] w-[1.5rem] object-contain", dark && "brightness-150")}
+      />
+    </span>
+  );
+}
+
 export default function BrandLogo({
   dark = false,
   bordered = true,
@@ -17,24 +46,7 @@ export default function BrandLogo({
       aria-label="Tattva Lifespaces home"
       className="flex shrink-0 items-center gap-2 lg:justify-self-start"
     >
-      <span
-        className={cn(
-          "flex h-[2.43rem] w-[1.79625rem] shrink-0 items-center justify-center",
-          bordered &&
-            (dark
-              ? "border-[0.04rem] border-[#949494]"
-              : "border border-[#494949]")
-        )}
-      >
-        <Image
-          src="/Logo.svg"
-          alt="Tattva Lifespaces logo"
-          width={28}
-          height={40}
-          priority
-          className={cn("h-[2.125rem] w-[1.5rem] object-contain", dark && "brightness-150")}
-        />
-      </span>
+      <BrandMark dark={dark} bordered={bordered} />
       <span className="flex flex-col items-start text-left">
         <Typography
           variant="brand-wordmark"

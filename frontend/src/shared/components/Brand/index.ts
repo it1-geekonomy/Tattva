@@ -1,2 +1,3 @@
-import BrandLogo from "./BrandLogo";
-export { BrandLogo };
+import BrandLogo, { BrandMark } from "./BrandLogo";
+
+export { BrandLogo, BrandMark };

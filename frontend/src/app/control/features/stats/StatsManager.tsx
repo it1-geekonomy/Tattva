@@ -9,6 +9,11 @@ import {
 } from "react";
 import { BarChart3, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
+import { useConfirm } from "../../components/ControlConfirmDialog";
+import {
+  CONTENT_STATUS_OPTIONS,
+  ControlSelect,
+} from "../../components/ControlSelect";
 import {
   CmsCollectionHeader,
   EmptyListState,
@@ -85,6 +90,7 @@ export function StatsManager() {
 }
 
 function StatsManagerContent() {
+  const confirm = useConfirm();
   const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
@@ -262,7 +268,7 @@ function StatsManagerContent() {
   }
 
   async function handleDelete(item: HomeStat) {
-    if (!window.confirm(`Move "${item.label}" to Trash?`)) return;
+    if (!(await confirm(`Move "${item.label}" to Trash?`))) return;
     setErrorMessage("");
     setSuccessMessage("");
     try {
@@ -406,19 +412,21 @@ function StatsManagerContent() {
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Section type
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm"
-                onChange={(e) =>
+              <ControlSelect
+                ariaLabel="Section type"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setForm((c) => ({
                     ...c,
-                    type: e.target.value as StatType,
+                    type: nextValue as StatType,
                   }))
                 }
+                options={[
+                  { value: "home", label: "Home" },
+                  { value: "about", label: "About" },
+                ]}
                 value={form.type}
-              >
-                <option value="home">Home</option>
-                <option value="about">About</option>
-              </select>
+              />
             </label>
             <label className="text-sm font-medium text-[#383234]">
               Display order
@@ -435,31 +443,29 @@ function StatsManagerContent() {
             </label>
             <label className="text-sm font-medium text-[#383234] sm:col-span-2">
               Status
-              <select
-                className="mt-2 h-11 w-full rounded-md border border-[#e7e1e2] bg-white px-3 text-sm capitalize"
-                onChange={(e) =>
+              <ControlSelect
+                ariaLabel="Status"
+                className="mt-2"
+                onChange={(nextValue) =>
                   setForm((c) => ({
                     ...c,
-                    status: e.target.value as ContentStatus,
+                    status: nextValue as ContentStatus,
                   }))
                 }
+                options={CONTENT_STATUS_OPTIONS}
                 value={form.status}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
-              </select>
+              />
             </label>
-            <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2">
               <button
-                className="w-full rounded-md border border-[#e6dfe0] px-4 py-2.5 text-sm font-medium sm:w-auto"
+                className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium"
                 onClick={closeForm}
                 type="button"
               >
                 Cancel
               </button>
               <button
-                className="w-full rounded-md bg-[#ac2a4e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60 sm:w-auto"
+                className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60"
                 disabled={isSaving}
                 type="submit"
               >
@@ -503,7 +509,61 @@ function StatsManagerContent() {
             />
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="divide-y divide-[#f0ebeb] lg:hidden">
+                {items.map((item) => (
+                  <article className="space-y-2 p-4" key={item.id}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-[#332e30]">
+                          {item.statValue}{" "}
+                          <span className="font-normal text-[#554d4f]">
+                            — {item.label}
+                          </span>
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#716a6c]">
+                          <StatusBadge status={item.status} />
+                          <span className="capitalize">{item.type}</span>
+                          <span>· Order {item.displayOrder}</span>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {listMode === "trash" ? (
+                          <button
+                            aria-label={`Restore ${item.label}`}
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                            disabled={restoringId === item.id}
+                            onClick={() => void handleRestore(item)}
+                            type="button"
+                          >
+                            <RotateCcw className="size-4" />
+                            Restore
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              aria-label={`Edit ${item.label}`}
+                              className="grid size-9 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                              onClick={() => openEditForm(item)}
+                              type="button"
+                            >
+                              <Pencil className="size-4" />
+                            </button>
+                            <button
+                              aria-label={`Move ${item.label} to Trash`}
+                              className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                              onClick={() => void handleDelete(item)}
+                              type="button"
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full text-left">
                   <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
                     <tr>

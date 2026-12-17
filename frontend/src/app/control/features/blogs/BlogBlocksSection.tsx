@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Layers, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useConfirm } from "../../components/ControlConfirmDialog";
 import { ImageUploadField } from "../../components/ImageUploadField";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { adminApi, isRecord } from "../../lib/admin-api";
@@ -62,6 +63,7 @@ export function BlogBlocksSection({
   const [blockImage, setBlockImage] = useState<File | null>(null);
   const [removeBlockImage, setRemoveBlockImage] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const confirm = useConfirm();
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -176,7 +178,15 @@ export function BlogBlocksSection({
   }
 
   async function handleDelete(block: BlogBlockItem) {
-    if (!window.confirm(`Delete content block "${block.heading}"?`)) return;
+    if (
+      !(await confirm({
+        title: "Delete content block",
+        message: `Delete content block "${block.heading}"?`,
+        confirmLabel: "Delete",
+      }))
+    ) {
+      return;
+    }
     setErrorMessage("");
     setSuccessMessage("");
     try {
@@ -316,16 +326,16 @@ export function BlogBlocksSection({
               value={form.imageCaption}
             />
           </label>
-          <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:justify-end">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2">
             <button
-              className="w-full rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium sm:w-auto"
+              className="rounded-md border border-[#e6dfe0] px-4 py-2 text-sm font-medium"
               onClick={closeBlockForm}
               type="button"
             >
               Cancel
             </button>
             <button
-              className="w-full rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60 sm:w-auto"
+              className="rounded-md bg-[#ac2a4e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8f1f3e] disabled:opacity-60"
               disabled={isSaving}
               type="submit"
             >
