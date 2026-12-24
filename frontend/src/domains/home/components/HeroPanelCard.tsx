@@ -61,7 +61,7 @@ export default function HeroPanelCard({
               ? // always compact
                 "w-auto max-w-[calc(100%-1rem)] px-2.5 py-1.5"
               : // below 768px: compact (body-sm) | md and up: original desktop badge
-                "w-auto max-w-[calc(100%-0.5rem)] px-1.5 py-1 md:w-[11.25rem] md:max-w-[calc(100%-1.5rem)] md:overflow-visible md:p-2.5",
+                "w-auto max-w-[calc(100%-0.5rem)] px-1.5 py-1 md:w-[11.25rem] md:max-w-[calc(100%-0.75rem)] md:overflow-visible md:p-2.5",
             showLabel
               ? "visible translate-y-0 opacity-100 shadow-[0_0.375rem_1.125rem_rgba(0,0,0,0.45)]"
               : "invisible translate-y-1.5 opacity-0"
@@ -72,8 +72,8 @@ export default function HeroPanelCard({
             variant="body-sm"
             as="span"
             className={cn(
-              "block max-w-full uppercase tracking-[-0.02em] text-white",
-              !labelVisible && "md:overflow-visible md:text-2xl md:leading-[2.0625rem]"
+              "block max-w-full text-center uppercase tracking-[-0.02em] text-white",
+              !labelVisible && "md:max-w-none md:overflow-visible md:text-2xl md:leading-[2.0625rem]"
             )}
           >
             {panel.label}
