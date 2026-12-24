@@ -59,9 +59,17 @@ export class TestimonialsService {
     return result;
   }
 
-  findAllPublic(): Promise<PrismaTestimonial[]> {
+  findAllPublic() {
     return this.prisma.testimonial.findMany({
       where: { status: PrismaContentStatus.published, deletedAt: null },
+      select: {
+        id: true,
+        clientName: true,
+        projectName: true,
+        message: true,
+        clientImageUrl: true,
+        testimonialImageUrl: true,
+      },
       orderBy: [{ createdAt: 'desc' }],
     });
   }

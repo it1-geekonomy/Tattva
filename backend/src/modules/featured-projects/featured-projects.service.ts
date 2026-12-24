@@ -100,9 +100,16 @@ export class FeaturedProjectsService {
     }
   }
 
-  async findAllPublic(): Promise<PrismaFeaturedProject[]> {
+  async findAllPublic() {
     return this.prisma.featuredProject.findMany({
       where: { status: PrismaContentStatus.published, deletedAt: null },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        location: true,
+        cardImageUrl: true,
+      },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'desc' }],
     });
   }

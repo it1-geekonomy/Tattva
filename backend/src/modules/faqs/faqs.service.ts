@@ -43,7 +43,7 @@ export class FaqsService {
     return saved;
   }
 
-  findAllPublic(siteType?: SiteType): Promise<PrismaFaq[]> {
+  findAllPublic(siteType?: SiteType) {
     const where: Prisma.FaqWhereInput = {
       status: PrismaContentStatus.published,
       deletedAt: null,
@@ -55,6 +55,11 @@ export class FaqsService {
 
     return this.prisma.faq.findMany({
       where,
+      select: {
+        id: true,
+        question: true,
+        answer: true,
+      },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
     });
   }
