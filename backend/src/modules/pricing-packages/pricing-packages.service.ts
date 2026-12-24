@@ -30,6 +30,15 @@ export class PricingPackagesService {
   findAllPublic() {
     return this.prisma.pricingPackage.findMany({
       where: { status: true },
+      select: {
+        id: true,
+        name: true,
+        bhkType: true,
+        description: true,
+        startingPrice: true,
+        isPopular: true,
+        packageHighlights: true,
+      },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
   }
