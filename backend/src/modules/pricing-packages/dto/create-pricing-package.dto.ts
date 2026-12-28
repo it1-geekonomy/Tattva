@@ -8,6 +8,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
   ValidateNested,
@@ -38,10 +39,13 @@ export class PricingPackageItemDto {
   @MaxLength(255)
   description?: string;
 
-  @ApiProperty({ example: 385000 })
+  @ApiProperty({ example: 385000, maximum: 9999999999.99 })
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
+  @Min(0, { message: 'Starting price must be at least 0' })
+  @Max(9999999999.99, {
+    message: 'Starting price must not exceed 9,999,999,999.99',
+  })
   startingPrice!: number;
 
   @ApiPropertyOptional({ default: false })
@@ -54,8 +58,8 @@ export class PricingPackageItemDto {
     example: ['Modular Kitchen', 'Bedroom Wardrobes'],
   })
   @IsArray()
-  @ArrayMinSize(1)
-  @IsString({ each: true })
+  @ArrayMinSize(1, { message: 'add at least one package highlight' })
+  @IsString({ each: true, message: 'Each package highlight must be text' })
   packageHighlights!: string[];
 
   @ApiPropertyOptional({ default: true })

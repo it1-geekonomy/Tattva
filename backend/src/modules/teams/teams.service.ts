@@ -60,9 +60,15 @@ export class TeamsService {
     }
   }
 
-  findAllPublic(): Promise<PrismaTeam[]> {
+  findAllPublic() {
     return this.prisma.team.findMany({
       where: { status: PrismaContentStatus.published, deletedAt: null },
+      select: {
+        id: true,
+        fullName: true,
+        designation: true,
+        teamImageUrl: true,
+      },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
     });
   }

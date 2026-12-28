@@ -159,9 +159,7 @@ export class BlogsService {
     }
   }
 
-  async findAllPublic(
-    query: PublicBlogQueryDto,
-  ): Promise<PaginatedResult<PrismaBlog>> {
+  async findAllPublic(query: PublicBlogQueryDto) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const search = query.search?.trim();
@@ -182,7 +180,16 @@ export class BlogsService {
     const [data, total] = await this.prisma.$transaction([
       this.prisma.blog.findMany({
         where,
-        include: { category: CATEGORY_SELECT },
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          shortDescription: true,
+          cardImageUrl: true,
+          blogDate: true,
+          readTimeMinutes: true,
+          category: CATEGORY_SELECT,
+        },
         orderBy: [{ blogDate: 'desc' }, { createdAt: 'desc' }],
         skip: (page - 1) * limit,
         take: limit,
