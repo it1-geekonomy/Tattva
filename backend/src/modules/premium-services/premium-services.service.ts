@@ -91,9 +91,17 @@ export class PremiumServicesService {
     }
   }
 
-  async findAllPublic(): Promise<PrismaPremiumService[]> {
+  async findAllPublic() {
     return this.prisma.premiumService.findMany({
       where: { status: PrismaContentStatus.published, deletedAt: null },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        description: true,
+        cardImageUrl: true,
+        iconUrl: true,
+      },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
     });
   }

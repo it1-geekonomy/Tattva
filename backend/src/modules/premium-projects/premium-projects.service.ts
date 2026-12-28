@@ -96,23 +96,45 @@ export class PremiumProjectsService {
     }
   }
 
-  async findAllPublic(category?: string): Promise<PrismaPremiumProject[]> {
+  async findAllPublic(category?: string) {
     return this.prisma.premiumProject.findMany({
       where: {
         status: PrismaContentStatus.published,
         deletedAt: null,
         ...(category && { category }),
       },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        description: true,
+        cardImageUrl: true,
+        area: true,
+        year: true,
+        location: true,
+        category: true,
+      },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'desc' }],
     });
   }
 
-  async findHomePublic(): Promise<PrismaPremiumProject[]> {
+  async findHomePublic() {
     return this.prisma.premiumProject.findMany({
       where: {
         status: PrismaContentStatus.published,
         showOnHome: true,
         deletedAt: null,
+      },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        description: true,
+        cardImageUrl: true,
+        area: true,
+        year: true,
+        location: true,
+        category: true,
       },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'desc' }],
       take: 5,
