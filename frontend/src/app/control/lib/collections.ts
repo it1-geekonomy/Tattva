@@ -3,6 +3,7 @@ import {
   FolderKanban,
   Image,
   CircleHelp,
+  Mail,
   Quote,
   Settings,
   ShieldCheck,
@@ -179,6 +180,13 @@ export const collectionGroups: CmsCollectionGroup[] = [
         description: "Admin accounts for the CMS.",
         href: "/control/users",
         icon: Users,
+      },
+      {
+        id: "contact-leads",
+        title: "Contact leads",
+        description: "Contact enquiries from both websites.",
+        href: "/control/contact-leads",
+        icon: Mail,
       },
       {
         id: "terms-and-conditions",
