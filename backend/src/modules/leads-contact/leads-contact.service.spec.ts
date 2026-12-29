@@ -2,8 +2,6 @@ import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
-import { ContentStatus as PrismaContentStatus } from '@prisma/client';
-import { ContentStatus } from '../../common/enums/content-status.enum';
 import { SiteType } from '../../common/enums/site-type.enum';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LeadsContactService } from './leads-contact.service';
@@ -30,7 +28,6 @@ describe('LeadsContactService', () => {
     subject: 'Consultation',
     projectType: 'Residential',
     message: 'Please contact me about your services.',
-    status: PrismaContentStatus.draft,
     createdAt: new Date('2026-12-09T10:00:00.000Z'),
     updatedAt: new Date('2026-12-09T10:00:00.000Z'),
     deletedAt: null,
@@ -85,7 +82,7 @@ describe('LeadsContactService', () => {
     });
   });
 
-  it('filters and paginates active leads with siteType, status, and trimmed search', async () => {
+  it('filters and paginates active leads with siteType and trimmed search', async () => {
     prisma.leadsContact.findMany.mock.mockImplementation(async () => [lead]);
     prisma.leadsContact.count.mock.mockImplementation(async () => 21);
 
@@ -93,7 +90,6 @@ describe('LeadsContactService', () => {
       page: 2,
       limit: 10,
       siteType: SiteType.PREMIUM,
-      status: ContentStatus.DRAFT,
       search: '  John  ',
     });
 
@@ -104,7 +100,6 @@ describe('LeadsContactService', () => {
     assert.deepEqual(prisma.leadsContact.findMany.mock.calls[0].arguments[0], {
       where: {
         siteType: 'premium',
-        status: 'draft',
         deletedAt: null,
         OR: [
           { fullName: { contains: 'John', mode: 'insensitive' } },
@@ -140,20 +135,18 @@ describe('LeadsContactService', () => {
     const updated = {
       ...lead,
       fullName: 'Jane Doe',
-      status: PrismaContentStatus.published,
     };
     prisma.leadsContact.findFirst.mock.mockImplementation(async () => lead);
     prisma.leadsContact.update.mock.mockImplementation(async () => updated);
 
     const result = await service.update(lead.id, {
       fullName: 'Jane Doe',
-      status: ContentStatus.PUBLISHED,
     });
 
     assert.deepEqual(result, updated);
     assert.deepEqual(prisma.leadsContact.update.mock.calls[0].arguments[0], {
       where: { id: lead.id },
-      data: { fullName: 'Jane Doe', status: 'published' },
+      data: { fullName: 'Jane Doe' },
     });
   });
 
