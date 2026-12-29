@@ -16,6 +16,7 @@ import {
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiConsumes,
   ApiOperation,
   ApiTags,
@@ -27,6 +28,10 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { type CdnFile } from '../../common/storage/cdn.service';
 import { CreateModularProjectDto } from './dto/create-modular-project.dto';
+import {
+  CreateModularProjectMultipartDto,
+  UpdateModularProjectMultipartDto,
+} from './dto/modular-project-multipart.dto';
 import { QueryModularProjectsDto } from './dto/query-modular-projects.dto';
 import { UpdateModularProjectDto } from './dto/update-modular-project.dto';
 import {
@@ -100,6 +105,7 @@ export class ModularProjectsController {
   @Roles(UserRole.ADMIN)
   @UseInterceptors(AnyFilesInterceptor())
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: CreateModularProjectMultipartDto })
   @ApiOperation({ summary: 'Create modular project (admin)' })
   async create(
     @Body() dto: CreateModularProjectDto,
@@ -144,6 +150,7 @@ export class ModularProjectsController {
   @Roles(UserRole.ADMIN)
   @UseInterceptors(AnyFilesInterceptor())
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UpdateModularProjectMultipartDto })
   @ApiOperation({ summary: 'Update modular project (admin)' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,

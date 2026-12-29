@@ -16,6 +16,7 @@ import {
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiConsumes,
   ApiOperation,
   ApiTags,
@@ -27,6 +28,10 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { type CdnFile } from '../../common/storage/cdn.service';
 import { CreateModularServiceDto } from './dto/create-modular-service.dto';
+import {
+  CreateModularServiceMultipartDto,
+  UpdateModularServiceMultipartDto,
+} from './dto/modular-service-multipart.dto';
 import { QueryModularServicesDto } from './dto/query-modular-services.dto';
 import { UpdateModularServiceDto } from './dto/update-modular-service.dto';
 import {
@@ -89,6 +94,7 @@ export class ModularServicesController {
   @Roles(UserRole.ADMIN)
   @UseInterceptors(AnyFilesInterceptor())
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: CreateModularServiceMultipartDto })
   @ApiOperation({ summary: 'Create modular service (admin)' })
   async create(
     @Body() dto: CreateModularServiceDto,
@@ -133,6 +139,7 @@ export class ModularServicesController {
   @Roles(UserRole.ADMIN)
   @UseInterceptors(AnyFilesInterceptor())
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UpdateModularServiceMultipartDto })
   @ApiOperation({ summary: 'Update modular service (admin)' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
