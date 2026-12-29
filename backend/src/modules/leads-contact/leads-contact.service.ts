@@ -1,9 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import {
-  ContentStatus as PrismaContentStatus,
-  Prisma,
-  SiteType as PrismaSiteType,
-} from '@prisma/client';
+import { Prisma, SiteType as PrismaSiteType } from '@prisma/client';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import {
   buildPaginatedResult,
@@ -42,10 +38,6 @@ export class LeadsContactService {
 
     if (query.siteType) {
       where.siteType = query.siteType as PrismaSiteType;
-    }
-
-    if (query.status) {
-      where.status = query.status as PrismaContentStatus;
     }
 
     if (query.onlyDeleted) {
@@ -111,9 +103,6 @@ export class LeadsContactService {
       data.projectType = dto.projectType || null;
     }
     if (dto.message !== undefined) data.message = dto.message;
-    if (dto.status !== undefined) {
-      data.status = dto.status as PrismaContentStatus;
-    }
 
     return this.prisma.leadsContact.update({
       where: { id },

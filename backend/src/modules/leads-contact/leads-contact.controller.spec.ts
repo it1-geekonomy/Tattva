@@ -19,7 +19,6 @@ const sampleLead = {
   subject: 'Modular Kitchen',
   projectType: 'Apartment',
   message: 'Please contact me about your services.',
-  status: 'draft',
   createdAt: new Date('2026-12-09T10:00:00.000Z'),
   updatedAt: new Date('2026-12-09T10:00:00.000Z'),
   deletedAt: null,
