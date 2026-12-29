@@ -111,6 +111,17 @@ describe('LeadsContactService', () => {
         ],
       },
       orderBy: [{ createdAt: 'desc' }],
+      select: {
+        id: true,
+        siteType: true,
+        fullName: true,
+        email: true,
+        phone: true,
+        subject: true,
+        projectType: true,
+        createdAt: true,
+        deletedAt: true,
+      },
       skip: 10,
       take: 10,
     });

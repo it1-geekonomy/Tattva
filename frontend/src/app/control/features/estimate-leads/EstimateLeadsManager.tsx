@@ -295,12 +295,11 @@ function EstimateLeadsManagerContent() {
   return (
     <>
       <CmsCollectionHeader
-        addLabel="Add lead"
         description="Manage estimate enquiries submitted on the Modular website."
         eyebrow="Modular website"
         eyebrowColorClass="text-[#58715e]"
         onAdd={openCreateForm}
-        showAddButton={!isFormOpen}
+        showAddButton={false}
         title="Estimate leads"
       />
 

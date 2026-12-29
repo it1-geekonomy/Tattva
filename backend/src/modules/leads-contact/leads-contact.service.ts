@@ -28,9 +28,22 @@ export class LeadsContactService {
     });
   }
 
-  async findAll(
-    query: QueryLeadsContactDto,
-  ): Promise<PaginatedResult<Prisma.LeadsContactGetPayload<object>>> {
+  async findAll(query: QueryLeadsContactDto): Promise<
+    PaginatedResult<
+      Pick<
+        Prisma.LeadsContactGetPayload<object>,
+        | 'id'
+        | 'siteType'
+        | 'fullName'
+        | 'email'
+        | 'phone'
+        | 'subject'
+        | 'projectType'
+        | 'createdAt'
+        | 'deletedAt'
+      >
+    >
+  > {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
 
@@ -64,6 +77,17 @@ export class LeadsContactService {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.leadsContact.findMany({
         where,
+        select: {
+          id: true,
+          siteType: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          subject: true,
+          projectType: true,
+          createdAt: true,
+          deletedAt: true,
+        },
         orderBy,
         skip: (page - 1) * limit,
         take: limit,
