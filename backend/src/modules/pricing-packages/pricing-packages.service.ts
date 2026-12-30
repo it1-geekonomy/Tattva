@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreatePricingPackagesDto } from './dto/create-pricing-package.dto';
 import { UpdatePricingPackageDto } from './dto/update-pricing-package.dto';
@@ -29,7 +29,7 @@ export class PricingPackagesService {
 
   findAllPublic() {
     return this.prisma.pricingPackage.findMany({
-      where: { status: true },
+      where: { status: true, deletedAt: null },
       select: {
         id: true,
         name: true,
@@ -43,13 +43,31 @@ export class PricingPackagesService {
     });
   }
 
-  findAll() {
+  findAll(onlyDeleted = false) {
     return this.prisma.pricingPackage.findMany({
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      where: onlyDeleted ? { deletedAt: { not: null } } : { deletedAt: null },
+      orderBy: onlyDeleted
+        ? [{ deletedAt: 'desc' }]
+        : [{ createdAt: 'asc' }, { id: 'asc' }],
     });
   }
 
+  findDeleted() {
+    return this.findAll(true);
+  }
+
+  async findOne(id: string) {
+    const pkg = await this.prisma.pricingPackage.findFirst({
+      where: { id, deletedAt: null },
+    });
+    if (!pkg) {
+      throw new NotFoundException('Pricing package not found');
+    }
+    return pkg;
+  }
+
 async update(id: string, dto: UpdatePricingPackageDto) {
+  await this.findOne(id);
   return this.prisma.pricingPackage.update({
     where: { id },
     data: {
@@ -71,6 +89,23 @@ async update(id: string, dto: UpdatePricingPackageDto) {
 }
 
 async remove(id: string) {
-  await this.prisma.pricingPackage.delete({ where: { id } });
+  await this.findOne(id);
+  await this.prisma.pricingPackage.update({
+    where: { id },
+    data: { deletedAt: new Date() },
+  });
+}
+
+async restore(id: string) {
+  const existing = await this.prisma.pricingPackage.findFirst({
+    where: { id, deletedAt: { not: null } },
+  });
+  if (!existing) {
+    throw new NotFoundException('Deleted pricing package not found');
+  }
+  return this.prisma.pricingPackage.update({
+    where: { id },
+    data: { deletedAt: null },
+  });
 }
 }

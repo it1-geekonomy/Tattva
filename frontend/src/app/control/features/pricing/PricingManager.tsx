@@ -7,13 +7,14 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
 import { useConfirm } from "../../components/ControlConfirmDialog";
 import { ControlSelect } from "../../components/ControlSelect";
 import {
   ListControlsRow,
   ListFilterBar,
+  ListModeToggle,
   PaginationFooter,
   useCmsRouteParams,
 } from "../../components/CmsCollectionShell";
@@ -76,7 +77,7 @@ export function PricingManager() {
 
 function PricingContent() {
   const confirm = useConfirm();
-  const { action, editId, setQueryParams } = useCmsRouteParams();
+  const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isPackageFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
 
@@ -85,6 +86,7 @@ function PricingContent() {
   const [categories, setCategories] = useState<CategoryForm[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [isComparisonFormOpen, setIsComparisonFormOpen] = useState(false);
@@ -120,8 +122,14 @@ function PricingContent() {
 
     try {
       const [packageResponse, comparisonResponse] = await Promise.all([
-        adminApi("/pricing-packages"),
-        adminApi("/pricing-comparison"),
+        adminApi(
+          listMode === "trash"
+            ? "/pricing-packages/deleted"
+            : "/pricing-packages",
+        ),
+        listMode === "trash"
+          ? Promise.resolve(null)
+          : adminApi("/pricing-comparison"),
       ]);
 
       const packageData =
@@ -195,7 +203,7 @@ function PricingContent() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [listMode]);
 
   useEffect(() => {
     void loadPricing();
@@ -339,9 +347,9 @@ function PricingContent() {
   async function deletePackage(item: PackageItem) {
     if (
       !(await confirm({
-        title: "Delete pricing package",
-        message: `Delete pricing package "${item.name}"?`,
-        confirmLabel: "Delete",
+        title: "Move pricing package to Trash",
+        message: `Move pricing package "${item.name}" to Trash?`,
+        confirmLabel: "Move to Trash",
       }))
     ) {
       return;
@@ -352,7 +360,7 @@ function PricingContent() {
     setSuccessMessage("");
     try {
       await adminApi(`/pricing-packages/${item.id}`, { method: "DELETE" });
-      setSuccessMessage("Pricing package deleted successfully.");
+      setSuccessMessage("Pricing package moved to Trash.");
       await loadPricing();
     } catch (error) {
       setErrorMessage(
@@ -360,6 +368,25 @@ function PricingContent() {
       );
     } finally {
       setIsSaving(false);
+    }
+  }
+
+  async function restorePackage(item: PackageItem) {
+    setRestoringId(item.id);
+    setErrorMessage("");
+    setSuccessMessage("");
+    try {
+      await adminApi(`/pricing-packages/${item.id}/restore`, {
+        method: "PATCH",
+      });
+      setSuccessMessage("Pricing package restored.");
+      await loadPricing();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Could not restore package.",
+      );
+    } finally {
+      setRestoringId(null);
     }
   }
 
@@ -561,6 +588,18 @@ function PricingContent() {
           </header>
 
           <ListControlsRow hidden={isPackageFormOpen || isComparisonFormOpen}>
+            <ListModeToggle
+              label="Pricing packages list view"
+              listMode={listMode}
+              onChange={(mode) => {
+                setPage(1);
+                setQueryParams({
+                  mode: mode === "trash" ? "trash" : null,
+                  action: null,
+                  id: null,
+                });
+              }}
+            />
             <ListFilterBar
               onSearchChange={(value) => {
                 setSearchQuery(value);
@@ -569,21 +608,23 @@ function PricingContent() {
               search={searchQuery}
               searchPlaceholder="Search packages..."
             >
-              <ControlSelect
-                ariaLabel="Filter by status"
-                buttonClassName="h-9 min-w-[8.5rem] sm:h-10 sm:min-w-[9.5rem]"
-                className="w-auto"
-                onChange={(nextValue) => {
-                  setStatusFilter(nextValue);
-                  setPage(1);
-                }}
-                options={[
-                  { value: "", label: "All statuses" },
-                  { value: "active", label: "Active" },
-                  { value: "inactive", label: "Inactive" },
-                ]}
-                value={statusFilter}
-              />
+              {listMode === "active" ? (
+                <ControlSelect
+                  ariaLabel="Filter by status"
+                  buttonClassName="h-9 min-w-[8.5rem] sm:h-10 sm:min-w-[9.5rem]"
+                  className="w-auto"
+                  onChange={(nextValue) => {
+                    setStatusFilter(nextValue);
+                    setPage(1);
+                  }}
+                  options={[
+                    { value: "", label: "All statuses" },
+                    { value: "active", label: "Active" },
+                    { value: "inactive", label: "Inactive" },
+                  ]}
+                  value={statusFilter}
+                />
+              ) : null}
             </ListFilterBar>
           </ListControlsRow>
 
@@ -793,12 +834,29 @@ function PricingContent() {
                               </div>
                             </div>
                             <div className="flex shrink-0 items-center gap-1">
-                              <button aria-label={`Edit ${item.name}`} className="grid size-9 place-items-center rounded-md text-[#716a6c] hover:bg-[#f8f5f5] hover:text-[#921f40]" onClick={() => openEditPackage(item)} type="button">
-                                <Pencil className="size-4" />
-                              </button>
-                              <button aria-label={`Delete ${item.name}`} className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50" disabled={isSaving} onClick={() => void deletePackage(item)} type="button">
-                                <Trash2 className="size-4" />
-                              </button>
+                              {listMode === "trash" ? (
+                                <button
+                                  aria-label={`Restore ${item.name}`}
+                                  className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                                  disabled={restoringId === item.id}
+                                  onClick={() => void restorePackage(item)}
+                                  type="button"
+                                >
+                                  <RotateCcw className="size-3.5" />
+                                  {restoringId === item.id
+                                    ? "Restoring..."
+                                    : "Restore"}
+                                </button>
+                              ) : (
+                                <>
+                                  <button aria-label={`Edit ${item.name}`} className="grid size-9 place-items-center rounded-md text-[#716a6c] hover:bg-[#f8f5f5] hover:text-[#921f40]" onClick={() => openEditPackage(item)} type="button">
+                                    <Pencil className="size-4" />
+                                  </button>
+                                  <button aria-label={`Move ${item.name} to Trash`} className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50" disabled={isSaving} onClick={() => void deletePackage(item)} type="button">
+                                    <Trash2 className="size-4" />
+                                  </button>
+                                </>
+                              )}
                             </div>
                           </div>
                         </article>
@@ -832,12 +890,29 @@ function PricingContent() {
                               </td>
                               <td className="px-4 py-4">
                                 <div className="flex justify-end gap-1">
-                                  <button aria-label={`Edit ${item.name}`} className="grid size-9 place-items-center rounded-md text-[#716a6c] hover:bg-[#f8f5f5] hover:text-[#921f40]" onClick={() => openEditPackage(item)} type="button">
-                                    <Pencil className="size-4" />
-                                  </button>
-                                  <button aria-label={`Delete ${item.name}`} className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50" disabled={isSaving} onClick={() => void deletePackage(item)} type="button">
-                                    <Trash2 className="size-4" />
-                                  </button>
+                                  {listMode === "trash" ? (
+                                    <button
+                                      aria-label={`Restore ${item.name}`}
+                                      className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                                      disabled={restoringId === item.id}
+                                      onClick={() => void restorePackage(item)}
+                                      type="button"
+                                    >
+                                      <RotateCcw className="size-3.5" />
+                                      {restoringId === item.id
+                                        ? "Restoring..."
+                                        : "Restore"}
+                                    </button>
+                                  ) : (
+                                    <>
+                                      <button aria-label={`Edit ${item.name}`} className="grid size-9 place-items-center rounded-md text-[#716a6c] hover:bg-[#f8f5f5] hover:text-[#921f40]" onClick={() => openEditPackage(item)} type="button">
+                                        <Pencil className="size-4" />
+                                      </button>
+                                      <button aria-label={`Move ${item.name} to Trash`} className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50" disabled={isSaving} onClick={() => void deletePackage(item)} type="button">
+                                        <Trash2 className="size-4" />
+                                      </button>
+                                    </>
+                                  )}
                                 </div>
                               </td>
                             </tr>
@@ -861,7 +936,7 @@ function PricingContent() {
                 <p className="mt-6 text-sm text-[#777173]" role="status">Loading pricing...</p>
               )}
 
-              {!isLoading ? (
+              {!isLoading && listMode === "active" ? (
                 <section className="mt-6">
                   <div className="rounded-lg border border-[#ece6e6] bg-white">
                     <div className="flex items-center justify-between border-b border-[#ece6e6] px-4 py-3">

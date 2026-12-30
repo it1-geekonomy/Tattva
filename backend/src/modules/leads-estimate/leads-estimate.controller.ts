@@ -15,6 +15,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateLeadsEstimateDto } from './dto/create-leads-estimate.dto';
 import { QueryLeadsEstimateDto } from './dto/query-leads-estimate.dto';
@@ -45,6 +46,15 @@ export class LeadsEstimateController {
     return { statusCode: HttpStatus.OK, ...result };
   }
 
+  @Get('deleted')
+  @ApiBearerAuth()
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'List deleted estimate leads (CMS trash)' })
+  async findDeleted(@Query() query: PaginationQueryDto) {
+    const result = await this.leadsEstimateService.findDeleted(query);
+    return { statusCode: HttpStatus.OK, ...result };
+  }
+
   @Get(':id')
   @ApiBearerAuth()
   @Roles(UserRole.ADMIN)
@@ -66,11 +76,20 @@ export class LeadsEstimateController {
     return { statusCode: HttpStatus.OK, data };
   }
 
+  @Patch(':id/restore')
+  @ApiBearerAuth()
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Restore deleted estimate lead (admin)' })
+  async restore(@Param('id', ParseUUIDPipe) id: string) {
+    const data = await this.leadsEstimateService.restore(id);
+    return { statusCode: HttpStatus.OK, data };
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
   @Roles(UserRole.ADMIN)
-  @ApiOperation({ summary: 'Delete estimate lead (admin)' })
+  @ApiOperation({ summary: 'Soft-delete estimate lead (admin)' })
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.leadsEstimateService.remove(id);
     return { statusCode: HttpStatus.OK };

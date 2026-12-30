@@ -118,6 +118,7 @@ describe('LeadsEstimateService', () => {
     });
     assert.deepEqual(prisma.leadsEstimate.findMany.mock.calls[0].arguments[0], {
       where: {
+        deletedAt: null,
         formType: 'DETAILED',
         projectType: { contains: 'Kitchen', mode: 'insensitive' },
         OR: [
@@ -142,6 +143,7 @@ describe('LeadsEstimateService', () => {
         projectType: true,
         projectLocation: true,
         createdAt: true,
+        deletedAt: true,
       },
       skip: 5,
       take: 5,
@@ -154,7 +156,7 @@ describe('LeadsEstimateService', () => {
     await assert.rejects(() => service.findOne(lead.id), NotFoundException);
   });
 
-  it('updates and hard-deletes an estimate lead', async () => {
+  it('updates, soft-deletes, and restores an estimate lead', async () => {
     const updated = {
       ...lead,
       fullName: 'Jane Doe',
@@ -174,8 +176,19 @@ describe('LeadsEstimateService', () => {
     assert.deepEqual(updateResult, updated);
 
     prisma.leadsEstimate.findFirst.mock.mockImplementationOnce(async () => lead);
-    prisma.leadsEstimate.delete.mock.mockImplementationOnce(async () => lead);
+    prisma.leadsEstimate.update.mock.mockImplementationOnce(async () => ({
+      ...lead,
+      deletedAt: new Date(),
+    }));
     await service.remove(lead.id);
-    assert.equal(prisma.leadsEstimate.delete.mock.callCount(), 1);
+    assert.equal(prisma.leadsEstimate.update.mock.callCount(), 2);
+
+    prisma.leadsEstimate.findFirst.mock.mockImplementationOnce(async () => ({
+      ...lead,
+      deletedAt: new Date(),
+    }));
+    prisma.leadsEstimate.update.mock.mockImplementationOnce(async () => lead);
+    const restored = await service.restore(lead.id);
+    assert.deepEqual(restored, lead);
   });
 });
