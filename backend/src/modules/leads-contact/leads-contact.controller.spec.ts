@@ -4,9 +4,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import * as assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
 import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator';
-import { ROLES_KEY } from '../../common/decorators/roles.decorator';
+import {
+  CONTENT_MANAGER_ROLES,
+  ROLES_KEY,
+} from '../../common/decorators/roles.decorator';
 import { SiteType } from '../../common/enums/site-type.enum';
-import { UserRole } from '../../common/enums/user-role.enum';
 import { LeadsContactController } from './leads-contact.controller';
 import { LeadsContactService } from './leads-contact.service';
 
@@ -65,7 +67,10 @@ describe('LeadsContactController', () => {
       controller.remove,
       controller.restore,
     ]) {
-      assert.deepEqual(reflector.get(ROLES_KEY, handler), [UserRole.ADMIN]);
+      assert.deepEqual(
+        reflector.get(ROLES_KEY, handler),
+        CONTENT_MANAGER_ROLES,
+      );
     }
   });
 

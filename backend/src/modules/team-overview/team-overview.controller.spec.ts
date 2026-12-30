@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { HttpStatus } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator';
-import { ROLES_KEY } from '../../common/decorators/roles.decorator';
+import {
+  CONTENT_MANAGER_ROLES,
+  ROLES_KEY,
+} from '../../common/decorators/roles.decorator';
 import { ContentStatus } from '../../common/enums/content-status.enum';
-import { UserRole } from '../../common/enums/user-role.enum';
 import { TeamOverviewController } from './team-overview.controller';
 import { TeamOverviewService } from './team-overview.service';
 
@@ -72,7 +74,10 @@ describe('TeamOverviewController', () => {
       controller.restore,
       controller.remove,
     ]) {
-      assert.deepEqual(reflector.get(ROLES_KEY, handler), [UserRole.ADMIN]);
+      assert.deepEqual(
+        reflector.get(ROLES_KEY, handler),
+        CONTENT_MANAGER_ROLES,
+      );
     }
 
     assert.deepEqual(await controller.findPublic(), {

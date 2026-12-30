@@ -26,9 +26,8 @@ import {
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { Roles } from '../../common/decorators/roles.decorator';
+import { CmsRoles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { UserRole } from '../../common/enums/user-role.enum';
 import { type CdnFile } from '../../common/storage/cdn.service';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { QueryTeamDto } from './dto/query-team.dto';
@@ -66,7 +65,7 @@ export class TeamsController {
 
   @Post()
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Create team member (admin)' })
@@ -85,7 +84,7 @@ export class TeamsController {
 
   @Get()
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({
     summary: 'List all team members with pagination & search (admin)',
   })
@@ -101,7 +100,7 @@ export class TeamsController {
 
   @Get('deleted')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({
     summary: 'List recently deleted team members (CMS trash)',
   })
@@ -117,7 +116,7 @@ export class TeamsController {
 
   @Get(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Get team member by id (admin)' })
   @ApiOkResponse({
     description: 'Team member details',
@@ -133,7 +132,7 @@ export class TeamsController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Update team member (admin)' })
@@ -156,7 +155,7 @@ export class TeamsController {
 
   @Patch(':id/restore')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Restore soft-deleted team member (admin)' })
   @ApiOkResponse({
     description: 'Team member restored successfully',
@@ -173,7 +172,7 @@ export class TeamsController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Soft delete team member (admin)' })
   @ApiOkResponse({ description: 'Team member soft deleted successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)

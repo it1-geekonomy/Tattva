@@ -26,9 +26,8 @@ import {
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { Roles } from '../../common/decorators/roles.decorator';
+import { CmsRoles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateTestimonialDto } from './dto/create-testimonial.dto';
 import { QueryTestimonialsDto } from './dto/query-testimonials.dto';
 import {
@@ -71,7 +70,7 @@ export class TestimonialsController {
 
   @Post()
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @UseInterceptors(FileFieldsInterceptor(IMAGE_UPLOAD_FIELDS))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Create testimonial (admin)' })
@@ -91,7 +90,7 @@ export class TestimonialsController {
 
   @Get()
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({
     summary: 'List all testimonials with pagination & search (admin)',
   })
@@ -107,7 +106,7 @@ export class TestimonialsController {
 
   @Get('deleted')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({
     summary: 'List recently deleted testimonials (CMS trash)',
   })
@@ -123,7 +122,7 @@ export class TestimonialsController {
 
   @Get(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Get testimonial by id (admin)' })
   @ApiOkResponse({ description: 'Testimonial details' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -137,7 +136,7 @@ export class TestimonialsController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @UseInterceptors(FileFieldsInterceptor(IMAGE_UPLOAD_FIELDS))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Update testimonial (admin)' })
@@ -158,7 +157,7 @@ export class TestimonialsController {
 
   @Patch(':id/restore')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Restore soft-deleted testimonial (admin)' })
   @ApiOkResponse({ description: 'Testimonial restored successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -173,7 +172,7 @@ export class TestimonialsController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Soft delete testimonial (admin)' })
   @ApiOkResponse({ description: 'Testimonial soft deleted successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)

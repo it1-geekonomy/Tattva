@@ -14,8 +14,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { UserRole } from '../../common/enums/user-role.enum';
+import { CmsRoles } from '../../common/decorators/roles.decorator';
 import { CreateLeadsEstimateDto } from './dto/create-leads-estimate.dto';
 import { QueryLeadsEstimateDto } from './dto/query-leads-estimate.dto';
 import { UpdateLeadsEstimateDto } from './dto/update-leads-estimate.dto';
@@ -36,7 +35,7 @@ export class LeadsEstimateController {
 
   @Get()
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({
     summary: 'List all estimate leads with pagination & search (admin)',
   })
@@ -47,7 +46,7 @@ export class LeadsEstimateController {
 
   @Get(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Get estimate lead by id (admin)' })
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.leadsEstimateService.findOne(id);
@@ -56,7 +55,7 @@ export class LeadsEstimateController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Update estimate lead (admin)' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
@@ -69,7 +68,7 @@ export class LeadsEstimateController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Delete estimate lead (admin)' })
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.leadsEstimateService.remove(id);

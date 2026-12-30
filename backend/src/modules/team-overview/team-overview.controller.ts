@@ -26,9 +26,8 @@ import {
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { Roles } from '../../common/decorators/roles.decorator';
+import { CmsRoles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { UserRole } from '../../common/enums/user-role.enum';
 import { type CdnFile } from '../../common/storage/cdn.service';
 import { CreateTeamOverviewDto } from './dto/create-team-overview.dto';
 import { QueryTeamOverviewDto } from './dto/query-team-overview.dto';
@@ -59,7 +58,7 @@ export class TeamOverviewController {
 
   @Post()
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Create team overview (admin)' })
@@ -76,7 +75,7 @@ export class TeamOverviewController {
 
   @Get()
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({
     summary: 'List team overview entries with pagination (admin)',
   })
@@ -89,7 +88,7 @@ export class TeamOverviewController {
 
   @Get('deleted')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'List deleted team overview entries (trash)' })
   @ApiOkResponse({ description: 'Paginated trash list' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -100,7 +99,7 @@ export class TeamOverviewController {
 
   @Get(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Get team overview by id (admin)' })
   @ApiOkResponse({ description: 'Team overview details' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -111,7 +110,7 @@ export class TeamOverviewController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Update team overview (admin)' })
@@ -129,7 +128,7 @@ export class TeamOverviewController {
 
   @Patch(':id/restore')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Restore soft-deleted team overview (admin)' })
   @ApiOkResponse({ description: 'Team overview restored successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -141,7 +140,7 @@ export class TeamOverviewController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Soft delete team overview (admin)' })
   @ApiOkResponse({ description: 'Team overview soft deleted successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)

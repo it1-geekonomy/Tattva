@@ -22,9 +22,8 @@ import {
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { Roles } from '../../common/decorators/roles.decorator';
+import { CmsRoles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { UserRole } from '../../common/enums/user-role.enum';
 import { BlogCategoriesService } from './blog-categories.service';
 import { CreateBlogCategoryDto } from './dto/create-blog-category.dto';
 import { QueryBlogCategoriesDto } from './dto/query-blog-categories.dto';
@@ -50,7 +49,7 @@ export class BlogCategoriesController {
 
   @Post()
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Create blog category (admin)' })
   @ApiCreatedResponse({ description: 'Blog category created successfully' })
   @ApiConflictResponse({ description: 'Blog category name already exists' })
@@ -62,7 +61,7 @@ export class BlogCategoriesController {
 
   @Get()
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'List blog categories with pagination (admin)' })
   @ApiOkResponse({ description: 'Paginated list of blog categories' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -73,7 +72,7 @@ export class BlogCategoriesController {
 
   @Get('deleted')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'List recently deleted blog categories (trash)' })
   @ApiOkResponse({ description: 'Paginated trash list' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -84,7 +83,7 @@ export class BlogCategoriesController {
 
   @Get(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Get blog category by id (admin)' })
   @ApiOkResponse({ description: 'Blog category details' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -95,7 +94,7 @@ export class BlogCategoriesController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Update blog category (admin)' })
   @ApiOkResponse({ description: 'Blog category updated successfully' })
   @ApiConflictResponse({ description: 'Blog category name already exists' })
@@ -110,7 +109,7 @@ export class BlogCategoriesController {
 
   @Patch(':id/restore')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Restore soft-deleted blog category (admin)' })
   @ApiOkResponse({ description: 'Blog category restored successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -122,7 +121,7 @@ export class BlogCategoriesController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Soft delete blog category (admin)' })
   @ApiOkResponse({ description: 'Blog category soft deleted successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)

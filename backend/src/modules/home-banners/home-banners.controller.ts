@@ -25,9 +25,8 @@ import {
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { Roles } from '../../common/decorators/roles.decorator';
+import { CmsRoles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
-import { UserRole } from '../../common/enums/user-role.enum';
 import { type CdnFile } from '../../common/storage/cdn.service';
 import { CreateHomeBannerDto } from './dto/create-home-banner.dto';
 import {
@@ -66,7 +65,7 @@ export class HomeBannersController {
 
   @Post()
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Create home banner (admin)' })
@@ -88,7 +87,7 @@ export class HomeBannersController {
 
   @Get()
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'List all home banners with pagination (admin)' })
   @ApiOkResponse({ description: 'Paginated list of home banners' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -102,7 +101,7 @@ export class HomeBannersController {
 
   @Get('deleted')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({
     summary: 'List recently deleted home banners (CMS trash)',
   })
@@ -118,7 +117,7 @@ export class HomeBannersController {
 
   @Get(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Get home banner by id (admin)' })
   @ApiOkResponse({
     description: 'Home banner details',
@@ -134,7 +133,7 @@ export class HomeBannersController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Update home banner (admin)' })
@@ -157,7 +156,7 @@ export class HomeBannersController {
 
   @Patch(':id/restore')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Restore soft-deleted home banner (admin)' })
   @ApiOkResponse({
     description: 'Home banner restored successfully',
@@ -173,7 +172,7 @@ export class HomeBannersController {
 
   @Delete(':id')
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
+  @CmsRoles()
   @ApiOperation({ summary: 'Soft delete home banner (admin)' })
   @ApiOkResponse({ description: 'Home banner soft deleted successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
