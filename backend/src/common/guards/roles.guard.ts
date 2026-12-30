@@ -10,6 +10,11 @@ import { ROLES_KEY } from '../decorators/roles.decorator';
 import { UserRole } from '../enums/user-role.enum';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
+const ADMIN_ONLY_CONTROLLERS = new Set([
+  'UsersController',
+  'LegalDocumentsController',
+]);
+
 @Injectable()
 export class RolesGuard extends JwtAuthGuard {
   constructor(reflector: Reflector) {
@@ -48,7 +53,18 @@ export class RolesGuard extends JwtAuthGuard {
       return true;
     }
 
-    // 4. Check explicit @Roles(...) decorator on method or controller class
+    // 4. CONTENT_MANAGER can access all CMS/lead/overview modules except admin-only controllers
+    const controllerName = context.getClass()?.name;
+    if (user.role === UserRole.CONTENT_MANAGER) {
+      if (ADMIN_ONLY_CONTROLLERS.has(controllerName)) {
+        throw new ForbiddenException(
+          `Access denied: role '${user.role}' does not have permission to access this resource`,
+        );
+      }
+      return true;
+    }
+
+    // 5. Check explicit @Roles(...) decorator on method or controller class
     const requiredRoles = this.reflector.getAllAndOverride<string[]>(
       ROLES_KEY,
       [context.getHandler(), context.getClass()],
@@ -64,8 +80,8 @@ export class RolesGuard extends JwtAuthGuard {
       return true;
     }
 
-    // 5. Default access policy for unannotated protected endpoints:
-    // Any authenticated ADMIN user is permitted to access general CMS modules.
+    // 6. Default access policy for unannotated protected endpoints:
+    // Any authenticated user is permitted when no @Roles(...) restriction is present.
     return true;
   }
 }
