@@ -65,9 +65,9 @@ async function bootstrap() {
   </head>
   <body>
     <div id="redoc-container"></div>
-    <script src="/api/redoc-bundle.js"></script>
-    <script>
-      Redoc.init('/api/docs-json', { scrollYOffset: 0 }, document.getElementById('redoc-container'));
+    <script type="module">
+      import { init } from '/api/redoc-bundle.js';
+      init('/api/docs-json', { scrollYOffset: 0 }, document.getElementById('redoc-container'));
     </script>
   </body>
 </html>`);
