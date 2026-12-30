@@ -538,7 +538,7 @@ function ContactLeadsContent() {
             />
           ) : (
             <>
-              <div className="divide-y divide-[#f0ebeb] xl:hidden">
+              <div className="divide-y divide-[#f0ebeb] lg:hidden">
                 {leads.map((item) => (
                   <article className="space-y-3 p-4" key={item.id}>
                     <div className="flex items-start justify-between gap-3">
@@ -593,9 +593,9 @@ function ContactLeadsContent() {
                   </article>
                 ))}
               </div>
-              <div className="hidden overflow-x-auto xl:block">
-                <table className="w-full min-w-[780px] text-left text-sm">
-                  <thead className="bg-[#faf8f8] text-xs uppercase tracking-wide text-[#8b8285]">
+              <div className="hidden overflow-x-auto lg:block">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Name</th>
                       <th className="px-4 py-3 font-semibold">Contact</th>

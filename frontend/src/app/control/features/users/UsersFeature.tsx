@@ -559,7 +559,7 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
           </div>
         ) : (
           <>
-            <div className="divide-y divide-[#f0ebeb] xl:hidden">
+            <div className="divide-y divide-[#f0ebeb] lg:hidden">
               {users.map((user) => {
                 const isCurrentUser =
                   user.email.toLowerCase() === currentAdmin.email.toLowerCase();
@@ -640,9 +640,9 @@ function UsersManager({ currentAdmin }: { currentAdmin: AdminUser }) {
                 );
               })}
             </div>
-            <div className="hidden overflow-x-auto xl:block">
-              <table className="w-full min-w-[700px] text-left text-sm">
-                <thead className="bg-[#faf8f8] text-xs uppercase tracking-wide text-[#8b8285]">
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
                   <tr>
                     <th className="px-5 py-3 font-semibold">Name</th>
                     <th className="px-5 py-3 font-semibold">Email</th>
