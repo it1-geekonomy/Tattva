@@ -183,43 +183,50 @@ function ControlSidebar({
           Overview
         </Link>
 
-        {collectionGroups.map((group) => (
-          <section className="mt-5" key={group.id}>
-            <div className="flex items-center justify-between px-3 pb-2">
-              <h2
-                className={`text-[10px] font-bold uppercase tracking-[0.14em] ${group.color}`}
-              >
-                {group.label}
-              </h2>
-              <span className="text-[10px] text-[#a1989a]">
-                {group.items.length}
-              </span>
-            </div>
-            <p className="px-3 pb-1 text-[10px] text-[#a1989a]">
-              {group.scope}
-            </p>
-            {group.items.map((item) => {
-              const Icon = item.icon;
-              const isActive =
-                !item.href.includes("#") && pathname === item.href;
-              return (
-                <Link
-                  className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition ${
-                    isActive
-                      ? "bg-[#f8eef1] text-[#921f40]"
-                      : "text-[#716a6c] hover:bg-[#f8f5f5] hover:text-[#461120]"
-                  }`}
-                  href={item.href}
-                  key={item.id}
-                  onClick={onClose}
+        {collectionGroups.map((group) => {
+          const visibleItems = group.items.filter(
+            (item) => user.role === "ADMIN" || !item.adminOnly,
+          );
+          if (visibleItems.length === 0) return null;
+
+          return (
+            <section className="mt-5" key={group.id}>
+              <div className="flex items-center justify-between px-3 pb-2">
+                <h2
+                  className={`text-[10px] font-bold uppercase tracking-[0.14em] ${group.color}`}
                 >
-                  <Icon className="size-4 shrink-0" />
-                  <span className="truncate">{item.title}</span>
-                </Link>
-              );
-            })}
-          </section>
-        ))}
+                  {group.label}
+                </h2>
+                <span className="text-[10px] text-[#a1989a]">
+                  {visibleItems.length}
+                </span>
+              </div>
+              <p className="px-3 pb-1 text-[10px] text-[#a1989a]">
+                {group.scope}
+              </p>
+              {visibleItems.map((item) => {
+                const Icon = item.icon;
+                const isActive =
+                  !item.href.includes("#") && pathname === item.href;
+                return (
+                  <Link
+                    className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition ${
+                      isActive
+                        ? "bg-[#f8eef1] text-[#921f40]"
+                        : "text-[#716a6c] hover:bg-[#f8f5f5] hover:text-[#461120]"
+                    }`}
+                    href={item.href}
+                    key={item.id}
+                    onClick={onClose}
+                  >
+                    <Icon className="size-4 shrink-0" />
+                    <span className="truncate">{item.title}</span>
+                  </Link>
+                );
+              })}
+            </section>
+          );
+        })}
       </nav>
 
       <div className="border-t border-[#f0ebeb] p-4">

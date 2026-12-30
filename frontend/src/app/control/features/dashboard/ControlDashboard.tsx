@@ -146,14 +146,14 @@ function ControlDashboardContent({ user }: { user: AdminUser }) {
           <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-[#292526] sm:text-3xl">
             Good to see you, {user.fullName.split(" ")[0]}.
           </h1>
-          <Link
+          {/* <Link
             className="inline-flex h-9 w-auto shrink-0 items-center justify-center gap-1.5 rounded-md border border-[#e6dfe0] bg-white px-3 text-xs font-medium text-[#554d4f] transition hover:border-[#c9a0aa] hover:text-[#921f40] sm:h-10 sm:gap-2 sm:px-4 sm:text-sm"
             href="/"
             target="_blank"
           >
             View website
             <ArrowUpRight className="size-4" />
-          </Link>
+          </Link> */}
         </div>
         <p className="mt-1.5 text-sm text-[#777173] sm:mt-2">
           Live overview across Premium, Modular, and shared CMS sections.
