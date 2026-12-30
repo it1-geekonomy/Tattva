@@ -41,6 +41,15 @@ export class PricingPackagesController {
     return { statusCode: HttpStatus.OK, data };
   }
 
+  @Get('deleted')
+  @ApiBearerAuth()
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'List deleted pricing packages (CMS trash)' })
+  async findDeleted() {
+    const data = await this.pricingPackagesService.findDeleted();
+    return { statusCode: HttpStatus.OK, data };
+  }
+
   @Patch(':id')
   @ApiBearerAuth()
   @Roles(UserRole.ADMIN)
@@ -53,11 +62,20 @@ export class PricingPackagesController {
     return { statusCode: HttpStatus.OK, data };
   }
 
+  @Patch(':id/restore')
+  @ApiBearerAuth()
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Restore deleted pricing package (admin)' })
+  async restore(@Param('id', ParseUUIDPipe) id: string) {
+    const data = await this.pricingPackagesService.restore(id);
+    return { statusCode: HttpStatus.OK, data };
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
   @Roles(UserRole.ADMIN)
-  @ApiOperation({ summary: 'Delete pricing package (admin)' })
+  @ApiOperation({ summary: 'Soft-delete pricing package (admin)' })
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.pricingPackagesService.remove(id);
     return { statusCode: HttpStatus.OK };

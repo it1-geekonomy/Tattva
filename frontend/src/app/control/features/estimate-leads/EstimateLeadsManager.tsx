@@ -7,7 +7,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { Mail, Pencil, Trash2, X } from "lucide-react";
+import { Mail, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
 import { useConfirm } from "../../components/ControlConfirmDialog";
 import { ControlSelect } from "../../components/ControlSelect";
@@ -16,6 +16,7 @@ import {
   EmptyListState,
   ListControlsRow,
   ListFilterBar,
+  ListModeToggle,
   PaginationFooter,
   parsePaginatedPayload,
   StatusAlerts,
@@ -95,7 +96,7 @@ export function EstimateLeadsManager() {
 
 function EstimateLeadsManagerContent() {
   const confirm = useConfirm();
-  const { action, editId, setQueryParams } = useCmsRouteParams();
+  const { action, editId, listMode, setQueryParams } = useCmsRouteParams();
   const isFormOpen =
     action === "create" || (action === "edit" && Boolean(editId));
 
@@ -105,6 +106,7 @@ function EstimateLeadsManagerContent() {
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
   const [editingLead, setEditingLead] = useState<EstimateLead | null>(null);
   const [form, setForm] = useState<EstimateLeadForm>(emptyForm);
   const [errorMessage, setErrorMessage] = useState("");
@@ -121,15 +123,19 @@ function EstimateLeadsManagerContent() {
     if (debouncedSearch.trim()) {
       query.set("search", debouncedSearch.trim());
     }
-    if (formTypeFilter) {
+    if (listMode === "active" && formTypeFilter) {
       query.set("formType", formTypeFilter);
     }
+    const path =
+      listMode === "trash"
+        ? `/leads-estimate/deleted?${query.toString()}`
+        : `/leads-estimate?${query.toString()}`;
     return parsePaginatedPayload(
-      await adminApi(`/leads-estimate?${query.toString()}`),
+      await adminApi(path),
       "estimate leads",
       mapLead,
     );
-  }, [debouncedSearch, formTypeFilter, page]);
+  }, [debouncedSearch, formTypeFilter, listMode, page]);
 
   const loadLeads = useCallback(async () => {
     setIsLoading(true);
@@ -270,9 +276,9 @@ function EstimateLeadsManagerContent() {
   async function handleDelete(item: EstimateLead) {
     if (
       !(await confirm({
-        title: "Delete estimate lead",
-        message: `Delete estimate lead from "${item.fullName}"?`,
-        confirmLabel: "Delete",
+        title: "Move estimate lead to Trash",
+        message: `Move estimate lead from "${item.fullName}" to Trash?`,
+        confirmLabel: "Move to Trash",
       }))
     ) {
       return;
@@ -281,7 +287,7 @@ function EstimateLeadsManagerContent() {
     setSuccessMessage("");
     try {
       await adminApi(`/leads-estimate/${item.id}`, { method: "DELETE" });
-      setSuccessMessage("Estimate lead deleted.");
+      setSuccessMessage("Estimate lead moved to Trash.");
       await loadLeads();
     } catch (error) {
       setErrorMessage(
@@ -289,6 +295,25 @@ function EstimateLeadsManagerContent() {
           ? error.message
           : "Could not delete estimate lead.",
       );
+    }
+  }
+
+  async function handleRestore(item: EstimateLead) {
+    setRestoringId(item.id);
+    setErrorMessage("");
+    setSuccessMessage("");
+    try {
+      await adminApi(`/leads-estimate/${item.id}/restore`, { method: "PATCH" });
+      setSuccessMessage("Estimate lead restored.");
+      await loadLeads();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Could not restore estimate lead.",
+      );
+    } finally {
+      setRestoringId(null);
     }
   }
 
@@ -304,6 +329,18 @@ function EstimateLeadsManagerContent() {
       />
 
       <ListControlsRow hidden={isFormOpen}>
+        <ListModeToggle
+          label="Estimate leads list view"
+          listMode={listMode}
+          onChange={(mode) => {
+            setPage(1);
+            setQueryParams({
+              mode: mode === "trash" ? "trash" : null,
+              action: null,
+              id: null,
+            });
+          }}
+        />
         <ListFilterBar
           onSearchChange={(value) => {
             setSearchQuery(value);
@@ -312,21 +349,23 @@ function EstimateLeadsManagerContent() {
           search={searchQuery}
           searchPlaceholder="Search leads by name, email, phone..."
         >
-          <ControlSelect
-            ariaLabel="Filter by form type"
-            buttonClassName="h-9 min-w-[8.5rem] sm:h-10 sm:min-w-[9.5rem]"
-            className="w-auto"
-            onChange={(nextValue) => {
-              setFormTypeFilter(nextValue);
-              setPage(1);
-            }}
-            options={[
-              { value: "", label: "All form types" },
-              { value: "NORMAL", label: "Normal" },
-              { value: "DETAILED", label: "Detailed" },
-            ]}
-            value={formTypeFilter}
-          />
+          {listMode === "active" ? (
+            <ControlSelect
+              ariaLabel="Filter by form type"
+              buttonClassName="h-9 min-w-[8.5rem] sm:h-10 sm:min-w-[9.5rem]"
+              className="w-auto"
+              onChange={(nextValue) => {
+                setFormTypeFilter(nextValue);
+                setPage(1);
+              }}
+              options={[
+                { value: "", label: "All form types" },
+                { value: "NORMAL", label: "Normal" },
+                { value: "DETAILED", label: "Detailed" },
+              ]}
+              value={formTypeFilter}
+            />
+          ) : null}
         </ListFilterBar>
       </ListControlsRow>
 
@@ -533,22 +572,39 @@ function EstimateLeadsManagerContent() {
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
-                        <button
-                          aria-label={`Edit ${item.fullName}`}
-                          className="grid size-9 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                          onClick={() => openEditForm(item)}
-                          type="button"
-                        >
-                          <Pencil className="size-4" />
-                        </button>
-                        <button
-                          aria-label={`Delete ${item.fullName}`}
-                          className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
-                          onClick={() => void handleDelete(item)}
-                          type="button"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
+                        {listMode === "trash" ? (
+                          <button
+                            aria-label={`Restore ${item.fullName}`}
+                            className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                            disabled={restoringId === item.id}
+                            onClick={() => void handleRestore(item)}
+                            type="button"
+                          >
+                            <RotateCcw className="size-3.5" />
+                            {restoringId === item.id
+                              ? "Restoring..."
+                              : "Restore"}
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              aria-label={`Edit ${item.fullName}`}
+                              className="grid size-9 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                              onClick={() => openEditForm(item)}
+                              type="button"
+                            >
+                              <Pencil className="size-4" />
+                            </button>
+                            <button
+                              aria-label={`Move ${item.fullName} to Trash`}
+                              className="grid size-9 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                              onClick={() => void handleDelete(item)}
+                              type="button"
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
                   </article>
@@ -612,24 +668,41 @@ function EstimateLeadsManagerContent() {
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-end gap-1">
-                            <button
-                              aria-label={`Edit ${item.fullName}`}
-                              className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
-                              onClick={() => openEditForm(item)}
-                              title="Edit"
-                              type="button"
-                            >
-                              <Pencil className="size-4" />
-                            </button>
-                            <button
-                              aria-label={`Delete ${item.fullName}`}
-                              className="grid size-8 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
-                              onClick={() => void handleDelete(item)}
-                              title="Delete"
-                              type="button"
-                            >
-                              <Trash2 className="size-4" />
-                            </button>
+                            {listMode === "trash" ? (
+                              <button
+                                aria-label={`Restore ${item.fullName}`}
+                                className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-[#58715e] hover:bg-[#eaf0eb] disabled:opacity-50"
+                                disabled={restoringId === item.id}
+                                onClick={() => void handleRestore(item)}
+                                type="button"
+                              >
+                                <RotateCcw className="size-3.5" />
+                                {restoringId === item.id
+                                  ? "Restoring..."
+                                  : "Restore"}
+                              </button>
+                            ) : (
+                              <>
+                                <button
+                                  aria-label={`Edit ${item.fullName}`}
+                                  className="grid size-8 place-items-center rounded-md text-[#746b6d] hover:bg-[#f8eef1] hover:text-[#921f40]"
+                                  onClick={() => openEditForm(item)}
+                                  title="Edit"
+                                  type="button"
+                                >
+                                  <Pencil className="size-4" />
+                                </button>
+                                <button
+                                  aria-label={`Move ${item.fullName} to Trash`}
+                                  className="grid size-8 place-items-center rounded-md text-[#a45a5a] hover:bg-red-50"
+                                  onClick={() => void handleDelete(item)}
+                                  title="Move to Trash"
+                                  type="button"
+                                >
+                                  <Trash2 className="size-4" />
+                                </button>
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>

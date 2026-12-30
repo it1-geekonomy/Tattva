@@ -23,6 +23,7 @@ export class PricingPackageFeaturesService {
         where: {
           id: { in: packageIds },
           status: true,
+          deletedAt: null,
         },
         select: { id: true },
       });
@@ -161,7 +162,11 @@ export class PricingPackageFeaturesService {
           featureName: feature.featureName,
           displayOrder: feature.displayOrder,
           packageValues: feature.packageFeatures
-            .filter((mapping) => mapping.package?.status !== false)
+            .filter(
+              (mapping) =>
+                mapping.package?.status !== false &&
+                !mapping.package?.deletedAt,
+            )
             .map((mapping) => ({
               packageId: mapping.packageId,
               featureValue: mapping.featureValue,
