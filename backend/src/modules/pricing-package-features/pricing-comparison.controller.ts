@@ -2,7 +2,8 @@ import { Body, Controller, Get, HttpStatus, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { CmsRoles } from '../../common/decorators/roles.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { UserRole } from '../../common/enums/user-role.enum';
 import { CreatePricingComparisonDto } from './dto/create-pricing-comparison.dto';
 import { PricingPackageFeaturesService } from './pricing-package-features.service';
 
@@ -24,7 +25,7 @@ export class PricingComparisonController {
 
   @Get()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List pricing comparison (admin)' })
   async findAll() {
     const data =
@@ -34,7 +35,7 @@ export class PricingComparisonController {
 
   @Post()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create or update pricing comparison (admin)' })
   async create(@Body() dto: CreatePricingComparisonDto) {
     const data =

@@ -14,8 +14,9 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { CmsRoles } from '../../common/decorators/roles.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateLeadsContactDto } from './dto/create-leads-contact.dto';
 import { QueryLeadsContactDto } from './dto/query-leads-contact.dto';
 import { UpdateLeadsContactDto } from './dto/update-leads-contact.dto';
@@ -36,7 +37,7 @@ export class LeadsContactController {
 
   @Get()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'List all lead contacts with pagination & search (admin)',
   })
@@ -47,7 +48,7 @@ export class LeadsContactController {
 
   @Get('deleted')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List recently deleted lead contacts (CMS trash)' })
   async findDeleted(@Query() query: PaginationQueryDto) {
     const result = await this.leadsContactService.findDeleted(query);
@@ -56,7 +57,7 @@ export class LeadsContactController {
 
   @Get(':id')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Get lead contact by id (admin)' })
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.leadsContactService.findOne(id);
@@ -65,7 +66,7 @@ export class LeadsContactController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Update lead contact (admin)' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
@@ -77,7 +78,7 @@ export class LeadsContactController {
 
   @Patch(':id/restore')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Restore soft-deleted lead contact (admin)' })
   async restore(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.leadsContactService.restore(id);
@@ -87,7 +88,7 @@ export class LeadsContactController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Soft-delete lead contact (admin)' })
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.leadsContactService.remove(id);

@@ -13,7 +13,8 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { CmsRoles } from '../../common/decorators/roles.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { UserRole } from '../../common/enums/user-role.enum';
 import { CreatePricingPackagesDto } from './dto/create-pricing-package.dto';
 import { UpdatePricingPackageDto } from './dto/update-pricing-package.dto';
 import { PricingPackagesService } from './pricing-packages.service';
@@ -33,7 +34,7 @@ export class PricingPackagesController {
 
   @Get()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List pricing packages (admin)' })
   async findAll() {
     const data = await this.pricingPackagesService.findAll();
@@ -42,7 +43,7 @@ export class PricingPackagesController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Update pricing package (admin)' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
@@ -55,7 +56,7 @@ export class PricingPackagesController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Delete pricing package (admin)' })
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.pricingPackagesService.remove(id);
@@ -64,7 +65,7 @@ export class PricingPackagesController {
 
   @Post()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create pricing packages (admin)' })
   async create(@Body() dto: CreatePricingPackagesDto) {
     const data = await this.pricingPackagesService.create(dto);

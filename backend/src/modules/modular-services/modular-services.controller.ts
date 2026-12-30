@@ -23,8 +23,9 @@ import {
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { CmsRoles } from '../../common/decorators/roles.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { UserRole } from '../../common/enums/user-role.enum';
 import { type CdnFile } from '../../common/storage/cdn.service';
 import { CreateModularServiceDto } from './dto/create-modular-service.dto';
 import {
@@ -90,7 +91,7 @@ export class ModularServicesController {
 
   @Post()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @UseInterceptors(AnyFilesInterceptor())
   @ApiConsumes('multipart/form-data')
   @ApiBody({ type: CreateModularServiceMultipartDto })
@@ -108,7 +109,7 @@ export class ModularServicesController {
 
   @Get()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List modular services with pagination (admin)' })
   async findAll(@Query() query: QueryModularServicesDto) {
     const result = await this.modularServicesService.findAll(query);
@@ -117,7 +118,7 @@ export class ModularServicesController {
 
   @Get('deleted')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List deleted modular services (trash)' })
   async findDeleted(@Query() query: PaginationQueryDto) {
     const result = await this.modularServicesService.findDeleted(query);
@@ -126,7 +127,7 @@ export class ModularServicesController {
 
   @Get(':id')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Get modular service by id (admin)' })
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.modularServicesService.findOne(id);
@@ -135,7 +136,7 @@ export class ModularServicesController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @UseInterceptors(AnyFilesInterceptor())
   @ApiConsumes('multipart/form-data')
   @ApiBody({ type: UpdateModularServiceMultipartDto })
@@ -155,7 +156,7 @@ export class ModularServicesController {
 
   @Patch(':id/restore')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Restore deleted modular service (admin)' })
   async restore(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.modularServicesService.restore(id);
@@ -165,7 +166,7 @@ export class ModularServicesController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Soft delete modular service (admin)' })
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.modularServicesService.remove(id);

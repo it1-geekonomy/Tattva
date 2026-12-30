@@ -32,8 +32,9 @@ import {
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { CmsRoles } from '../../common/decorators/roles.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { UserRole } from '../../common/enums/user-role.enum';
 import { type CdnFile } from '../../common/storage/cdn.service';
 import { BlogsService, type BlogUploadFiles } from './blogs.service';
 import {
@@ -85,7 +86,7 @@ export class BlogsController {
 
   @Post()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @UseInterceptors(AnyFilesInterceptor())
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Create blog post with optional blocks (admin)' })
@@ -120,7 +121,7 @@ export class BlogsController {
 
   @Get()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List blogs with pagination and filters (admin)' })
   @ApiOkResponse({ description: 'Paginated list of blogs' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -131,7 +132,7 @@ export class BlogsController {
 
   @Get('deleted')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List recently deleted blogs (CMS trash)' })
   @ApiOkResponse({ description: 'Paginated trash list' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -142,7 +143,7 @@ export class BlogsController {
 
   @Get(':id')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Get blog and content blocks by id (admin)' })
   @ApiOkResponse({ description: 'Blog details' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -153,7 +154,7 @@ export class BlogsController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @UseInterceptors(FileFieldsInterceptor(BLOG_UPLOAD_FIELDS))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Update blog post (admin)' })
@@ -172,7 +173,7 @@ export class BlogsController {
 
   @Patch(':id/restore')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Restore soft-deleted blog post (admin)' })
   @ApiOkResponse({ description: 'Blog restored successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -184,7 +185,7 @@ export class BlogsController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Soft delete blog post (admin)' })
   @ApiOkResponse({ description: 'Blog soft deleted successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -195,7 +196,7 @@ export class BlogsController {
 
   @Post(':id/blocks')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @UseInterceptors(FileInterceptor('image'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Add a content block to a blog post (admin)' })
@@ -218,7 +219,7 @@ export class BlogsController {
 
   @Patch(':id/blocks/:blockId')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @UseInterceptors(FileInterceptor('image'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Update a blog content block (admin)' })
@@ -241,7 +242,7 @@ export class BlogsController {
   @Delete(':id/blocks/:blockId')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Delete a blog content block (admin)' })
   @ApiOkResponse({ description: 'Blog content block deleted successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)

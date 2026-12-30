@@ -21,8 +21,9 @@ import {
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { CmsRoles } from '../../common/decorators/roles.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateFaqDto } from './dto/create-faq.dto';
 import { PublicFaqQueryDto } from './dto/public-faq-query.dto';
 import { QueryFaqDto } from './dto/query-faq.dto';
@@ -56,7 +57,7 @@ export class FaqsController {
 
   @Post()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create one or more FAQs (admin)' })
   @ApiCreatedResponse({
     description: 'FAQs created successfully',
@@ -72,7 +73,7 @@ export class FaqsController {
 
   @Get()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List all FAQs with pagination & search (admin)' })
   @ApiOkResponse({ description: 'Paginated list of FAQs' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
@@ -86,7 +87,7 @@ export class FaqsController {
 
   @Get('deleted')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'List recently deleted FAQs (CMS trash)',
   })
@@ -102,7 +103,7 @@ export class FaqsController {
 
   @Get(':id')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Get FAQ by id (admin)' })
   @ApiOkResponse({
     description: 'FAQ details',
@@ -118,7 +119,7 @@ export class FaqsController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Update FAQ (admin)' })
   @ApiOkResponse({
     description: 'FAQ updated successfully',
@@ -137,7 +138,7 @@ export class FaqsController {
 
   @Patch(':id/restore')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Restore soft-deleted FAQ (admin)' })
   @ApiOkResponse({
     description: 'FAQ restored successfully',
@@ -154,7 +155,7 @@ export class FaqsController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Soft delete FAQ (admin)' })
   @ApiOkResponse({ description: 'FAQ soft deleted successfully' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)

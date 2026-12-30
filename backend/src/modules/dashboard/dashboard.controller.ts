@@ -6,7 +6,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
-import { CmsRoles } from '../../common/decorators/roles.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { UserRole } from '../../common/enums/user-role.enum';
 import { DashboardService } from './dashboard.service';
 
 @ApiTags(ApiTagsConst.DASHBOARD)
@@ -16,7 +17,7 @@ export class DashboardController {
 
   @Get()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Get CMS overview summary, counts, and recent leads' })
   @ApiOkResponse({ description: 'Dashboard overview data' })
   async getOverview() {

@@ -20,8 +20,9 @@ import {
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { CmsRoles } from '../../common/decorators/roles.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateHomeStatDto } from './dto/create-home-stat.dto';
 import { PublicHomeStatQueryDto } from './dto/public-home-stat-query.dto';
 import { QueryHomeStatsDto } from './dto/query-home-stats.dto';
@@ -29,7 +30,7 @@ import { UpdateHomeStatDto } from './dto/update-home-stat.dto';
 import { HomeStatsService } from './home-stats.service';
 
 @ApiTags(ApiTagsConst.HOME_STATS)
-@CmsRoles()
+@Roles(UserRole.ADMIN)
 @Controller('home-stats')
 export class HomeStatsController {
   constructor(private readonly homeStatsService: HomeStatsService) {}

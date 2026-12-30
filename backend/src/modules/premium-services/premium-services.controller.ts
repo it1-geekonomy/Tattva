@@ -23,8 +23,9 @@ import {
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
 import { Public } from '../../common/decorators/public.decorator';
-import { CmsRoles } from '../../common/decorators/roles.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { UserRole } from '../../common/enums/user-role.enum';
 import { CreatePremiumServiceDto } from './dto/create-premium-service.dto';
 import {
   CreatePremiumServiceMultipartDto,
@@ -69,7 +70,7 @@ export class PremiumServicesController {
 
   @Post()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @UseInterceptors(FileFieldsInterceptor(UPLOAD_FIELDS))
   @ApiConsumes('multipart/form-data')
   @ApiBody({ type: CreatePremiumServiceMultipartDto })
@@ -84,7 +85,7 @@ export class PremiumServicesController {
 
   @Get()
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List premium services with pagination (admin)' })
   async findAll(@Query() query: QueryPremiumServicesDto) {
     const result = await this.premiumServicesService.findAll(query);
@@ -93,7 +94,7 @@ export class PremiumServicesController {
 
   @Get('deleted')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List deleted premium services (trash)' })
   async findDeleted(@Query() query: PaginationQueryDto) {
     const result = await this.premiumServicesService.findDeleted(query);
@@ -102,7 +103,7 @@ export class PremiumServicesController {
 
   @Get(':id')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Get premium service by id (admin)' })
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.premiumServicesService.findOne(id);
@@ -111,7 +112,7 @@ export class PremiumServicesController {
 
   @Patch(':id')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @UseInterceptors(FileFieldsInterceptor(UPLOAD_FIELDS))
   @ApiConsumes('multipart/form-data')
   @ApiBody({ type: UpdatePremiumServiceMultipartDto })
@@ -127,7 +128,7 @@ export class PremiumServicesController {
 
   @Patch(':id/restore')
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Restore deleted premium service (admin)' })
   async restore(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.premiumServicesService.restore(id);
@@ -137,7 +138,7 @@ export class PremiumServicesController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @CmsRoles()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Soft delete premium service (admin)' })
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.premiumServicesService.remove(id);
