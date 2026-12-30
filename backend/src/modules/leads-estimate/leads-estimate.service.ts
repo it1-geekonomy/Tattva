@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EstimateFormType as PrismaEstimateFormType, Prisma } from '@prisma/client';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import {
   buildPaginatedResult,
   PaginatedResult,
@@ -32,7 +33,10 @@ export class LeadsEstimateService {
     });
   }
 
-  async findAll(query: QueryLeadsEstimateDto): Promise<
+  async findAll(
+    query: QueryLeadsEstimateDto,
+    onlyDeleted = false,
+  ): Promise<
     PaginatedResult<
       Pick<
         Prisma.LeadsEstimateGetPayload<object>,
@@ -44,13 +48,16 @@ export class LeadsEstimateService {
         | 'projectType'
         | 'projectLocation'
         | 'createdAt'
+        | 'deletedAt'
       >
     >
   > {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
 
-    const where: Prisma.LeadsEstimateWhereInput = {};
+    const where: Prisma.LeadsEstimateWhereInput = {
+      ...(onlyDeleted ? { deletedAt: { not: null } } : { deletedAt: null }),
+    };
 
     if (query.formType) {
       where.formType = query.formType as PrismaEstimateFormType;
@@ -76,9 +83,9 @@ export class LeadsEstimateService {
       ];
     }
 
-    const orderBy: Prisma.LeadsEstimateOrderByWithRelationInput[] = [
-      { createdAt: 'desc' },
-    ];
+    const orderBy: Prisma.LeadsEstimateOrderByWithRelationInput[] = onlyDeleted
+      ? [{ deletedAt: 'desc' }]
+      : [{ createdAt: 'desc' }];
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.leadsEstimate.findMany({
@@ -92,6 +99,7 @@ export class LeadsEstimateService {
           projectType: true,
           projectLocation: true,
           createdAt: true,
+          deletedAt: true,
         },
         orderBy,
         skip: (page - 1) * limit,
@@ -103,9 +111,13 @@ export class LeadsEstimateService {
     return buildPaginatedResult(items, total, page, limit);
   }
 
+  findDeleted(query: PaginationQueryDto) {
+    return this.findAll(query, true);
+  }
+
   async findOne(id: string) {
     const leadsEstimate = await this.prisma.leadsEstimate.findFirst({
-      where: { id },
+      where: { id, deletedAt: null },
     });
     if (!leadsEstimate) {
       throw new NotFoundException('Estimate lead not found');
@@ -148,6 +160,22 @@ export class LeadsEstimateService {
 
   async remove(id: string) {
     await this.findOne(id);
-    await this.prisma.leadsEstimate.delete({ where: { id } });
+    await this.prisma.leadsEstimate.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
+  }
+
+  async restore(id: string) {
+    const existing = await this.prisma.leadsEstimate.findFirst({
+      where: { id, deletedAt: { not: null } },
+    });
+    if (!existing) {
+      throw new NotFoundException('Deleted estimate lead not found');
+    }
+    return this.prisma.leadsEstimate.update({
+      where: { id },
+      data: { deletedAt: null },
+    });
   }
 }

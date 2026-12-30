@@ -118,9 +118,16 @@ export class ModularServicesService {
     }
   }
 
-  async findAllPublic(): Promise<PrismaModularService[]> {
+  async findAllPublic() {
     return this.prisma.modularService.findMany({
       where: { status: PrismaContentStatus.published, deletedAt: null },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        description: true,
+        cardImageUrl: true,
+      },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
     });
   }

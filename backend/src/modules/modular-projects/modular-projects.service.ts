@@ -153,23 +153,39 @@ export class ModularProjectsService {
     }
   }
 
-  async findAllPublic(category?: string): Promise<PrismaModularProject[]> {
+  async findAllPublic(category?: string) {
     return this.prisma.modularProject.findMany({
       where: {
         status: PrismaContentStatus.published,
         deletedAt: null,
         ...(category && { category }),
       },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        description: true,
+        cardImageUrl: true,
+        category: true,
+      },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'desc' }],
     });
   }
 
-  async findHomePublic(): Promise<PrismaModularProject[]> {
+  async findHomePublic() {
     return this.prisma.modularProject.findMany({
       where: {
         status: PrismaContentStatus.published,
         showOnHome: true,
         deletedAt: null,
+      },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        description: true,
+        cardImageUrl: true,
+        category: true,
       },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'desc' }],
     });

@@ -5,13 +5,14 @@ import * as assert from 'node:assert/strict';
 import { beforeEach, describe, it, mock } from 'node:test';
 import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator';
 import { ROLES_KEY } from '../../common/decorators/roles.decorator';
+import { EstimateFormType } from '../../common/enums/estimate-form-type.enum';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { LeadsEstimateController } from './leads-estimate.controller';
 import { LeadsEstimateService } from './leads-estimate.service';
 
 const sampleEstimate = {
   id: '44444444-4444-4444-8444-444444444444',
-  formType: 'NORMAL',
+  formType: EstimateFormType.NORMAL,
   fullName: 'John Doe',
   email: 'john@example.com',
   phone: '+919876543210',

@@ -16,6 +16,7 @@ import {
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiConsumes,
   ApiOperation,
   ApiTags,
@@ -26,6 +27,10 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { CreateFeaturedProjectDto } from './dto/create-featured-project.dto';
+import {
+  CreateFeaturedProjectMultipartDto,
+  UpdateFeaturedProjectMultipartDto,
+} from './dto/featured-project-multipart.dto';
 import { QueryFeaturedProjectsDto } from './dto/query-featured-projects.dto';
 import { UpdateFeaturedProjectDto } from './dto/update-featured-project.dto';
 import {
@@ -67,6 +72,7 @@ export class FeaturedProjectsController {
   @Roles(UserRole.ADMIN)
   @UseInterceptors(FileFieldsInterceptor(UPLOAD_FIELDS))
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: CreateFeaturedProjectMultipartDto })
   @ApiOperation({ summary: 'Create featured project (admin)' })
   async create(
     @Body() dto: CreateFeaturedProjectDto,
@@ -108,6 +114,7 @@ export class FeaturedProjectsController {
   @Roles(UserRole.ADMIN)
   @UseInterceptors(FileFieldsInterceptor(UPLOAD_FIELDS))
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UpdateFeaturedProjectMultipartDto })
   @ApiOperation({ summary: 'Update featured project (admin)' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,

@@ -571,7 +571,7 @@ function LegalDocumentsContent({
           </div>
         ) : (
           <>
-            <div className="divide-y divide-[#f0ebeb] xl:hidden">
+            <div className="divide-y divide-[#f0ebeb] lg:hidden">
               {documents.map((document) => (
                 <article className="space-y-3 p-4" key={document.id}>
                   <p className="break-words font-semibold text-[#332e30]">
@@ -636,9 +636,9 @@ function LegalDocumentsContent({
                 </article>
               ))}
             </div>
-            <div className="hidden overflow-x-auto xl:block">
-              <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="bg-[#faf8f8] text-xs uppercase tracking-wide text-[#8b8285]">
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#f8eef1] text-xs font-semibold uppercase tracking-wide text-[#921f40]">
                   <tr>
                     <th className="px-5 py-3 font-semibold">Title</th>
                     <th className="px-5 py-3 font-semibold">Status</th>

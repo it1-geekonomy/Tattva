@@ -16,6 +16,7 @@ import {
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiConsumes,
   ApiOperation,
   ApiTags,
@@ -26,6 +27,10 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { CreatePremiumServiceDto } from './dto/create-premium-service.dto';
+import {
+  CreatePremiumServiceMultipartDto,
+  UpdatePremiumServiceMultipartDto,
+} from './dto/premium-service-multipart.dto';
 import { QueryPremiumServicesDto } from './dto/query-premium-services.dto';
 import { UpdatePremiumServiceDto } from './dto/update-premium-service.dto';
 import {
@@ -68,6 +73,7 @@ export class PremiumServicesController {
   @Roles(UserRole.ADMIN)
   @UseInterceptors(FileFieldsInterceptor(UPLOAD_FIELDS))
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: CreatePremiumServiceMultipartDto })
   @ApiOperation({ summary: 'Create premium service (admin)' })
   async create(
     @Body() dto: CreatePremiumServiceDto,
@@ -109,6 +115,7 @@ export class PremiumServicesController {
   @Roles(UserRole.ADMIN)
   @UseInterceptors(FileFieldsInterceptor(UPLOAD_FIELDS))
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UpdatePremiumServiceMultipartDto })
   @ApiOperation({ summary: 'Update premium service (admin)' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,

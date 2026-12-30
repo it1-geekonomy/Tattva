@@ -55,10 +55,10 @@ export class DashboardService {
       this.prisma.faq.count({
         where: { siteType: PrismaSiteType.modular, deletedAt: null },
       }),
-      this.prisma.pricingPackage.count(),
+      this.prisma.pricingPackage.count({ where: { deletedAt: null } }),
       this.prisma.blog.count({ where: { deletedAt: null } }),
-      this.prisma.leadsEstimate.count(),
-      this.prisma.leadsContact.count(),
+      this.prisma.leadsEstimate.count({ where: { deletedAt: null } }),
+      this.prisma.leadsContact.count({ where: { deletedAt: null } }),
       this.prisma.user.count({ where: { deletedAt: null } }),
       this.prisma.legalDocument.count({
         where: {
@@ -75,6 +75,7 @@ export class DashboardService {
       this.countByStatus(PrismaContentStatus.published),
       this.countByStatus(PrismaContentStatus.draft),
       this.prisma.leadsEstimate.findMany({
+        where: { deletedAt: null },
         orderBy: { createdAt: 'desc' },
         take: 5,
         select: {

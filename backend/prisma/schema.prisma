@@ -89,14 +89,12 @@ model LeadsContact {
   subject     String?       @db.VarChar(255)
   projectType String?       @map("project_type") @db.VarChar(100)
   message     String
-  status      ContentStatus @default(draft)
   createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt   DateTime?     @map("deleted_at") @db.Timestamptz
 
   @@index([createdAt], map: "idx_leads_contact_created_at")
   @@index([siteType], map: "idx_leads_contact_site_type")
-  @@index([status], map: "idx_leads_contact_status")
   @@index([deletedAt], map: "idx_leads_contact_deleted_at")
   @@map("leads_contact")
 }
@@ -202,9 +200,11 @@ model LeadsEstimate {
   additionalRequirements String?          @map("additional_requirements")
   createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt              DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt              DateTime?        @map("deleted_at") @db.Timestamptz
 
   @@index([createdAt], map: "idx_leads_estimate_created_at")
   @@index([formType], map: "idx_leads_estimate_form_type")
+  @@index([deletedAt], map: "idx_leads_estimate_deleted_at")
   @@map("leads_estimate")
 }
 
@@ -292,10 +292,12 @@ model PricingPackage {
   status            Boolean                 @default(true)
   createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime                @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt         DateTime?               @map("deleted_at") @db.Timestamptz
   packageFeatures   PricingPackageFeature[]
 
   @@index([bhkType], map: "idx_pricing_packages_bhk_type")
   @@index([status], map: "idx_pricing_packages_status")
+  @@index([deletedAt], map: "idx_pricing_packages_deleted_at")
   @@map("pricing_packages")
 }
 

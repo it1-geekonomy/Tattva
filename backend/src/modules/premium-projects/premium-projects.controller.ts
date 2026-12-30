@@ -16,8 +16,10 @@ import {
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiConsumes,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiTagsConst } from '../../common/constants/api-tags';
@@ -26,6 +28,10 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UserRole } from '../../common/enums/user-role.enum';
 import { CreatePremiumProjectDto } from './dto/create-premium-project.dto';
+import {
+  CreatePremiumProjectMultipartDto,
+  UpdatePremiumProjectMultipartDto,
+} from './dto/premium-project-multipart.dto';
 import { QueryPremiumProjectsDto } from './dto/query-premium-projects.dto';
 import { UpdatePremiumProjectDto } from './dto/update-premium-project.dto';
 import {
@@ -49,16 +55,22 @@ export class PremiumProjectsController {
   @Public()
   @Get('public')
   @ApiOperation({ summary: 'List published premium projects (public)' })
-  async findAllPublic(@Query('category') category?: string) {
-    const data = await this.premiumProjectsService.findAllPublic(category);
-    return { statusCode: HttpStatus.OK, data };
-  }
-
-  @Public()
-  @Get('public/home')
-  @ApiOperation({ summary: 'List featured home premium projects (public)' })
-  async findHomePublic() {
-    const data = await this.premiumProjectsService.findHomePublic();
+  @ApiQuery({ name: 'category', required: false, type: String })
+  @ApiQuery({ name: 'showOnHome', required: false, type: Boolean })
+  async findAllPublic(
+    @Query('category') category?: string,
+    @Query('showOnHome') showOnHome?: string,
+  ) {
+    const parsedShowOnHome =
+      showOnHome === 'true'
+        ? true
+        : showOnHome === 'false'
+          ? false
+          : undefined;
+    const data = await this.premiumProjectsService.findAllPublic(
+      category,
+      parsedShowOnHome,
+    );
     return { statusCode: HttpStatus.OK, data };
   }
 
@@ -75,6 +87,7 @@ export class PremiumProjectsController {
   @Roles(UserRole.ADMIN)
   @UseInterceptors(FileFieldsInterceptor(UPLOAD_FIELDS))
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: CreatePremiumProjectMultipartDto })
   @ApiOperation({ summary: 'Create premium project (admin)' })
   async create(
     @Body() dto: CreatePremiumProjectDto,
@@ -116,6 +129,7 @@ export class PremiumProjectsController {
   @Roles(UserRole.ADMIN)
   @UseInterceptors(FileFieldsInterceptor(UPLOAD_FIELDS))
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UpdatePremiumProjectMultipartDto })
   @ApiOperation({ summary: 'Update premium project (admin)' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,

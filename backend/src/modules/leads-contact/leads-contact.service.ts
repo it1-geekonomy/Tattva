@@ -1,9 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import {
-  ContentStatus as PrismaContentStatus,
-  Prisma,
-  SiteType as PrismaSiteType,
-} from '@prisma/client';
+import { Prisma, SiteType as PrismaSiteType } from '@prisma/client';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import {
   buildPaginatedResult,
@@ -32,9 +28,22 @@ export class LeadsContactService {
     });
   }
 
-  async findAll(
-    query: QueryLeadsContactDto,
-  ): Promise<PaginatedResult<Prisma.LeadsContactGetPayload<object>>> {
+  async findAll(query: QueryLeadsContactDto): Promise<
+    PaginatedResult<
+      Pick<
+        Prisma.LeadsContactGetPayload<object>,
+        | 'id'
+        | 'siteType'
+        | 'fullName'
+        | 'email'
+        | 'phone'
+        | 'subject'
+        | 'projectType'
+        | 'createdAt'
+        | 'deletedAt'
+      >
+    >
+  > {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
 
@@ -42,10 +51,6 @@ export class LeadsContactService {
 
     if (query.siteType) {
       where.siteType = query.siteType as PrismaSiteType;
-    }
-
-    if (query.status) {
-      where.status = query.status as PrismaContentStatus;
     }
 
     if (query.onlyDeleted) {
@@ -72,6 +77,17 @@ export class LeadsContactService {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.leadsContact.findMany({
         where,
+        select: {
+          id: true,
+          siteType: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          subject: true,
+          projectType: true,
+          createdAt: true,
+          deletedAt: true,
+        },
         orderBy,
         skip: (page - 1) * limit,
         take: limit,
@@ -111,9 +127,6 @@ export class LeadsContactService {
       data.projectType = dto.projectType || null;
     }
     if (dto.message !== undefined) data.message = dto.message;
-    if (dto.status !== undefined) {
-      data.status = dto.status as PrismaContentStatus;
-    }
 
     return this.prisma.leadsContact.update({
       where: { id },

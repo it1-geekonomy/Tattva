@@ -3,6 +3,7 @@ import {
   FolderKanban,
   Image,
   CircleHelp,
+  Mail,
   Quote,
   Settings,
   ShieldCheck,
@@ -20,6 +21,7 @@ export type CmsCollection = {
   description: string;
   href: string;
   icon: LucideIcon;
+  adminOnly?: boolean;
 };
 
 export type CmsCollectionGroup = {
@@ -179,6 +181,14 @@ export const collectionGroups: CmsCollectionGroup[] = [
         description: "Admin accounts for the CMS.",
         href: "/control/users",
         icon: Users,
+        adminOnly: true,
+      },
+      {
+        id: "contact-leads",
+        title: "Contact leads",
+        description: "Contact enquiries from both websites.",
+        href: "/control/contact-leads",
+        icon: Mail,
       },
       {
         id: "terms-and-conditions",
@@ -186,6 +196,7 @@ export const collectionGroups: CmsCollectionGroup[] = [
         description: "Terms shared across both websites.",
         href: "/control/terms-and-conditions",
         icon: FileText,
+        adminOnly: true,
       },
       {
         id: "privacy-policy",
@@ -193,6 +204,7 @@ export const collectionGroups: CmsCollectionGroup[] = [
         description: "Privacy policy shared across both websites.",
         href: "/control/privacy-policy",
         icon: ShieldCheck,
+        adminOnly: true,
       },
     ],
   },

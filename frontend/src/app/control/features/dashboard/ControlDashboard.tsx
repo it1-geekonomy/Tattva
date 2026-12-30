@@ -1,4 +1,4 @@
-"use client";
+  "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { ControlWorkspace } from "../../components/ControlWorkspace";
 import { StatusBadge } from "../../components/CmsCollectionShell";
+import { DashboardCharts } from "./DashboardCharts";
 import { adminApi, isRecord, type AdminUser } from "../../lib/admin-api";
 import { collectionGroups } from "../../lib/collections";
 
@@ -145,14 +146,14 @@ function ControlDashboardContent({ user }: { user: AdminUser }) {
           <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-[#292526] sm:text-3xl">
             Good to see you, {user.fullName.split(" ")[0]}.
           </h1>
-          <Link
+          {/* <Link
             className="inline-flex h-9 w-auto shrink-0 items-center justify-center gap-1.5 rounded-md border border-[#e6dfe0] bg-white px-3 text-xs font-medium text-[#554d4f] transition hover:border-[#c9a0aa] hover:text-[#921f40] sm:h-10 sm:gap-2 sm:px-4 sm:text-sm"
             href="/"
             target="_blank"
           >
             View website
             <ArrowUpRight className="size-4" />
-          </Link>
+          </Link> */}
         </div>
         <p className="mt-1.5 text-sm text-[#777173] sm:mt-2">
           Live overview across Premium, Modular, and shared CMS sections.
@@ -232,6 +233,16 @@ function ControlDashboardContent({ user }: { user: AdminUser }) {
           </p>
         </div>
       </section>
+
+      <DashboardCharts
+        contactLeads={summary?.contactLeads ?? 0}
+        draftCount={summary?.draftCount ?? 0}
+        estimateLeads={summary?.estimateLeads ?? 0}
+        isLoading={isLoading}
+        publishedCount={summary?.publishedCount ?? 0}
+        sectionCounts={counts}
+        totalContentItems={summary?.totalContentItems ?? 0}
+      />
 
       <section
         aria-label="Recent estimate leads"
@@ -347,75 +358,6 @@ function ControlDashboardContent({ user }: { user: AdminUser }) {
             </div>
           </>
         )}
-      </section>
-
-      <section className="mt-10" id="content">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-semibold text-[#292526]">
-              CMS sections
-            </h2>
-            <p className="mt-1 text-sm text-[#777173]">
-              Jump directly to any section across Premium, Modular, or shared
-              settings.
-            </p>
-          </div>
-          <span className="text-xs font-medium text-[#8b8285]">
-            {collectionCount} sections
-          </span>
-        </div>
-
-        <div className="mt-5 space-y-8">
-          {collectionGroups.map((group) => (
-            <section
-              aria-labelledby={`group-${group.id}`}
-              className="scroll-mt-8"
-              key={group.id}
-            >
-              <div className="mb-3 flex flex-wrap items-center gap-2">
-                <h3
-                  className={`text-xs font-bold uppercase tracking-[0.14em] ${group.color}`}
-                  id={`group-${group.id}`}
-                >
-                  {group.label}
-                </h3>
-                <span className="text-xs text-[#91888a]">{group.scope}</span>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const count = counts[item.id];
-                  return (
-                    <Link
-                      className="group rounded-lg border border-[#ece6e6] bg-white p-5 transition hover:border-[#d9bac2] hover:shadow-sm"
-                      href={item.href}
-                      key={item.id}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <span className="grid size-9 place-items-center rounded-md bg-[#f8eef1] text-[#ac2a4e]">
-                          <Icon className="size-[18px]" />
-                        </span>
-                        {typeof count === "number" ? (
-                          <span className="rounded-full bg-[#faf8f8] px-2.5 py-1 text-xs font-semibold text-[#554d4f]">
-                            {count} {count === 1 ? "item" : "items"}
-                          </span>
-                        ) : null}
-                      </div>
-                      <h4 className="mt-4 flex items-center justify-between font-semibold text-[#292526] group-hover:text-[#921f40]">
-                        <span>{item.title}</span>
-                        <ArrowRight className="size-4 opacity-0 transition group-hover:opacity-100" />
-                      </h4>
-                      <p className="mt-1 text-xs leading-5 text-[#8b8285]">
-                        {item.description}
-                      </p>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
       </section>
     </>
   );
