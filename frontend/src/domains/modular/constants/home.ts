@@ -141,10 +141,10 @@ export const projects = [
 
 export const guides = [
   {
-    title: "Modular Kitchen Planning: A Complete Guide",
+    title: "Designing the Perfect Modular Kitchen for Your Home",
     category: "Kitchen Design",
     readMinutes: "6",
-    asset: "guide-kitchen.jpg",
+    asset: "guide-kitchen.png",
   },
   {
     title: "Smart Storage Ideas for Modern Homes",
